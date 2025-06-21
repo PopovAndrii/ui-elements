@@ -11,12 +11,12 @@ Currently implemented:<br>
 - accelerated increment when holding down the `Shift` key
 - setting the value directly in the field and increment using `arrows`
 - value validation
-- accessibility in accordance with the A11Y standard
+- accessibility in accordance with the `A11Y` standard
 - colors (danger primary...) and markup (sm lg radius-none)
 - setting a custom CSS selector
 
 <p align="center">
-<img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/spinBox.png)" alt="SpinBox Preview" width="400">
+<img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/spinBox.png" alt="SpinBox Preview" width="672">
 </p>
 
 # Information for Developers
