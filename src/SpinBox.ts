@@ -1,0 +1,219 @@
+interface SelectorMap {
+  main: string;
+  disabledBtn: string;
+}
+
+export class SpinBox {
+  private selectors: SelectorMap;
+  private spinBoxes: NodeListOf<HTMLElement>;
+
+  constructor(selectors: Partial<SelectorMap> = {}) {
+    const defaultSelectors: SelectorMap = {
+      main: "spin-box",
+      disabledBtn: "disabled",
+    };
+
+    this.selectors = { ...defaultSelectors, ...selectors };
+    this.spinBoxes = document.querySelectorAll<HTMLElement>(
+      `.${this.selectors.main}`,
+    );
+
+    this.#event();
+  }
+
+  #state = (
+    inputNumber: number,
+    down: HTMLButtonElement,
+    up: HTMLButtonElement,
+    min: number = 0,
+    max: number = 0,
+  ) => {
+    if (inputNumber == min || inputNumber < min) {
+      down.classList.add(this.selectors.disabledBtn);
+      down.disabled = true;
+    } else {
+      down.classList.remove(this.selectors.disabledBtn);
+      down.disabled = false;
+    }
+
+    if (inputNumber == max || inputNumber > max) {
+      up.classList.add(this.selectors.disabledBtn);
+      up.disabled = true;
+    } else {
+      up.classList.remove(this.selectors.disabledBtn);
+      up.disabled = false;
+    }
+  };
+
+  #event() {
+    this.spinBoxes.forEach((e) => {
+      const btnDown = e.firstElementChild as HTMLButtonElement;
+      const input = e.querySelector("input") as HTMLInputElement;
+      const btnUp = e.lastElementChild as HTMLButtonElement;
+
+      const step: number = Number(e.dataset.step);
+      const min: number = Number(e.dataset.min);
+      const max: number = Number(e.dataset.max);
+
+      const updateAria = (val: number) => {
+        input.setAttribute("aria-valuenow", String(val));
+        input.setAttribute("aria-valuetext", `${val} items`);
+      };
+
+      if (Number(input.value) <= min) input.value = min.toFixed(step);
+      if (Number(input.value) >= max) input.value = max.toFixed(step);
+
+      if (min) input.setAttribute("aria-valuemin", min.toFixed(step));
+      if (max) input.setAttribute("aria-valuemax", max.toFixed(step));
+
+      this.#state(Number(input.value), btnDown, btnUp, min, max);
+      updateAria(min);
+
+      let timerId: number | null = null;
+
+      const increment = (speed: number = 1) => {
+        input.value = String(Math.abs(Number(input.value)));
+        let val = parseFloat(input.value) || 0;
+        val = val + (1 * speed) / Math.pow(10, step);
+        if (val > max) val = max;
+        input.value = val.toFixed(step);
+        this.#state(Number(input.value), btnDown, btnUp, min, max);
+        updateAria(val);
+      };
+
+      const decrement = (speed: number = 1) => {
+        input.value = String(Math.abs(Number(input.value)));
+        let val = parseFloat(input.value) || 0;
+        val = val - (1 * speed) / Math.pow(10, step);
+        if (val < min) val = min;
+        input.value = val.toFixed(step);
+        this.#state(Number(input.value), btnDown, btnUp, min, max);
+        updateAria(val);
+      };
+
+      const startTimer = (action: () => void, ms: number = 150) => {
+        if (timerId !== null) return;
+        timerId = window.setInterval(action, ms);
+      };
+
+      const stopTimer = () => {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      };
+
+      // hold
+      btnUp.addEventListener("mousedown", (e) => {
+        const speed: number = e.shiftKey ? 3 : 1;
+        startTimer(() => increment(speed));
+      });
+      btnUp.addEventListener("touchstart", () => startTimer(increment));
+
+      // lost
+      ["mouseup", "mouseleave", "mouseout", "touchend", "touchcancel"].forEach(
+        (event) => {
+          btnUp.addEventListener(event, stopTimer);
+        },
+      );
+
+      // once click
+      btnUp.addEventListener("click", (e) => {
+        const speed: number = e.shiftKey ? 3 : 1;
+        // block when holding
+        if (timerId === null) increment(speed);
+      });
+
+      btnDown.addEventListener("click", (e) => {
+        const speed: number = e.shiftKey ? 3 : 1;
+        if (timerId === null) decrement(speed);
+      });
+
+      btnDown.addEventListener("mousedown", (e) => {
+        const speed: number = e.shiftKey ? 3 : 1;
+        startTimer(() => decrement(speed), 100);
+      });
+      btnDown.addEventListener("touchstart", () => startTimer(decrement, 100));
+
+      ["mouseup", "mouseleave", "mouseout", "touchend", "touchcancel"].forEach(
+        (event) => {
+          btnDown.addEventListener(event, stopTimer);
+        },
+      );
+
+      input.addEventListener("keydown", (e: KeyboardEvent) => {
+        const key = e.key;
+        const speed: number = e.shiftKey ? 3 : 1;
+
+        const allowedKeys = [
+          "Backspace",
+          "Delete",
+          "ArrowLeft",
+          "ArrowRight",
+          "Tab",
+          "Enter",
+          "Home",
+          "End",
+        ];
+
+        if (
+          allowedKeys.includes(key) ||
+          ((e.ctrlKey || e.metaKey) &&
+            ["a", "c", "v", "x"].includes(key.toLowerCase()))
+        ) {
+          return;
+        }
+
+        if (["e", "+", "-"].includes(key)) {
+          e.preventDefault();
+          return;
+        }
+
+        if (key === "ArrowUp" || key === "ArrowDown") {
+          e.preventDefault();
+
+          const val = parseFloat(input.value) || 0;
+          const stepSize = (1 * speed) / Math.pow(10, step);
+          let newVal = key === "ArrowUp" ? val + stepSize : val - stepSize;
+
+          if (newVal < min) newVal = min;
+
+          input.value = newVal.toFixed(step);
+
+          if (Number(input.value) < min) input.value = min.toFixed(step);
+          if (Number(input.value) > max) input.value = max.toFixed(step);
+
+          this.#state(Number(input.value), btnDown, btnUp, min, max);
+          return;
+        }
+
+        const normalizedKey = key === "," ? "." : key;
+        const isNumeric = /^[0-9]$/.test(normalizedKey);
+        const isDot = normalizedKey === ".";
+        const alreadyHasDot = input.value.includes(".");
+
+        if (
+          (step === 0 && !isNumeric) ||
+          (step > 0 && !(isNumeric || isDot)) ||
+          (isDot && alreadyHasDot)
+        ) {
+          e.preventDefault();
+        }
+      });
+
+      input.addEventListener("keyup", () => {
+        if (Number(input.value) < min) input.value = min.toFixed(step);
+        if (Number(input.value) > max) input.value = max.toFixed(step);
+
+        this.#state(Number(input.value), btnDown, btnUp, min, max);
+      });
+
+      input.addEventListener("change", () => {
+        if (Number(input.value) < min) input.value = min.toFixed(step);
+        if (Number(input.value) > max) input.value = max.toFixed(step);
+
+        this.#state(Number(input.value), btnDown, btnUp, min, max);
+      });
+    });
+  }
+}

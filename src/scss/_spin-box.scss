@@ -1,0 +1,263 @@
+@use "./var" as *;
+
+.spin-box {
+  position: relative;
+  display: grid;
+  grid-template-columns: min-content 1fr min-content;
+  align-items: center;
+  width: 13rem;
+  height: 2.5rem;
+  user-select: none;
+  border: 1px solid $c-g-500;
+  border-radius: $border-radius;
+  background-color: $c-g-500;
+
+  & > input {
+    border: none;
+    height: 100%;
+    outline: none;
+    font-weight: bold;
+    font-size: $font-size-base * 1.5;
+    text-align: center;
+    background-color: $c-g-50;
+    color: $c-g-700;
+    width: 100%;
+    min-width: 3rem;
+    padding: 0;
+
+    &:focus {
+      background-color: $c-g-50;
+      color: $c-g-950;
+    }
+  }
+
+  &__txt {
+    font-weight: normal;
+  }
+
+  & > button {
+    color: $c-g-900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    height: 100%;
+    background-color: $c-g-300;
+    cursor: pointer;
+    font-size: $font-size-base + 1;
+    width: 3rem;
+
+    &:hover {
+      background-color: $c-g-500;
+      color: $c-g-50;
+    }
+  }
+
+  & > .disabled {
+    // opacity: 0.5;
+    background-color: $c-g-100;
+    color: $c-g-300;
+    pointer-events: none;
+  }
+
+  & > button:first-child {
+    border-right: 1px solid $c-g-500;
+    border-radius: $border-radius 0 0 $border-radius;
+  }
+
+  & button:last-child {
+    border-left: 1px solid $c-g-500;
+    border-radius: 0 $border-radius $border-radius 0;
+  }
+
+  &.radius-none {
+    border-radius: 0;
+
+    & > button {
+      border-radius: 0;
+    }
+  }
+
+  &.sm {
+    height: 2rem;
+    width: 10rem;
+
+    & > input,
+    & > button {
+      font-size: $font-size-base;
+    }
+
+    & > button {
+      width: 2rem;
+    }
+  }
+
+  &.lg {
+    height: 3.5rem;
+    width: 16rem;
+
+    & > input,
+    & > button {
+      font-size: $font-size-base * 2;
+    }
+
+    & > button {
+      width: 3.5rem;
+    }
+  }
+
+  &.danger {
+    background-color: $c-d-500;
+    border-color: $c-d-500;
+
+    & > input {
+      background-color: $c-d-50;
+      color: $c-d-700;
+
+      &:focus {
+        background-color: $c-d-50;
+        color: $c-d-950;
+      }
+    }
+
+    & > button {
+      color: $c-d-500;
+      background-color: $c-d-300;
+      border-color: $c-d-500;
+
+      &:hover {
+        color: $c-d-300;
+        background-color: $c-d-500;
+      }
+    }
+
+    & > .disabled {
+      background-color: $c-d-100;
+      color: $c-d-300;
+    }
+  }
+
+  &.info {
+    background-color: $c-i-500;
+    border-color: $c-i-500;
+
+    & > input {
+      background-color: $c-i-50;
+      color: $c-i-700;
+
+      &:focus {
+        background-color: $c-i-50;
+        color: $c-i-950;
+      }
+    }
+
+    & > button {
+      color: $c-i-500;
+      background-color: $c-i-300;
+      border-color: $c-i-500;
+
+      &:hover {
+        color: $c-i-300;
+        background-color: $c-i-500;
+      }
+    }
+
+    & > .disabled {
+      background-color: $c-i-100;
+      color: $c-i-300;
+    }
+  }
+
+  &.primary {
+    background-color: $c-p-500;
+    border-color: $c-p-500;
+
+    & > input {
+      background-color: $c-p-50;
+      color: $c-p-700;
+
+      &:focus {
+        background-color: $c-p-50;
+        color: $c-p-950;
+      }
+    }
+
+    & > button {
+      color: $c-p-500;
+      background-color: $c-p-300;
+      border-color: $c-p-500;
+
+      &:hover {
+        color: $c-p-300;
+        background-color: $c-p-500;
+      }
+    }
+
+    & > .disabled {
+      background-color: $c-p-100;
+      color: $c-p-300;
+    }
+  }
+
+  &.success {
+    background-color: $c-s-500;
+    border-color: $c-s-500;
+
+    & > input {
+      background-color: $c-s-50;
+      color: $c-s-700;
+
+      &:focus {
+        background-color: $c-s-50;
+        color: $c-s-950;
+      }
+    }
+
+    & > button {
+      color: $c-s-500;
+      background-color: $c-s-300;
+      border-color: $c-s-500;
+
+      &:hover {
+        color: $c-s-300;
+        background-color: $c-s-500;
+      }
+    }
+
+    & > .disabled {
+      background-color: $c-s-100;
+      color: $c-s-300;
+    }
+  }
+
+  &.warning {
+    background-color: $c-w-500;
+    border-color: $c-w-500;
+
+    & > input {
+      background-color: $c-w-50;
+      color: $c-w-700;
+
+      &:focus {
+        background-color: $c-w-50;
+        color: $c-w-950;
+      }
+    }
+
+    & > button {
+      color: $c-w-500;
+      background-color: $c-w-300;
+      border-color: $c-w-500;
+
+      &:hover {
+        color: $c-w-300;
+        background-color: $c-w-500;
+      }
+    }
+
+    & > .disabled {
+      background-color: $c-w-100;
+      color: $c-w-300;
+    }
+  }
+}

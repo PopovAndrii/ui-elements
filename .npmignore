@@ -1,0 +1,12 @@
+src/
+playground/
+public/
+.vscode/
+node_modules/
+dist/*.map
+
+tsconfig.json
+vite.config.js
+eslint.config.js
+compose.yml
+package-lock.json

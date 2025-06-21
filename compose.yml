@@ -1,0 +1,24 @@
+services:
+  vite-dev:
+    image: node:20
+    container_name: vite-dev
+    user: ${UID-1000}:${GID-1000}
+    environment:
+      - UID=${UID-1000}
+      - GID=${GID-1000}
+    volumes:
+      - .:/app
+    working_dir: /app
+    ports:
+      - 5173:5173
+    command: sh -c "npm install && npm run dev"
+    networks:
+      devnet:
+        ipv4_address: 172.30.0.5
+
+networks:
+  devnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/16
