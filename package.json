@@ -1,6 +1,6 @@
 {
   "author": "Andrii Popov",
-  "name": "ui-elements",
+  "name": "@popovandrii/ui-elements",
   "version": "0.0.1",
   "license": "MIT",
   "keywords": [
@@ -11,7 +11,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://gitlab.com/..."
+    "url": "git+https://gitlab.com/AndreyPopov/ui-elements"
   },
   "exports": {
     ".": {
