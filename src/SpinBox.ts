@@ -1,5 +1,7 @@
 interface SelectorMap {
   main: string;
+  btn: string;
+  input: string;
   disabledBtn: string;
 }
 
@@ -10,6 +12,8 @@ export class SpinBox {
   constructor(selectors: Partial<SelectorMap> = {}) {
     const defaultSelectors: SelectorMap = {
       main: "spin-box",
+      btn: "spin-box__btn",
+      input: "spin-box__input",
       disabledBtn: "disabled",
     };
 
@@ -47,9 +51,19 @@ export class SpinBox {
 
   #event() {
     this.spinBoxes.forEach((e) => {
-      const btnDown = e.firstElementChild as HTMLButtonElement;
-      const input = e.querySelector("input") as HTMLInputElement;
-      const btnUp = e.lastElementChild as HTMLButtonElement;
+      const btns = e.querySelectorAll<HTMLButtonElement>(
+        `.${this.selectors.btn}`,
+      );
+
+      const btnDown = btns[0];
+      const btnUp = btns[1];
+
+      const input = e.querySelector(
+        `.${this.selectors.input}`,
+      ) as HTMLInputElement;
+
+      // const btnDown = e.firstElementChild as HTMLButtonElement;
+      // const btnUp = e.lastElementChild as HTMLButtonElement;
 
       const step: number = Number(e.dataset.step);
       const min: number = Number(e.dataset.min);

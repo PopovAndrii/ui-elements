@@ -12,7 +12,7 @@
   border-radius: $border-radius;
   background-color: $c-g-500;
 
-  & > input {
+  &>.spin-box__input {
     border: none;
     height: 100%;
     outline: none;
@@ -35,7 +35,7 @@
     font-weight: normal;
   }
 
-  & > button {
+  &>.spin-box__btn {
     color: $c-g-900;
     display: flex;
     align-items: center;
@@ -43,6 +43,7 @@
     border: none;
     height: 100%;
     background-color: $c-g-300;
+    padding: 0;
     cursor: pointer;
     font-size: $font-size-base + 1;
     width: 3rem;
@@ -53,19 +54,19 @@
     }
   }
 
-  & > .disabled {
+  &>.disabled {
     // opacity: 0.5;
     background-color: $c-g-100;
     color: $c-g-300;
     pointer-events: none;
   }
 
-  & > button:first-child {
+  &>.spin-box__btn:first-child {
     border-right: 1px solid $c-g-500;
     border-radius: $border-radius 0 0 $border-radius;
   }
 
-  & button:last-child {
+  &>.spin-box__btn:last-child {
     border-left: 1px solid $c-g-500;
     border-radius: 0 $border-radius $border-radius 0;
   }
@@ -73,7 +74,7 @@
   &.radius-none {
     border-radius: 0;
 
-    & > button {
+    &>.spin-box__btn {
       border-radius: 0;
     }
   }
@@ -82,12 +83,12 @@
     height: 2rem;
     width: 10rem;
 
-    & > input,
-    & > button {
+    &>.spin-box__input,
+    &>.spin-box__btn {
       font-size: $font-size-base;
     }
 
-    & > button {
+    &>.spin-box__btn {
       width: 2rem;
     }
   }
@@ -96,12 +97,12 @@
     height: 3.5rem;
     width: 16rem;
 
-    & > input,
-    & > button {
+    &>.spin-box__input,
+    &>.spin-box__btn {
       font-size: $font-size-base * 2;
     }
 
-    & > button {
+    &>.spin-box__btn {
       width: 3.5rem;
     }
   }
@@ -110,7 +111,7 @@
     background-color: $c-d-500;
     border-color: $c-d-500;
 
-    & > input {
+    &>.spin-box__input {
       background-color: $c-d-50;
       color: $c-d-700;
 
@@ -120,7 +121,7 @@
       }
     }
 
-    & > button {
+    &>.spin-box__btn {
       color: $c-d-500;
       background-color: $c-d-300;
       border-color: $c-d-500;
@@ -131,7 +132,7 @@
       }
     }
 
-    & > .disabled {
+    &>.disabled {
       background-color: $c-d-100;
       color: $c-d-300;
     }
@@ -141,7 +142,7 @@
     background-color: $c-i-500;
     border-color: $c-i-500;
 
-    & > input {
+    &>.spin-box__input {
       background-color: $c-i-50;
       color: $c-i-700;
 
@@ -151,7 +152,7 @@
       }
     }
 
-    & > button {
+    &>.spin-box__btn {
       color: $c-i-500;
       background-color: $c-i-300;
       border-color: $c-i-500;
@@ -162,7 +163,7 @@
       }
     }
 
-    & > .disabled {
+    &>.disabled {
       background-color: $c-i-100;
       color: $c-i-300;
     }
@@ -172,7 +173,7 @@
     background-color: $c-p-500;
     border-color: $c-p-500;
 
-    & > input {
+    &>.spin-box__input {
       background-color: $c-p-50;
       color: $c-p-700;
 
@@ -182,7 +183,7 @@
       }
     }
 
-    & > button {
+    &>.spin-box__btn {
       color: $c-p-500;
       background-color: $c-p-300;
       border-color: $c-p-500;
@@ -193,7 +194,7 @@
       }
     }
 
-    & > .disabled {
+    &>.disabled {
       background-color: $c-p-100;
       color: $c-p-300;
     }
@@ -203,7 +204,7 @@
     background-color: $c-s-500;
     border-color: $c-s-500;
 
-    & > input {
+    &>.spin-box__input {
       background-color: $c-s-50;
       color: $c-s-700;
 
@@ -213,7 +214,7 @@
       }
     }
 
-    & > button {
+    &>.spin-box__btn {
       color: $c-s-500;
       background-color: $c-s-300;
       border-color: $c-s-500;
@@ -224,7 +225,7 @@
       }
     }
 
-    & > .disabled {
+    &>.disabled {
       background-color: $c-s-100;
       color: $c-s-300;
     }
@@ -234,7 +235,7 @@
     background-color: $c-w-500;
     border-color: $c-w-500;
 
-    & > input {
+    &>.spin-box__input {
       background-color: $c-w-50;
       color: $c-w-700;
 
@@ -244,7 +245,7 @@
       }
     }
 
-    & > button {
+    &>.spin-box__btn {
       color: $c-w-500;
       background-color: $c-w-300;
       border-color: $c-w-500;
@@ -255,7 +256,7 @@
       }
     }
 
-    & > .disabled {
+    &>.disabled {
       background-color: $c-w-100;
       color: $c-w-300;
     }
