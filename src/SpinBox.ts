@@ -70,15 +70,15 @@ export class SpinBox {
       const max: number = Number(e.dataset.max);
 
       const updateAria = (val: string) => {
-        input.setAttribute("aria-valuenow", String(val));
-        input.setAttribute("aria-valuetext", `${val} items`);
+        e.setAttribute("aria-valuenow", String(val));
+        e.setAttribute("aria-valuetext", `${val} items`);
       };
 
       if (Number(input.value) <= min) input.value = min.toFixed(step);
       if (Number(input.value) >= max) input.value = max.toFixed(step);
 
-      if (min) input.setAttribute("aria-valuemin", min.toFixed(step));
-      if (max) input.setAttribute("aria-valuemax", max.toFixed(step));
+      if (min) e.setAttribute("aria-valuemin", min.toFixed(step));
+      if (max) e.setAttribute("aria-valuemax", max.toFixed(step));
 
       this.#state(Number(input.value), btnDown, btnUp, min, max);
       updateAria(input.value);

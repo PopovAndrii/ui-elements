@@ -1,6 +1,6 @@
 @use "./var" as *;
 
-.spin-box {
+.UIsp {
   position: relative;
   display: grid;
   grid-template-columns: min-content 1fr min-content;
@@ -12,7 +12,7 @@
   border-radius: $border-radius;
   background-color: $c-g-500;
 
-  &>.spin-box__input {
+  &>.UIsp__input {
     border: none;
     height: 100%;
     outline: none;
@@ -35,7 +35,7 @@
     font-weight: normal;
   }
 
-  &>.spin-box__btn {
+  &>.UIsp__btn {
     color: $c-g-900;
     display: flex;
     align-items: center;
@@ -61,12 +61,12 @@
     pointer-events: none;
   }
 
-  &>.spin-box__btn:first-child {
+  &>.UIsp__btn:first-child {
     border-right: 1px solid $c-g-500;
     border-radius: $border-radius 0 0 $border-radius;
   }
 
-  &>.spin-box__btn:last-child {
+  &>.UIsp__btn:last-child {
     border-left: 1px solid $c-g-500;
     border-radius: 0 $border-radius $border-radius 0;
   }
@@ -74,7 +74,7 @@
   &.radius-none {
     border-radius: 0;
 
-    &>.spin-box__btn {
+    &>.UIsp__btn {
       border-radius: 0;
     }
   }
@@ -83,12 +83,12 @@
     height: 2rem;
     width: 10rem;
 
-    &>.spin-box__input,
-    &>.spin-box__btn {
+    &>.UIsp__input,
+    &>.UIsp__btn {
       font-size: $font-size-base;
     }
 
-    &>.spin-box__btn {
+    &>.UIsp__btn {
       width: 2rem;
     }
   }
@@ -97,12 +97,12 @@
     height: 3.5rem;
     width: 16rem;
 
-    &>.spin-box__input,
-    &>.spin-box__btn {
+    &>.UIsp__input,
+    &>.UIsp__btn {
       font-size: $font-size-base * 2;
     }
 
-    &>.spin-box__btn {
+    &>.UIsp__btn {
       width: 3.5rem;
     }
   }
@@ -111,7 +111,7 @@
     background-color: $c-d-500;
     border-color: $c-d-500;
 
-    &>.spin-box__input {
+    &>.UIsp__input {
       background-color: $c-d-50;
       color: $c-d-700;
 
@@ -121,7 +121,7 @@
       }
     }
 
-    &>.spin-box__btn {
+    &>.UIsp__btn {
       color: $c-d-500;
       background-color: $c-d-300;
       border-color: $c-d-500;
@@ -142,7 +142,7 @@
     background-color: $c-i-500;
     border-color: $c-i-500;
 
-    &>.spin-box__input {
+    &>.UIsp__input {
       background-color: $c-i-50;
       color: $c-i-700;
 
@@ -152,7 +152,7 @@
       }
     }
 
-    &>.spin-box__btn {
+    &>.UIsp__btn {
       color: $c-i-500;
       background-color: $c-i-300;
       border-color: $c-i-500;
@@ -173,7 +173,7 @@
     background-color: $c-p-500;
     border-color: $c-p-500;
 
-    &>.spin-box__input {
+    &>.UIsp__input {
       background-color: $c-p-50;
       color: $c-p-700;
 
@@ -183,7 +183,7 @@
       }
     }
 
-    &>.spin-box__btn {
+    &>.UIsp__btn {
       color: $c-p-500;
       background-color: $c-p-300;
       border-color: $c-p-500;
@@ -204,7 +204,7 @@
     background-color: $c-s-500;
     border-color: $c-s-500;
 
-    &>.spin-box__input {
+    &>.UIsp__input {
       background-color: $c-s-50;
       color: $c-s-700;
 
@@ -214,7 +214,7 @@
       }
     }
 
-    &>.spin-box__btn {
+    &>.UIsp__btn {
       color: $c-s-500;
       background-color: $c-s-300;
       border-color: $c-s-500;
@@ -235,7 +235,7 @@
     background-color: $c-w-500;
     border-color: $c-w-500;
 
-    &>.spin-box__input {
+    &>.UIsp__input {
       background-color: $c-w-50;
       color: $c-w-700;
 
@@ -245,7 +245,7 @@
       }
     }
 
-    &>.spin-box__btn {
+    &>.UIsp__btn {
       color: $c-w-500;
       background-color: $c-w-300;
       border-color: $c-w-500;
