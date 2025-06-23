@@ -69,7 +69,7 @@ export class SpinBox {
       const min: number = Number(e.dataset.min);
       const max: number = Number(e.dataset.max);
 
-      const updateAria = (val: number) => {
+      const updateAria = (val: string) => {
         input.setAttribute("aria-valuenow", String(val));
         input.setAttribute("aria-valuetext", `${val} items`);
       };
@@ -81,7 +81,7 @@ export class SpinBox {
       if (max) input.setAttribute("aria-valuemax", max.toFixed(step));
 
       this.#state(Number(input.value), btnDown, btnUp, min, max);
-      updateAria(min);
+      updateAria(input.value);
 
       let timerId: number | null = null;
 
@@ -92,7 +92,7 @@ export class SpinBox {
         if (val > max) val = max;
         input.value = val.toFixed(step);
         this.#state(Number(input.value), btnDown, btnUp, min, max);
-        updateAria(val);
+        updateAria(input.value);
       };
 
       const decrement = (speed: number = 1) => {
@@ -102,7 +102,7 @@ export class SpinBox {
         if (val < min) val = min;
         input.value = val.toFixed(step);
         this.#state(Number(input.value), btnDown, btnUp, min, max);
-        updateAria(val);
+        updateAria(input.value);
       };
 
       const startTimer = (action: () => void, ms: number = 150) => {
@@ -198,6 +198,7 @@ export class SpinBox {
           if (Number(input.value) > max) input.value = max.toFixed(step);
 
           this.#state(Number(input.value), btnDown, btnUp, min, max);
+          updateAria(input.value);
           return;
         }
 
