@@ -1,3 +1,10 @@
 @use "var";
 @use "spin-box";
 @use "themes";
+
+body {
+  padding: 0px;
+  background-color: var.$c-g-50;
+  color: var.$c-g-950;
+  transition: background 0.4s ease;
+}
