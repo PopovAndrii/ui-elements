@@ -2,7 +2,7 @@
   "author": "Andrii Popov",
   "name": "@popovandrii/ui-elements",
   "description": "Custom UI elements like SpinBox with theme support",
-  "version": "0.0.7",
+  "version": "0.0.9",
   "license": "MIT",
   "keywords": [
     "spinbox",
@@ -22,6 +22,7 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
       "import": "./dist/index.es.js",
       "require": "./dist/index.cjs.js"
     },

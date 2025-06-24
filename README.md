@@ -119,7 +119,8 @@ $ npm run dev # Work on the project
 $ npm run lint  
 $ npm run format
 $ npm publish --access public
-$ npm info @popovandrii/ui-elements@0.0.1
+$ npm info @popovandrii/ui-elements@0.0.x
+$ npm install @popovandrii/ui-elements@latest
 ```
 
 The './playground' folder for viewing in a browser
