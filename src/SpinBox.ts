@@ -216,13 +216,6 @@ export class SpinBox {
         }
       });
 
-      input.addEventListener("keyup", () => {
-        if (Number(input.value) < min) input.value = min.toFixed(step);
-        if (Number(input.value) > max) input.value = max.toFixed(step);
-
-        this.#state(Number(input.value), btnDown, btnUp, min, max);
-      });
-
       input.addEventListener("change", () => {
         if (Number(input.value) < min) input.value = min.toFixed(step);
         if (Number(input.value) > max) input.value = max.toFixed(step);
