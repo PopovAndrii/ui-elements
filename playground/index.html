@@ -247,6 +247,42 @@
     <!-- #UIsp -->
   </div>
   <br>
+  <!-- switch -->
+  <h1>Switch UI</h1>
+  <div style="display:flex; gap:1rem;">
+    <div class="UIswitch lg" role="radiogroup" tabindex="0">
+      <div class="UIswitch-label">Status:</div>
+      <div class="UIswitch-group">
+        <input type="radio" id="on" name="btn0">
+        <label for="on">on</label>
+        <input type="radio" id="off" name="btn0" checked>
+        <label for="off">off</label>
+        <span class="slider"></span>
+      </div>
+    </div>
+
+    <div class="UIswitch" role="radiogroup" tabindex="0">
+      <div class="UIswitch-group">
+        <input type="radio" id="on1" name="btn1" checked>
+        <label for="on1">online</label>
+        <input type="radio" id="off1" name="btn1">
+        <label for="off1">offline</label>
+        <span class="slider"></span>
+      </div>
+    </div>
+
+    <div class="UIswitch sm" role="radiogroup" tabindex="0">
+      <div class="UIswitch-label">Status:</div>
+      <div class="UIswitch-group sm">
+        <input type="radio" id="on2" name="btn2" checked>
+        <label for="on2">увімкнено</label>
+        <input type="radio" id="off2" name="btn2">
+        <label for="off2">вимкнено</label>
+        <span class="slider"></span>
+      </div>
+    </div>
+  </div>
+
   <script type="module" src="/main.ts"></script>
 </body>
 

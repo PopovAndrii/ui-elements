@@ -1,0 +1,117 @@
+@use './var' as *;
+
+.UIswitch {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  &>.UIswitch-label {
+    cursor: pointer;
+    color: $c-g-700;
+
+    &:hover {
+      color: $c-g-950;
+    }
+  }
+
+  &.lg {
+    &>.UIswitch-label {
+      font-size: $font-size-base + 0.5;
+    }
+
+    &>.UIswitch-group {
+      height: $h-lg;
+      font-size: $font-size-base + 0.1;
+
+      &>label {
+        padding: 0.0rem 1rem;
+      }
+    }
+  }
+
+  &.sm {
+    &>.UIswitch-label {
+      font-size: $font-size-base - 0.1;
+    }
+
+    &>.UIswitch-group {
+      height: $h-sm;
+      font-size: $font-size-base - 0.1;
+      border-radius: calc($border-radius / 2);
+
+      &>label {
+        padding: 0.0rem 0.25rem;
+      }
+
+      &>.slider {
+        // border-radius: $border-radius / 2;
+      }
+
+      &>input:nth-of-type(2):checked~.slider {
+        left: 50%;
+        // border-radius: $border-radius / 2 0 0 $border-radius / 2;
+      }
+
+      &>input:nth-of-type(1):checked~.slider {
+        // border-radius: 0 $border-radius / 2 $border-radius / 2 0;
+      }
+    }
+  }
+
+  &-group {
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    width: max-content;
+    height: $h-base;
+    overflow: hidden;
+    border-radius: $border-radius;
+    border: 1px solid $c-g-500;
+    font-size: $font-size-base;
+
+    &>input[type="radio"] {
+      display: none;
+    }
+
+    &>label {
+      display: block;
+      text-align: center;
+      padding: 0.0rem 0.5rem;
+      cursor: pointer;
+      position: relative;
+      z-index: 1;
+      white-space: nowrap;
+      transition: color 0.3s ease;
+      color: $c-g-300;
+      height: inherit;
+      display: grid;
+      place-items: center;
+    }
+
+    &>.slider {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: inherit;
+      width: 50%;
+      transition: all 0.2s ease;
+    }
+
+    &>input:nth-of-type(1):checked~.slider {
+      left: 0;
+      background-color: $c-s-300;
+      // border-radius: 0 $border-radius $border-radius 0;
+    }
+
+    &>input:nth-of-type(2):checked~.slider {
+      left: 50%;
+      // border-radius: $border-radius 0 0 $border-radius;
+      background-color: $c-d-300;
+    }
+
+    &>input:nth-of-type(1):checked+label,
+    &>input:nth-of-type(2):checked+label {
+      color: $c-g-950;
+    }
+  }
+}
