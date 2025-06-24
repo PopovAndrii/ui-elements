@@ -93,6 +93,10 @@ radius: radius-none  `class="UIsp radius-none"`<br>
     </div>
   </div>
 ```
+One of the `input` fields must be set to `checked`<br>
+The `<div class="UIswitch-label">Status:</div>` field can be omitted.<br>
+`aria-label` will be installed automatically.
+
 
 <p align="center">
 <img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/switch-UI.png" alt="Switch Preview" width="672">

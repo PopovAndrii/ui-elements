@@ -29,17 +29,20 @@ export class Switch {
         const inputOn = e.querySelector(
           "input[type='radio']:checked",
         ) as HTMLInputElement;
+
         const inputOff = e.querySelector(
           "input[type='radio']:not(:checked)",
         ) as HTMLInputElement;
 
-        label.addEventListener("click", () => {
-          if (inputOn.checked) {
-            inputOff.checked = true;
-          } else {
-            inputOn.checked = true;
-          }
-        });
+        if (inputOff !== null && inputOn !== null) {
+          label.addEventListener("click", () => {
+            if (inputOn.checked) {
+              inputOff.checked = true;
+            } else {
+              inputOn.checked = true;
+            }
+          });
+        }
 
         const updateAria = (val: string) => {
           e.setAttribute("aria-label", String(val));
