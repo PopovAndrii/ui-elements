@@ -37,7 +37,8 @@ Abbreviation of the base (main) class of each element:<br>
 `<div class="UIsp">...</div>`
 
 ### UI Elements
-<b>Spin-Box</b> This is a field with two buttons.<br> 
+#### Spin-Box
+ This is a field with two buttons.<br> 
 - the ability to set the minimum and maximum value
 - the number of digits after the decimal point
 - accelerated increment when holding down the `Shift` key
@@ -71,14 +72,32 @@ Important field <br>
 
 Additional styles <br>
 size: lg sm `class="UIsp lg"`<br>
-colors: danger info success primary warning `class="UIsp success"`<br>
+colors: `danger` `info` `success` `primary` `warning` `class="UIsp success"`<br>
 radius: radius-none  `class="UIsp radius-none"`<br>
 
+<p align="center">
+<img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/spinBox-UI.png" alt="SpinBox Preview" width="672">
+</p>
 
+#### Switch UI
+
+```html
+  <div class="UIswitch lg" role="radiogroup" tabindex="0">
+    <div class="UIswitch-label">Status:</div>
+    <div class="UIswitch-group">
+      <input type="radio" id="on" name="btn0">
+      <label for="on">on</label>
+      <input type="radio" id="off" name="btn0" checked>
+      <label for="off">off</label>
+      <span class="slider"></span>
+    </div>
+  </div>
+```
 
 <p align="center">
-<img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/spinBox.png" alt="SpinBox Preview" width="672">
+<img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/switch-UI.png" alt="Switch Preview" width="672">
 </p>
+
 
 # Information for Developers
 ```sh

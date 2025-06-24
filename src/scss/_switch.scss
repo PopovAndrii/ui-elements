@@ -43,17 +43,8 @@
         padding: 0.0rem 0.25rem;
       }
 
-      &>.slider {
-        // border-radius: $border-radius / 2;
-      }
-
       &>input:nth-of-type(2):checked~.slider {
         left: 50%;
-        // border-radius: $border-radius / 2 0 0 $border-radius / 2;
-      }
-
-      &>input:nth-of-type(1):checked~.slider {
-        // border-radius: 0 $border-radius / 2 $border-radius / 2 0;
       }
     }
   }
@@ -100,12 +91,10 @@
     &>input:nth-of-type(1):checked~.slider {
       left: 0;
       background-color: $c-s-300;
-      // border-radius: 0 $border-radius $border-radius 0;
     }
 
     &>input:nth-of-type(2):checked~.slider {
       left: 50%;
-      // border-radius: $border-radius 0 0 $border-radius;
       background-color: $c-d-300;
     }
 
