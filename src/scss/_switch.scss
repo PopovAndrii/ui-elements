@@ -1,106 +1,261 @@
 @use './var' as *;
 
-.UIswitch {
-  display: flex;
+.UIsw {
+  position: relative;
+  display: inline-flex;
   align-items: center;
   gap: 1rem;
 
-  &>.UIswitch-label {
+  &-label {
+    // margin-right: 0.5rem;
     cursor: pointer;
+    user-select: none;
+  }
+
+  &>input[type="checkbox"] {
+    display: none;
+  }
+
+  &-slider {
+    position: relative;
+    width: $h-base + 2.5;
+    height: $h-base;
+    background-color: $c-g-100;
+    border-radius: $b-r-round;
+    transition: background-color 0.3s ease;
+    cursor: pointer;
+    border: 1px solid $c-g-300;
+
+
+    &::before {
+      z-index: 1;
+      content: '';
+      position: absolute;
+      top: 0px;
+      left: 0px;
+      width: $h-base;
+      height: $h-base;
+      background-color: $c-g-300;
+      border-radius: $b-r-round;
+      transition: transform 0.3s ease;
+    }
+
+  }
+
+  &-slider__on,
+  &-slider__off {
+    position: absolute;
+    top: 0.5rem;
+    right: $h-lg + 0.3;
+    color: $c-g-900;
+    cursor: pointer;
+  }
+
+  &-slider__off {
+    right: 0.7rem;
     color: $c-g-700;
+  }
 
-    &:hover {
-      color: $c-g-950;
+  &>input[type="checkbox"]:checked~.UIsw-slider {
+    background-color: $c-g-300;
+    border-color: $c-g-700;
+
+    &::before {
+      transform: translateX($h-base);
+      background-color: $c-g-700;
     }
   }
 
-  &.lg {
-    &>.UIswitch-label {
-      font-size: $font-size-base + 0.5;
-    }
-
-    &>.UIswitch-group {
-      height: $h-lg;
-      font-size: $font-size-base + 0.1;
-
-      &>label {
-        padding: 0.0rem 1rem;
-      }
-    }
-  }
 
   &.sm {
-    &>.UIswitch-label {
-      font-size: $font-size-base - 0.1;
+    gap: 0.5rem;
+
+    &>.UIsw-slider {
+      width: $h-base + 1.5;
+      height: $h-sm;
+
+      &::before {
+        width: $h-sm;
+        height: $h-sm;
+        border-radius: $b-r-round;
+      }
     }
 
-    &>.UIswitch-group {
-      height: $h-sm;
+    &>.UIsw-slider__on,
+    &>.UIsw-slider__off {
       font-size: $font-size-base - 0.1;
-      border-radius: calc($border-radius / 2);
+      top: 0.6rem;
+      right: $h-base;
+    }
 
-      &>label {
-        padding: 0.0rem 0.25rem;
+    &>.UIsw-slider__off {
+      right: 0.6rem;
+    }
+
+    &>input[type="checkbox"]:checked~.UIsw-slider::before {
+      transform: translateX($h-base - 0.5);
+    }
+  }
+
+  &.xsm {
+    gap: 0.25rem;
+
+    &>.UIsw-slider {
+      width: $h-sm;
+      height: $h-xsm;
+
+      &::before {
+        width: $h-xsm;
+        height: $h-xsm;
+        border-radius: $b-r-round;
       }
+    }
 
-      &>input:nth-of-type(2):checked~.slider {
-        left: 50%;
+    &>.UIsw-slider__on,
+    &>.UIsw-slider__off {
+      font-size: $font-size-base - 0.4;
+      top: 0.8rem;
+      right: 1.2rem;
+    }
+
+    &>.UIsw-slider__off {
+      right: 0.2rem;
+    }
+
+    &>input[type="checkbox"]:checked~.UIsw-slider::before {
+      transform: translateX($h-xsm);
+    }
+  }
+
+  &.r-0 {
+    &>.UIsw-slider {
+      border-radius: 0;
+
+      &::before {
+        border-radius: 0;
       }
     }
   }
 
-  &-group {
-    display: inline-grid;
-    grid-template-columns: 1fr 1fr;
-    position: relative;
-    width: max-content;
-    height: $h-base;
-    overflow: hidden;
-    border-radius: $border-radius;
-    border: 1px solid $c-g-500;
-    font-size: $font-size-base;
+  &.r-1 {
+    &>.UIsw-slider {
+      border-radius: $border-radius;
 
-    &>input[type="radio"] {
-      display: none;
+      &::before {
+        border-radius: $border-radius;
+      }
+    }
+  }
+
+  &.danger {
+    &>.UIsw-slider__on {
+      color: $c-d-900;
     }
 
-    &>label {
-      display: block;
-      text-align: center;
-      padding: 0.0rem 0.5rem;
-      cursor: pointer;
-      position: relative;
-      z-index: 1;
-      white-space: nowrap;
-      transition: color 0.3s ease;
-      color: $c-g-300;
-      height: inherit;
-      display: grid;
-      place-items: center;
+    &>.UIsw-slider__off {
+      color: $c-d-700;
     }
 
-    &>.slider {
-      position: absolute;
-      top: 0;
-      left: 0;
-      height: inherit;
-      width: 50%;
-      transition: all 0.2s ease;
+    &>.UIsw-slider {
+      background-color: $c-d-100;
+      border: 1px solid $c-d-300;
+
+      &::before {
+        background-color: $c-d-300;
+      }
     }
 
-    &>input:nth-of-type(1):checked~.slider {
-      left: 0;
-      background-color: $c-s-300;
-    }
-
-    &>input:nth-of-type(2):checked~.slider {
-      left: 50%;
+    &>input[type="checkbox"]:checked~.UIsw-slider {
       background-color: $c-d-300;
+      border-color: $c-d-700;
+
+      &::before {
+        background-color: $c-d-700;
+      }
+    }
+  }
+
+  &.info {
+    &>.UIsw-slider__on {
+      color: $c-i-900;
     }
 
-    &>input:nth-of-type(1):checked+label,
-    &>input:nth-of-type(2):checked+label {
-      color: $c-g-950;
+    &>.UIsw-slider__off {
+      color: $c-i-700;
+    }
+
+    &>.UIsw-slider {
+      background-color: $c-i-100;
+      border: 1px solid $c-i-300;
+
+      &::before {
+        background-color: $c-i-300;
+      }
+    }
+
+    &>input[type="checkbox"]:checked~.UIsw-slider {
+      background-color: $c-i-300;
+      border-color: $c-i-700;
+
+      &::before {
+        background-color: $c-i-700;
+      }
+    }
+  }
+
+  &.success {
+    &>.UIsw-slider__on {
+      color: $c-s-900;
+    }
+
+    &>.UIsw-slider__off {
+      color: $c-s-700;
+    }
+
+    &>.UIsw-slider {
+      background-color: $c-s-100;
+      border: 1px solid $c-s-300;
+
+      &::before {
+        background-color: $c-s-300;
+      }
+    }
+
+    &>input[type="checkbox"]:checked~.UIsw-slider {
+      background-color: $c-s-300;
+      border-color: $c-s-700;
+
+      &::before {
+        background-color: $c-s-700;
+      }
+    }
+  }
+
+  &.warning {
+    &>.UIsw-slider__on {
+      color: $c-w-900;
+    }
+
+    &>.UIsw-slider__off {
+      color: $c-w-700;
+    }
+
+    &>.UIsw-slider {
+      background-color: $c-w-100;
+      border: 1px solid $c-w-300;
+
+      &::before {
+        background-color: $c-w-300;
+      }
+    }
+
+    &>input[type="checkbox"]:checked~.UIsw-slider {
+      background-color: $c-w-300;
+      border-color: $c-w-700;
+
+      &::before {
+        background-color: $c-w-700;
+      }
     }
   }
 }

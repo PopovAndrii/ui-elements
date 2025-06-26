@@ -9,4 +9,4 @@ new SpinBox({
   disabledBtn: "disabled",
 });
 
-new Switch({ main: "UIswitch", label: "UIswitch-label" });
+new Switch({ main: "UIsw", label: "UIswitch-label" });

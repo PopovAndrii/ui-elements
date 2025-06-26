@@ -9,8 +9,8 @@ export class Switch {
 
   constructor(selectors: Partial<SelectorMap> = {}) {
     const defaultSelectors: SelectorMap = {
-      main: "spin-box",
-      label: "UIswitch-label",
+      main: "UIsw",
+      label: "UIsw-label",
     };
 
     this.selectors = { ...defaultSelectors, ...selectors };
@@ -25,31 +25,40 @@ export class Switch {
   #event() {
     this.main.forEach((e) => {
       const label = e.querySelector<HTMLElement>(`.${this.selectors.label}`)!;
-      if (label) {
-        const inputOn = e.querySelector(
-          "input[type='radio']:checked",
-        ) as HTMLInputElement;
+      const checkbox = e.querySelector<HTMLInputElement>("input");
 
-        const inputOff = e.querySelector(
-          "input[type='radio']:not(:checked)",
-        ) as HTMLInputElement;
+      if (label && label.id) {
+        e.setAttribute("aria-labelledby", label.id);
+      }
 
-        if (inputOff !== null && inputOn !== null) {
-          label.addEventListener("click", () => {
-            if (inputOn.checked) {
-              inputOff.checked = true;
-            } else {
-              inputOn.checked = true;
-            }
-          });
+      if (checkbox) {
+        if (checkbox.checked) {
+          e.setAttribute("aria-checked", "true");
+        } else {
+          e.setAttribute("aria-checked", "false");
         }
 
-        const updateAria = (val: string) => {
-          e.setAttribute("aria-label", String(val));
-        };
+        e.addEventListener("click", () => {
+          checkbox.checked = !checkbox.checked;
+          e.setAttribute("aria-checked", String(checkbox.checked));
+        });
 
-        updateAria(label.innerText);
+        e.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight") {
+            checkbox.checked = true;
+            setAria(String(checkbox.checked));
+            e.preventDefault();
+          } else if (e.key === "ArrowLeft") {
+            checkbox.checked = false;
+            setAria(String(checkbox.checked));
+            e.preventDefault();
+          }
+        });
       }
+
+      const setAria = (val: string) => {
+        e.setAttribute("aria-checked", String(val));
+      };
     });
   }
 }
