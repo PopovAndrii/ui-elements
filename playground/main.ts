@@ -2,11 +2,37 @@ import "../src/scss/style.scss";
 import { SpinBox } from "../src/SpinBox.ts";
 import { Switch } from "../src/Switch.ts";
 
-new SpinBox({
-  main: "UIsp",
-  btn: "UIsp__btn",
-  input: "UIsp__input",
-  disabledBtn: "disabled",
+/// <reference types="./vite-env.d.ts" />
+
+const htmlModules = import.meta.glob("./components/*.html", {
+  query: "?raw",
+  import: "default",
 });
 
-new Switch({ main: "UIsw", label: "UIswitch-label" });
+async function include(selector: string, filename: string) {
+  const el = document.querySelector(selector);
+  if (!el) return;
+
+  const path = `./components/${filename}`;
+  const loader = htmlModules[path];
+  if (!loader) {
+    console.warn("Нет такого файла:", path);
+    return;
+  }
+
+  const html = (await loader()) as string;
+  el.innerHTML = html;
+}
+
+include("#spinbox", "spinbox.html").then(() => {
+  new SpinBox({
+    main: "UIsp",
+    btn: "UIsp__btn",
+    input: "UIsp__input",
+    disabledBtn: "disabled",
+  });
+});
+
+include("#switch", "switch.html").then(() => {
+  new Switch({ main: "UIsw", label: "UIswitch-label" });
+});
