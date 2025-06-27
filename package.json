@@ -2,7 +2,7 @@
   "author": "Andrii Popov",
   "name": "@popovandrii/ui-elements",
   "description": "Custom UI elements like SpinBox with theme support",
-  "version": "0.0.9",
+  "version": "0.0.11",
   "license": "MIT",
   "keywords": [
     "spinbox",

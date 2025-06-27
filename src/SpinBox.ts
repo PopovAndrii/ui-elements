@@ -11,9 +11,9 @@ export class SpinBox {
 
   constructor(selectors: Partial<SelectorMap> = {}) {
     const defaultSelectors: SelectorMap = {
-      main: "spin-box",
-      btn: "spin-box__btn",
-      input: "spin-box__input",
+      main: "UIsp",
+      btn: "UIsp__btn",
+      input: "UIsp__input",
       disabledBtn: "disabled",
     };
 
@@ -154,6 +154,30 @@ export class SpinBox {
           btnDown.addEventListener(event, stopTimer);
         },
       );
+
+      e.addEventListener("keydown", (e: KeyboardEvent) => {
+        const key = e.key;
+        const speed: number = e.shiftKey ? 3 : 1;
+
+        if (key === "ArrowRight" || key === "ArrowLeft") {
+          e.preventDefault();
+
+          const val = parseFloat(input.value) || 0;
+          const stepSize = (1 * speed) / Math.pow(10, step);
+          let newVal = key === "ArrowRight" ? val + stepSize : val - stepSize;
+
+          if (newVal < min) newVal = min;
+
+          input.value = newVal.toFixed(step);
+
+          if (Number(input.value) < min) input.value = min.toFixed(step);
+          if (Number(input.value) > max) input.value = max.toFixed(step);
+
+          this.#state(Number(input.value), btnDown, btnUp, min, max);
+          updateAria(input.value);
+          return;
+        }
+      });
 
       input.addEventListener("keydown", (e: KeyboardEvent) => {
         const key = e.key;

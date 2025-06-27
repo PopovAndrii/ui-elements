@@ -6,11 +6,12 @@ UI elements that contain a large share of JavaScript.
 
 ## add JS
 ```js
-import { SpinBox } from '@popovandrii/ui-elements';
+import { SpinBox, Switch } from '@popovandrii/ui-elements';
 ```
 Connection with `standard styles` from the package by element name.
 ```js
-new SpinBox();
+new SpinBox(); 
+new Switch();
 ```
 Connection with `custom styles` from a package by element name.
 ```js
@@ -19,6 +20,11 @@ new SpinBox({
   btn: "You-costom-class__btn",
   input: "You-costom-class__input",
   disabledBtn: "You-costom-class__disabled",
+});
+
+new Switch({ 
+  main: "You-costom-class", 
+  label: "You-costom-class-label" 
 });
 ```
 
@@ -49,15 +55,14 @@ Abbreviation of the base (main) class of each element:<br>
 - setting a custom CSS selector
 
 ```html
-  <div class="UIsp lg" data-step="0" data-min="10" data-max="15" role="spinbutton" tabindex="0"
+  <div class="UIsp lg r-0" data-step="4" data-min="1" data-max="5" role="spinbutton" tabindex="0"
     aria-label="Numeric input">
     <button class="UIsp__btn" type="button" aria-label="Decrease value">
       <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16">
         <path d="M1 7h14v2H1" />
       </svg>
     </button>
-    <input class="UIsp__input" id="id-unique" type="text" value="" aria-hidden="true"
-      inputmode="decimal">
+    <input class="UIsp__input" id="spin5-1" type="text" value="" aria-label="Current value" inputmode="decimal">
     <button class="UIsp__btn" type="button" aria-label="Increase value">
       <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16">
         <path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" />
@@ -69,37 +74,38 @@ Important field <br>
 `data-step="0"` - number of digits after the decimal point  (0 = 0; 3 = 0.000; 5 = 0.00100) <br>
 `data-min="10"` - minimum value <br>
 `data-max="15"` - maximum value <br>
-
+The `<div class="UIsp-label">min 10 max 15 step 0</div>` field can be omitted.<br>
 Additional styles <br>
 size: lg sm `class="UIsp lg"`<br>
-colors: `danger` `info` `success` `primary` `warning` `class="UIsp success"`<br>
-radius: radius-none  `class="UIsp radius-none"`<br>
+colors: `danger` `info` `success` `primary` `warning`<br>
+radius: `r-0` `r-1`<br>
 
 <p align="center">
-<img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/spinBox-UI.png" alt="SpinBox Preview" width="672">
+<img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/spinBox-UI.png" alt="SpinBox Preview" width="700">
 </p>
 
 #### Switch UI
 
 ```html
-  <div class="UIswitch lg" role="radiogroup" tabindex="0">
-    <div class="UIswitch-label">Status:</div>
-    <div class="UIswitch-group">
-      <input type="radio" id="on" name="btn0">
-      <label for="on">on</label>
-      <input type="radio" id="off" name="btn0" checked>
-      <label for="off">off</label>
-      <span class="slider"></span>
-    </div>
+  <div class="UIsw" role="switch" tabindex="0">
+    <label class="UIsw-label" for="ch0" id="label-ch0">Label</label>
+    <input type="checkbox" id="ch0" name="btn3" checked hidden>
+    <span class="UIsw-slider"></span>
+    <span class="UIsw-slider__on">on</span>
+    <span class="UIsw-slider__off">off</span>
   </div>
 ```
-One of the `input` fields must be set to `checked`<br>
-The `<div class="UIswitch-label">Status:</div>` field can be omitted.<br>
+One of the `input` fields must be set to `checked` `hidden`<br>
+The `<div class="UIsw-label">Status:</div>` <br>`<span class="UIsw-slider__on">on</span>` <br>`<span class="UIsw-slider__off">off</span>` field can be omitted.<br>
 `aria-label` will be installed automatically.
 
+Additional styles <br>
+size: `lg` `sm`<br>
+colors: `danger` `info` `success` `primary` `warning`<br>
+radius: `r-0` `r-1`<br>
 
 <p align="center">
-<img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/switch-UI.png" alt="Switch Preview" width="672">
+<img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/switch-UI.png" alt="Switch Preview" width="700">
 </p>
 
 
