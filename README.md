@@ -28,9 +28,43 @@ new Switch({
 });
 ```
 
-Abbreviation of the base (main) class of each element:<br>
-`UIsp`, UIdd, UIsch ...  (`UI + Spin-Box`, UI + Drop-Down, UI + Switch ...)<br>
-`<div class="UIsp">...</div>`
+## Example for NodeJS + Express (index.umd.js + style.css)
+```sh
+npm install @popovandrii/ui-elements@latest
+```
+```js
+// app.js 
+app.use(
+  '/ui-elements/css',
+  express.static(path.join(__dirname, 'node_modules/bootstrap/dist/css'))
+);
+app.use(
+  '/ui-elements/js',
+  express.static(path.join(__dirname, 'node_modules/@popovandrii/ui-elements/dist'))
+);
+```
+```html
+<!-- you template ...ejs   -->
+</head>
+  <script src="/ui-elements/js/index.umd.js"></script>
+  <link rel='stylesheet' href="/ui-elements/js/style.css" />
+</head>
+
+<!-- usually connected with a separate template -->
+<div class="UIsp" data-step="<%= step %>" data-min="<%= min %>" data-max="<%= max %>" role="spinbutton" tabindex="0"
+  aria-label="Numeric input">
+  <div class="UIsp-label"><%= label %></div>
+  <button class="UIsp__btn" type="button" aria-label="Decrease value">svg icon</button>
+  <input class="UIsp__input" id="<%= id %>" type="text" value="<%= min %>" aria-hidden="true" inputmode="decimal">
+  <button class="UIsp__btn" type="button" aria-label="Increase value">svg icon</button>
+</div>
+
+<script>
+  // the constructor can contain an object with your custom style
+  new UiElements.SpinBox();
+  new UiElements.Switch();
+</script>
+```
 
 ## add Style
 ```js
@@ -39,7 +73,7 @@ import '@popovandrii/ui-elements/style.css';
 *** You can not include styles from the package. Use your own styles.
 
 Abbreviation of the base (main) class of each element:<br>
-`UIsp`, UIdd, UIsch ...  (`UI + Spin-Box`, UI + Drop-Down, UI + Switch ...)<br>
+`UIsp`, UIdd, UIsw ...  (`UI + Spin-Box`, UI + Drop-Down, UI + Switch ...)<br>
 `<div class="UIsp">...</div>`
 
 ### UI Elements
@@ -133,4 +167,4 @@ $ npm info @popovandrii/ui-elements@0.0.x
 $ npm install @popovandrii/ui-elements@latest
 ```
 
-The './playground' folder for viewing in a browser
+The `./playground` folder for viewing in a browser

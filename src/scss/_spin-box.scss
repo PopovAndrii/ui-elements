@@ -11,7 +11,7 @@
 
   &>.UIsp-label {
     grid-column: 1 / -1;
-    padding: 0.125rem 0.25rem;
+    padding: 0rem 0rem 0.075rem 0.25rem;
     font-size: $font-size-base;
   }
 
@@ -100,7 +100,7 @@
     width: 10rem;
 
     &>.UIsp-label {
-      padding: 0.075rem 0.125rem;
+      padding: 0rem 0rem 0rem 0.125rem;
       font-size: $font-size-base - 0.2;
     }
 

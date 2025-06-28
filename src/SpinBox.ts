@@ -40,13 +40,25 @@ export class SpinBox {
       down.disabled = false;
     }
 
-    if (inputNumber == max || inputNumber > max) {
-      up.classList.add(this.selectors.disabledBtn);
-      up.disabled = true;
-    } else {
-      up.classList.remove(this.selectors.disabledBtn);
-      up.disabled = false;
+    if (max !== 0) {
+      if (inputNumber == max || inputNumber > max) {
+        up.classList.add(this.selectors.disabledBtn);
+        up.disabled = true;
+      } else {
+        up.classList.remove(this.selectors.disabledBtn);
+        up.disabled = false;
+      }
     }
+  };
+
+  #getValidDataNumber = (el: HTMLElement, attr: string): number => {
+    const raw = el.getAttribute(`data-${attr}`);
+
+    if (raw === null || raw.trim() === "" || isNaN(Number(raw))) {
+      return 0;
+    }
+
+    return Number(raw);
   };
 
   #event() {
@@ -62,12 +74,9 @@ export class SpinBox {
         `.${this.selectors.input}`,
       ) as HTMLInputElement;
 
-      // const btnDown = e.firstElementChild as HTMLButtonElement;
-      // const btnUp = e.lastElementChild as HTMLButtonElement;
-
       const step: number = Number(e.dataset.step);
       const min: number = Number(e.dataset.min);
-      const max: number = Number(e.dataset.max);
+      const max = this.#getValidDataNumber(e, "max");
 
       const updateAria = (val: string) => {
         e.setAttribute("aria-valuenow", String(val));
@@ -75,10 +84,15 @@ export class SpinBox {
       };
 
       if (Number(input.value) <= min) input.value = min.toFixed(step);
-      if (Number(input.value) >= max) input.value = max.toFixed(step);
+
+      if (max !== 0) {
+        if (Number(input.value) >= max) input.value = max.toFixed(step);
+        if (max) e.setAttribute("aria-valuemax", max.toFixed(step));
+      } else {
+        input.value = Number(input.value).toFixed(step);
+      }
 
       if (min) e.setAttribute("aria-valuemin", min.toFixed(step));
-      if (max) e.setAttribute("aria-valuemax", max.toFixed(step));
 
       this.#state(Number(input.value), btnDown, btnUp, min, max);
       updateAria(input.value);
@@ -89,7 +103,7 @@ export class SpinBox {
         input.value = String(Math.abs(Number(input.value)));
         let val = parseFloat(input.value) || 0;
         val = val + (1 * speed) / Math.pow(10, step);
-        if (val > max) val = max;
+        if (val > max && max !== 0) val = max;
         input.value = val.toFixed(step);
         this.#state(Number(input.value), btnDown, btnUp, min, max);
         updateAria(input.value);
@@ -155,30 +169,6 @@ export class SpinBox {
         },
       );
 
-      e.addEventListener("keydown", (e: KeyboardEvent) => {
-        const key = e.key;
-        const speed: number = e.shiftKey ? 3 : 1;
-
-        if (key === "ArrowRight" || key === "ArrowLeft") {
-          e.preventDefault();
-
-          const val = parseFloat(input.value) || 0;
-          const stepSize = (1 * speed) / Math.pow(10, step);
-          let newVal = key === "ArrowRight" ? val + stepSize : val - stepSize;
-
-          if (newVal < min) newVal = min;
-
-          input.value = newVal.toFixed(step);
-
-          if (Number(input.value) < min) input.value = min.toFixed(step);
-          if (Number(input.value) > max) input.value = max.toFixed(step);
-
-          this.#state(Number(input.value), btnDown, btnUp, min, max);
-          updateAria(input.value);
-          return;
-        }
-      });
-
       input.addEventListener("keydown", (e: KeyboardEvent) => {
         const key = e.key;
         const speed: number = e.shiftKey ? 3 : 1;
@@ -219,7 +209,10 @@ export class SpinBox {
           input.value = newVal.toFixed(step);
 
           if (Number(input.value) < min) input.value = min.toFixed(step);
-          if (Number(input.value) > max) input.value = max.toFixed(step);
+
+          if (Number(input.value) > max && max !== 0) {
+            input.value = max.toFixed(step);
+          }
 
           this.#state(Number(input.value), btnDown, btnUp, min, max);
           updateAria(input.value);
@@ -242,7 +235,12 @@ export class SpinBox {
 
       input.addEventListener("change", () => {
         if (Number(input.value) < min) input.value = min.toFixed(step);
-        if (Number(input.value) > max) input.value = max.toFixed(step);
+
+        if (Number(input.value) > max && max !== 0) {
+          input.value = max.toFixed(step);
+        } else {
+          input.value = Number(input.value).toFixed(step);
+        }
 
         this.#state(Number(input.value), btnDown, btnUp, min, max);
       });
