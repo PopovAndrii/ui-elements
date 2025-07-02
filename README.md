@@ -167,9 +167,9 @@ radius: `r-0` `r-1`<br>
     </ul>
   </div>
 ```
-
+##### Send to server
 ```js
-const input = document.querySelector(".UIselect #you_id input[type='hidden']");
+const input = document.querySelector("#myId input[type='hidden']");
 SomeSendToServer(input.value);
 ```
 
