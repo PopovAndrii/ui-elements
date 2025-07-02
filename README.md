@@ -12,6 +12,7 @@ Connection with `standard styles` from the package by element name.
 ```js
 new SpinBox(); 
 new Switch();
+new Select();
 ```
 Connection with `custom styles` from a package by element name.
 ```js
@@ -25,6 +26,15 @@ new SpinBox({
 new Switch({ 
   main: "You-costom-class", 
   label: "You-costom-class-label" 
+});
+
+new Select({
+  idPrefix: "UI-option-",
+  main: "UIselect",
+  selected: "UIselect-selected",
+  arrow: "UIselect-arrow",
+  optionsList: "UIselect-options",
+  excludedItems: ["divider", "test"], // class="you_name"
 });
 ```
 
@@ -63,6 +73,7 @@ app.use(
   // the constructor can contain an object with your custom style
   new UiElements.SpinBox();
   new UiElements.Switch();
+  new UiElements.Select();;
 </script>
 ```
 
@@ -140,6 +151,30 @@ radius: `r-0` `r-1`<br>
 
 <p align="center">
 <img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/switch-UI.png" alt="Switch Preview" width="700">
+</p>
+
+#### Select UI
+```html
+  <div class="UIselect lg r-1 info" id="mySelect" tabindex="0" role="listbox" aria-activedescendant="">
+    <input type="hidden" name="myId">
+    <span class="UIselect-selected">Select an option</span>
+    <span class="UIselect-arrow">&#9662;</span>
+    <ul class="UIselect-options" hidden>
+      <li role="option" data-value="one">Option 1</li>
+      <li role="option" data-value="two">Option 2</li>
+      <li role="presentation" class="divider" aria-hidden="true"></li>
+      <li role="option" data-value="thre">Option 3</li>
+    </ul>
+  </div>
+```
+
+```js
+const input = document.querySelector(".UIselect #you_id input[type='hidden']");
+SomeSendToServer(input.value);
+```
+
+<p align="center">
+<img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/select-UI.png" alt="Switch Preview" width="700">
 </p>
 
 

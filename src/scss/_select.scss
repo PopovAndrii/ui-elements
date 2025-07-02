@@ -1,0 +1,325 @@
+@use './var' as *;
+
+.UIselect {
+  display: flex;
+  align-self: end;
+  background-color: $c-g-700;
+  border-radius: $border-radius;
+  width: 12rem;
+  height: $h-base;
+  position: relative;
+  cursor: pointer;
+  box-sizing: border-box;
+
+  &-selected {
+    display: flex;
+    align-items: center;
+    background-color: $c-g-300;
+    border-radius: $border-radius;
+    padding: 0 0.5rem;
+    margin: 1px;
+    height: calc(100% - 2px);
+    width: 100%;
+  }
+
+  &-arrow {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+  }
+
+  &-options {
+    list-style: none;
+    margin: 0px;
+    padding: 0;
+    border-radius: $border-radius;
+    position: absolute;
+    width: inherit;
+    background: $c-g-900;
+    color: $c-g-100;
+    z-index: 2;
+    max-height: 10rem;
+    overflow-y: auto;
+    left: 0px;
+    // top: 0px;
+    box-sizing: border-box;
+
+    &>li {
+      display: flex;
+      align-items: center;
+      padding: 0 0.5rem;
+      margin: 1px 1px;
+      border-radius: $border-radius;
+      height: $h-base;
+
+      &:hover {
+        background: $c-g-700;
+        color: $c-g-50;
+      }
+
+      &[aria-selected="true"] {
+        background: $c-g-500;
+        color: $c-g-950;
+      }
+
+      &.divider {
+        height: 1px;
+        background-color: $c-g-500;
+        margin: 0 0.25rem;
+      }
+    }
+
+  }
+
+  &.r-0 {
+    border-radius: 0;
+
+    &>.UIselect-selected {
+      border-radius: 0;
+    }
+
+    &>.UIselect-options {
+      border-radius: 0;
+
+      &>li {
+        border-radius: 0;
+      }
+    }
+  }
+
+  &.r-1 {
+    border-radius: $b-r-round;
+
+    &>.UIselect-selected {
+      border-radius: $b-r-round;
+    }
+  }
+
+  &.lg {
+    width: 15rem;
+    height: $h-lg;
+    font-size: $font-size-base + 0.1;
+
+    &>.UIselect-arrow {
+      top: 0.7rem;
+      right: 0.8rem;
+    }
+
+    &>.UIselect-options {
+      max-height: 25rem;
+
+      &>li {
+        height: $h-lg;
+
+        &.divider {
+          height: 1px;
+          margin: 0 0.5rem;
+        }
+      }
+    }
+  }
+
+  &.sm {
+    width: 10rem;
+    height: $h-sm;
+    font-size: $font-size-base - 0.1;
+
+    &>.UIselect-arrow {
+      top: 0.3rem;
+      right: 0.5rem;
+    }
+
+    &>.UIselect-options {
+      max-height: 15rem;
+
+      &>li {
+        height: $h-sm;
+
+        &.divider {
+          height: 1px;
+          margin: 0 0.25rem;
+        }
+      }
+    }
+  }
+
+  &.danger {
+    background-color: $c-d-700;
+
+    &>.UIselect-arrow {
+      color: $c-d-700;
+    }
+
+    &>.UIselect-selected {
+      background-color: $c-d-300;
+      color: $c-d-700;
+    }
+
+    &>.UIselect-options {
+      background-color: $c-d-900;
+
+      &>li {
+        color: $c-d-50;
+
+        &:hover {
+          background: $c-d-700;
+          color: $c-d-50;
+        }
+
+        &[aria-selected="true"] {
+          background: $c-d-500;
+          color: $c-d-950;
+        }
+
+        &.divider {
+          height: 1px;
+          background-color: $c-d-500;
+        }
+      }
+    }
+  }
+
+  &.info {
+    background-color: $c-i-700;
+
+    &>.UIselect-arrow {
+      color: $c-i-700;
+    }
+
+    &>.UIselect-selected {
+      background-color: $c-i-300;
+      color: $c-i-700;
+    }
+
+    &>.UIselect-options {
+      background-color: $c-i-900;
+
+      &>li {
+        color: $c-i-50;
+
+        &:hover {
+          background: $c-i-700;
+          color: $c-i-50;
+        }
+
+        &[aria-selected="true"] {
+          background: $c-i-500;
+          color: $c-i-950;
+        }
+
+        &.divider {
+          height: 1px;
+          background-color: $c-i-500;
+        }
+      }
+    }
+  }
+
+  &.primary {
+    background-color: $c-p-700;
+
+    &>.UIselect-arrow {
+      color: $c-p-700;
+    }
+
+    &>.UIselect-selected {
+      background-color: $c-p-300;
+      color: $c-p-700;
+    }
+
+    &>.UIselect-options {
+      background-color: $c-p-900;
+
+      &>li {
+        color: $c-p-50;
+
+        &:hover {
+          background: $c-p-700;
+          color: $c-p-50;
+        }
+
+        &[aria-selected="true"] {
+          background: $c-p-500;
+          color: $c-p-950;
+        }
+
+        &.divider {
+          height: 1px;
+          background-color: $c-p-500;
+        }
+      }
+    }
+  }
+
+  &.success {
+    background-color: $c-s-700;
+
+    &>.UIselect-arrow {
+      color: $c-s-700;
+    }
+
+    &>.UIselect-selected {
+      background-color: $c-s-300;
+      color: $c-s-700;
+    }
+
+    &>.UIselect-options {
+      background-color: $c-s-900;
+
+      &>li {
+        color: $c-s-50;
+
+        &:hover {
+          background: $c-s-700;
+          color: $c-s-50;
+        }
+
+        &[aria-selected="true"] {
+          background: $c-s-500;
+          color: $c-s-950;
+        }
+
+        &.divider {
+          height: 1px;
+          background-color: $c-s-500;
+        }
+      }
+    }
+  }
+
+  &.warning {
+    background-color: $c-w-700;
+
+    &>.UIselect-arrow {
+      color: $c-w-700;
+    }
+
+    &>.UIselect-selected {
+      background-color: $c-w-300;
+      color: $c-w-700;
+    }
+
+    &>.UIselect-options {
+      background-color: $c-w-900;
+
+      &>li {
+        color: $c-w-50;
+
+        &:hover {
+          background: $c-w-700;
+          color: $c-w-50;
+        }
+
+        &[aria-selected="true"] {
+          background: $c-w-500;
+          color: $c-w-950;
+        }
+
+        &.divider {
+          height: 1px;
+          background-color: $c-w-500;
+        }
+      }
+    }
+  }
+}

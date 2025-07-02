@@ -1,6 +1,7 @@
 import "../src/scss/style.scss";
 import { SpinBox } from "../src/SpinBox.ts";
 import { Switch } from "../src/Switch.ts";
+import { Select } from "../src/Select.ts";
 
 /// <reference types="./vite-env.d.ts" />
 
@@ -35,4 +36,8 @@ include("#spinbox", "spinbox.html").then(() => {
 
 include("#switch", "switch.html").then(() => {
   new Switch({ main: "UIsw", label: "UIswitch-label" });
+});
+
+include("#select", "select.html").then(() => {
+  new Select();
 });
