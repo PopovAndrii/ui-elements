@@ -92,6 +92,14 @@ export class Select {
         this.selectors.excludedItems,
       );
 
+      const itemDefault = e.querySelector<HTMLElement>(
+        "[aria-selected='true']",
+      );
+
+      if (itemDefault) {
+        this.defaultSelect(e, itemDefault, selected, input);
+      }
+
       // set value using keyboard
       this.itemArrow(e, optionsList, itemsClean, selected, input);
       // set the value with a click
@@ -234,6 +242,20 @@ export class Select {
         }
       });
     });
+  }
+
+  private defaultSelect(
+    e: HTMLElement,
+    item: HTMLElement,
+    selected: HTMLElement,
+    input: HTMLInputElement,
+  ) {
+    if (item) {
+      input.setAttribute("value", item.dataset.value ?? "");
+      selected.textContent = item.textContent ?? "";
+
+      e.setAttribute("aria-activedescendant", item.id || "");
+    }
   }
 
   private costomEvent(e: HTMLElement, val: string) {

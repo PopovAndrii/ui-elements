@@ -164,6 +164,7 @@ radius: `r-0` `r-1`<br>
       <li role="option" data-value="two">Option 2</li>
       <li role="presentation" class="divider" aria-hidden="true"></li>
       <li role="option" data-value="thre">Option 3</li>
+      <li role="option" data-value="4" ia-selected="true">Default val</li>
     </ul>
   </div>
 ```
