@@ -155,16 +155,19 @@ radius: `r-0` `r-1`<br>
 
 #### Select UI
 ```html
-  <div class="UIselect lg r-1 info" id="mySelect" tabindex="0" role="listbox" aria-activedescendant="">
-    <input type="hidden" name="myName">
+  <div class="UIselect lg r-0 primary expand" id="mySelect" tabindex="0" role="listbox" aria-activedescendant="">
+    <input type="hidden" name="myId">
     <span class="UIselect-selected">Select an option</span>
-    <span class="UIselect-arrow">&#9662;</span>
+    <span class="UIselect-arrow">      
+      <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16">
+        <path d="M7 12 1.4 5.6c-.7-.8-.1-2 1-2h11.5a1.2 1.2 0 0 1 .9 2L9 12.2q-.9.8-1.8 0" />
+      </svg>
+    </span>
     <ul class="UIselect-options" hidden>
-      <li role="option" data-value="one">Option 1</li>
-      <li role="option" data-value="two">Option 2</li>
+      <li role="option" data-value="1">Option 1</li>
       <li role="presentation" class="divider" aria-hidden="true"></li>
-      <li role="option" data-value="thre">Option 3</li>
-      <li role="option" data-value="4" ia-selected="true">Default val</li>
+      <li role="option" data-value="2">Option 2</li>
+      <li role="option" data-value="3" aria-selected="true">Option 4 Default</li>
     </ul>
   </div>
 ```

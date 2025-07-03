@@ -3,7 +3,7 @@
 .UIselect {
   display: flex;
   align-self: end;
-  background-color: $c-g-700;
+  background-color: $c-g-500;
   border-radius: $border-radius;
   width: 12rem;
   height: $h-base;
@@ -14,7 +14,7 @@
   &-selected {
     display: flex;
     align-items: center;
-    background-color: $c-g-300;
+    background-color: $c-g-100;
     border-radius: $border-radius;
     padding: 0 0.5rem;
     margin: 1px;
@@ -24,8 +24,9 @@
 
   &-arrow {
     position: absolute;
-    top: 0.5rem;
+    top: 0.8rem;
     right: 0.5rem;
+    font-size: $font-size-base - 0.2;
   }
 
   &-options {
@@ -35,14 +36,15 @@
     border-radius: $border-radius;
     position: absolute;
     width: inherit;
-    background: $c-g-900;
-    color: $c-g-100;
+    background-color: $c-g-100;
+    color: $c-g-950;
     z-index: 2;
-    max-height: 10rem;
+    max-height: 20rem;
     overflow-y: auto;
     left: 0px;
     // top: 0px;
     box-sizing: border-box;
+    border: 1px solid $c-g-500;
 
     &>li {
       display: flex;
@@ -53,18 +55,18 @@
       height: $h-base;
 
       &:hover {
-        background: $c-g-700;
+        background-color: $c-g-500;
         color: $c-g-50;
       }
 
       &[aria-selected="true"] {
-        background: $c-g-500;
+        background-color: $c-g-300;
         color: $c-g-950;
       }
 
       &.divider {
         height: 1px;
-        background-color: $c-g-500;
+        background-color: $c-g-300;
         margin: 0 0.25rem;
       }
     }
@@ -101,7 +103,7 @@
     font-size: $font-size-base + 0.1;
 
     &>.UIselect-arrow {
-      top: 0.7rem;
+      top: 1rem;
       right: 0.8rem;
     }
 
@@ -125,7 +127,7 @@
     font-size: $font-size-base - 0.1;
 
     &>.UIselect-arrow {
-      top: 0.3rem;
+      top: 0.5rem;
       right: 0.5rem;
     }
 
@@ -143,181 +145,190 @@
     }
   }
 
+  &.expand {
+    width: 100%;
+  }
+
   &.danger {
-    background-color: $c-d-700;
+    background-color: $c-d-500;
 
     &>.UIselect-arrow {
       color: $c-d-700;
     }
 
     &>.UIselect-selected {
-      background-color: $c-d-300;
-      color: $c-d-700;
+      background-color: $c-d-100;
+      color: $c-d-900;
     }
 
     &>.UIselect-options {
-      background-color: $c-d-900;
+      background-color: $c-d-100;
+      border-color: $c-d-500;
 
       &>li {
-        color: $c-d-50;
+        color: $c-d-950;
 
         &:hover {
-          background: $c-d-700;
-          color: $c-d-50;
+          background-color: $c-d-300;
+          color: $c-d-950;
         }
 
         &[aria-selected="true"] {
-          background: $c-d-500;
-          color: $c-d-950;
+          background-color: $c-d-700;
+          color: $c-d-50;
         }
 
         &.divider {
           height: 1px;
-          background-color: $c-d-500;
+          background-color: $c-d-300;
         }
       }
     }
   }
 
   &.info {
-    background-color: $c-i-700;
+    background-color: $c-i-500;
 
     &>.UIselect-arrow {
       color: $c-i-700;
     }
 
     &>.UIselect-selected {
-      background-color: $c-i-300;
-      color: $c-i-700;
+      background-color: $c-i-100;
+      color: $c-i-900;
     }
 
     &>.UIselect-options {
-      background-color: $c-i-900;
+      background-color: $c-i-100;
+      border-color: $c-i-500;
 
       &>li {
-        color: $c-i-50;
+        color: $c-i-950;
 
         &:hover {
+          background: $c-i-300;
+          color: $c-i-950;
+        }
+
+        &[aria-selected="true"] {
           background: $c-i-700;
           color: $c-i-50;
         }
 
-        &[aria-selected="true"] {
-          background: $c-i-500;
-          color: $c-i-950;
-        }
-
         &.divider {
           height: 1px;
-          background-color: $c-i-500;
+          background-color: $c-i-300;
         }
       }
     }
   }
 
   &.primary {
-    background-color: $c-p-700;
+    background-color: $c-p-500;
 
     &>.UIselect-arrow {
       color: $c-p-700;
     }
 
     &>.UIselect-selected {
-      background-color: $c-p-300;
-      color: $c-p-700;
+      background-color: $c-p-100;
+      color: $c-p-900;
     }
 
     &>.UIselect-options {
-      background-color: $c-p-900;
+      background-color: $c-p-100;
+      border-color: $c-p-500;
 
       &>li {
-        color: $c-p-50;
+        color: $c-p-950;
 
         &:hover {
+          background: $c-p-300;
+          color: $c-p-950;
+        }
+
+        &[aria-selected="true"] {
           background: $c-p-700;
           color: $c-p-50;
         }
 
-        &[aria-selected="true"] {
-          background: $c-p-500;
-          color: $c-p-950;
-        }
-
         &.divider {
           height: 1px;
-          background-color: $c-p-500;
+          background-color: $c-p-300;
         }
       }
     }
   }
 
   &.success {
-    background-color: $c-s-700;
+    background-color: $c-s-500;
 
     &>.UIselect-arrow {
       color: $c-s-700;
     }
 
     &>.UIselect-selected {
-      background-color: $c-s-300;
-      color: $c-s-700;
+      background-color: $c-s-100;
+      color: $c-s-900;
     }
 
     &>.UIselect-options {
-      background-color: $c-s-900;
+      background-color: $c-s-100;
+      border-color: $c-s-500;
 
       &>li {
-        color: $c-s-50;
+        color: $c-s-950;
 
         &:hover {
+          background: $c-s-300;
+          color: $c-s-950;
+        }
+
+        &[aria-selected="true"] {
           background: $c-s-700;
           color: $c-s-50;
         }
 
-        &[aria-selected="true"] {
-          background: $c-s-500;
-          color: $c-s-950;
-        }
-
         &.divider {
           height: 1px;
-          background-color: $c-s-500;
+          background-color: $c-s-300;
         }
       }
     }
   }
 
   &.warning {
-    background-color: $c-w-700;
+    background-color: $c-w-500;
 
     &>.UIselect-arrow {
       color: $c-w-700;
     }
 
     &>.UIselect-selected {
-      background-color: $c-w-300;
-      color: $c-w-700;
+      background-color: $c-w-100;
+      color: $c-w-900;
     }
 
     &>.UIselect-options {
-      background-color: $c-w-900;
+      background-color: $c-w-100;
+      border-color: $c-w-500;
 
       &>li {
-        color: $c-w-50;
+        color: $c-w-950;
 
         &:hover {
+          background: $c-w-300;
+          color: $c-w-950;
+        }
+
+        &[aria-selected="true"] {
           background: $c-w-700;
           color: $c-w-50;
         }
 
-        &[aria-selected="true"] {
-          background: $c-w-500;
-          color: $c-w-950;
-        }
-
         &.divider {
           height: 1px;
-          background-color: $c-w-500;
+          background-color: $c-w-300;
         }
       }
     }

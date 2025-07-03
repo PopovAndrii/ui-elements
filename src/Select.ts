@@ -1,3 +1,9 @@
+declare global {
+  interface Window {
+    __UIselectGlobalClickInitialized?: boolean;
+  }
+}
+
 interface SelectorMap {
   idPrefix: string;
   main: string;
@@ -290,7 +296,7 @@ export class Select {
   }
 
   static initGlobalListener(map: SelectorMap) {
-    if ((window as any).__UIselectGlobalClickInitialized) return;
+    if (window.__UIselectGlobalClickInitialized) return;
     document.addEventListener("click", (event) => {
       const target = event.target as Node;
       const isInsideAny = [...document.querySelectorAll(`.${map.main}`)].some(
@@ -299,6 +305,6 @@ export class Select {
 
       if (!isInsideAny) Select.closeAll(map);
     });
-    (window as any).__UIselectGlobalClickInitialized = true;
+    window.__UIselectGlobalClickInitialized = true;
   }
 }
