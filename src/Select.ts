@@ -162,6 +162,8 @@ export class Select {
 
           input.value = String(items[index].dataset.value);
 
+          this.costomEvent(e, input.value);
+
           this.close(e, optionsList);
         } else {
           this.toggle(e, optionsList);
@@ -224,6 +226,9 @@ export class Select {
           e.setAttribute("aria-activedescendant", id);
 
           input.value = String(items[i].dataset.value);
+
+          this.costomEvent(e, input.value);
+
           // if multiply - set if
           this.close(e, optionsList);
         }
@@ -231,6 +236,14 @@ export class Select {
     });
   }
 
+  private costomEvent(e: HTMLElement, val: string) {
+    e.dispatchEvent(
+      new CustomEvent("change", {
+        detail: { val },
+        bubbles: true,
+      }),
+    );
+  }
   private toggle(e: HTMLElement, optionsList: HTMLElement): void {
     Select.closeAll(this.selectors);
     if (optionsList.hidden) {

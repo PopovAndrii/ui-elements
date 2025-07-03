@@ -6,7 +6,7 @@ UI elements that contain a large share of JavaScript.
 
 ## add JS
 ```js
-import { SpinBox, Switch } from '@popovandrii/ui-elements';
+import { SpinBox, Switch, Select } from '@popovandrii/ui-elements';
 ```
 Connection with `standard styles` from the package by element name.
 ```js
@@ -156,7 +156,7 @@ radius: `r-0` `r-1`<br>
 #### Select UI
 ```html
   <div class="UIselect lg r-1 info" id="mySelect" tabindex="0" role="listbox" aria-activedescendant="">
-    <input type="hidden" name="myId">
+    <input type="hidden" name="myName">
     <span class="UIselect-selected">Select an option</span>
     <span class="UIselect-arrow">&#9662;</span>
     <ul class="UIselect-options" hidden>
@@ -169,8 +169,11 @@ radius: `r-0` `r-1`<br>
 ```
 ##### Send to server
 ```js
-const input = document.querySelector("#myId input[type='hidden']");
-SomeSendToServer(input.value);
+const select = document.getElementById('mySelect');
+select?.addEventListener('change', (e) => {
+  const value = e.detail?.value;
+  console.log('Value:', value);
+});
 ```
 
 <p align="center">
@@ -197,6 +200,7 @@ $ npm run build # Compile the project into the ./dist folder.
 $ npm run dev # Work on the project 
 $ npm run lint  
 $ npm run format
+$ npm install # before publishing the package (generation of the package-lock.json file)
 $ npm publish --access public
 $ npm info @popovandrii/ui-elements@0.0.x
 $ npm install @popovandrii/ui-elements@latest
