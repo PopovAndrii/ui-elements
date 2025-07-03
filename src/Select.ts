@@ -82,7 +82,7 @@ export class Select {
       });
 
       e.addEventListener("click", () => {
-        this.itemsPosition(e, optionsList);
+        this.itemsPosition(optionsList);
       });
 
       // clear the array of markup elements
@@ -185,7 +185,7 @@ export class Select {
     });
   }
 
-  private itemsPosition(e: HTMLElement, optionsList: HTMLElement): void {
+  private itemsPosition(optionsList: HTMLElement): void {
     const selected = optionsList.querySelector(
       '[aria-selected="true"]',
     ) as HTMLElement | null;
