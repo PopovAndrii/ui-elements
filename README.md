@@ -34,7 +34,9 @@ new Select({
   selected: "UIselect-selected",
   arrow: "UIselect-arrow",
   optionsList: "UIselect-options",
-  excludedItems: ["divider", "test"], // class="you_name"
+  search: "UIselect-options__search",
+  items: "UIselect-options__items",
+  excludedItems: ["divider", "test"], // class="costom"
 });
 ```
 
@@ -155,22 +157,34 @@ radius: `r-0` `r-1`<br>
 
 #### Select UI
 ```html
-  <div class="UIselect lg r-0 primary expand" id="mySelect" tabindex="0" role="listbox" aria-activedescendant="">
-    <input type="hidden" name="myId">
+  <div class="UIselect" id="mySelect2" tabindex="0" role="listbox" aria-haspopup="listbox">
     <span class="UIselect-selected">Select an option</span>
-    <span class="UIselect-arrow">      
-      <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16">
-        <path d="M7 12 1.4 5.6c-.7-.8-.1-2 1-2h11.5a1.2 1.2 0 0 1 .9 2L9 12.2q-.9.8-1.8 0" />
-      </svg>
-    </span>
+    <input type="hidden" name="myId2">
     <ul class="UIselect-options" hidden>
-      <li role="option" data-value="1">Option 1</li>
-      <li role="presentation" class="divider" aria-hidden="true"></li>
-      <li role="option" data-value="2">Option 2</li>
-      <li role="option" data-value="3" aria-selected="true">Option 4 Default</li>
+      <li class="UIselect-options__search" role="search">
+        <input type="text" value="" aria-label="Search options">
+      </li>
+      <li class="UIselect-options__items" aria-hidden="true">
+        <ul role="group">
+          <li role="option" data-value="1">Option 1</li>
+          <li role="option" data-value="2">Option 2</li>
+          <li role="option" data-value="3">Option 3</li>
+          <li role="presentation" class="divider" aria-hidden="true"></li>
+          <li role="option" data-value="4">Option 4</li>
+          <li role="option" data-value="5">Option 5</li>
+          <li role="option" data-value="6">Option 6</li>
+          <li role="option" data-value="7">Option 7</li>
+          <li role="option" data-value="8">Option 8</li>
+          <li role="option" data-value="9">Option 9</li>
+          <li role="option" data-value="10">Option 10</li>
+        </ul>
+      </li>
     </ul>
   </div>
 ```
+
+##### Search
+```UIselect-options__search``` may be excluded
 ##### Send to server
 ```js
 const select = document.getElementById('mySelect');

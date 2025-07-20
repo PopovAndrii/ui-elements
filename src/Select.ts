@@ -10,12 +10,15 @@ interface SelectorMap {
   selected: string;
   arrow: string;
   optionsList: string;
+  search: string;
+  items: string;
   excludedItems: Array<string>;
 }
 
 export class Select {
   private selectors: SelectorMap;
   private main: NodeListOf<HTMLElement>;
+  private itemArrowInitialized = new WeakSet<HTMLElement>();
 
   constructor(selectors: Partial<SelectorMap> = {}) {
     const defaultSelectors: SelectorMap = {
@@ -24,6 +27,8 @@ export class Select {
       selected: "UIselect-selected",
       arrow: "UIselect-arrow",
       optionsList: "UIselect-options",
+      search: "UIselect-options__search",
+      items: "UIselect-options__items",
       excludedItems: ["divider", "test"], // class=""
     };
 
@@ -48,6 +53,17 @@ export class Select {
         }
         return el === rule;
       });
+    });
+  }
+
+  private filterSearch(items: HTMLElement[], query: string): HTMLElement[] {
+    const cleanQuery = query.trim().toLowerCase();
+
+    return items.filter((item) => {
+      const dataValue = item.dataset.value?.toLowerCase() || "";
+      const text = item.textContent?.toLowerCase() || "";
+
+      return dataValue.includes(cleanQuery) || text.includes(cleanQuery);
     });
   }
 
@@ -77,6 +93,10 @@ export class Select {
         `.${this.selectors.optionsList}`,
       )!;
 
+      const search = e.querySelector<HTMLElement>(
+        `.${this.selectors.search} input`,
+      )!;
+
       if (selectedArrow) {
         selectedArrow.addEventListener("click", () => {
           this.toggle(e, optionsList);
@@ -92,7 +112,10 @@ export class Select {
       });
 
       // clear the array of markup elements
-      const items = optionsList.querySelectorAll<HTMLElement>("li");
+      const items = optionsList.querySelectorAll<HTMLElement>(
+        `.${this.selectors.items} ul li`,
+      );
+
       const itemsClean: HTMLElement[] = this.filterExcluded(
         items,
         this.selectors.excludedItems,
@@ -106,8 +129,39 @@ export class Select {
         this.defaultSelect(e, itemDefault, selected, input);
       }
 
+      var resultItemArray: HTMLElement[] = [];
+
+      if (search) {
+        search.addEventListener("input", (event) => {
+          const target = event.target as HTMLInputElement;
+          const value = target.value.trim();
+
+          if (selected) {
+            resultItemArray = this.filterSearch(itemsClean, value);
+
+            if (value) {
+              items.forEach((li) => li.remove());
+
+              resultItemArray.forEach((li) => {
+                optionsList
+                  .querySelector(`.${this.selectors.optionsList} ul`)
+                  ?.appendChild(li);
+              });
+            } else {
+              items.forEach((li) => {
+                optionsList
+                  .querySelector(`.${this.selectors.optionsList} ul`)
+                  ?.appendChild(li);
+              });
+            }
+
+            this.itemArrow(e, optionsList, selected, input);
+          }
+        });
+      }
+
       // set value using keyboard
-      this.itemArrow(e, optionsList, itemsClean, selected, input);
+      this.itemArrow(e, optionsList, selected, input);
       // set the value with a click
       this.items(e, optionsList, itemsClean, selected, input);
     });
@@ -116,18 +170,37 @@ export class Select {
   private itemArrow(
     e: HTMLElement,
     optionsList: HTMLElement,
-    items: HTMLElement[],
     selected: HTMLElement,
     input: HTMLInputElement,
   ): void {
+    if (this.itemArrowInitialized.has(e)) return; // уже навешан — выходим
+    this.itemArrowInitialized.add(e);
+
     let index: number = -1;
 
     const mainBtnText: string = selected.textContent
       ? selected.textContent
       : "";
 
+    const search = e.querySelector<HTMLElement>(
+      `.${this.selectors.search} input`,
+    )!;
+
     e.addEventListener("keydown", (el) => {
+      if (search) search.focus();
+
+      const rawItems: HTMLElement[] = Array.from(
+        optionsList.querySelectorAll(`.${this.selectors.optionsList} ul li`),
+      );
+
+      const items: HTMLElement[] = this.filterExcluded(
+        rawItems,
+        this.selectors.excludedItems,
+      );
+
       const len = items.length;
+
+      if (len === 0) return;
 
       if (el.key === "ArrowDown") {
         el.preventDefault();
@@ -161,7 +234,7 @@ export class Select {
         e.setAttribute("aria-activedescendant", id);
 
         items[index].scrollIntoView({ block: "nearest" });
-      } else if (el.key === "Enter" || el.key === " ") {
+      } else if (el.key === "Enter") {
         el.preventDefault();
 
         if (index >= 0) {
@@ -272,6 +345,7 @@ export class Select {
       }),
     );
   }
+
   private toggle(e: HTMLElement, optionsList: HTMLElement): void {
     Select.closeAll(this.selectors);
     if (optionsList.hidden) {
