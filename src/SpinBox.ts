@@ -51,7 +51,7 @@ export class SpinBox {
     }
   };
 
-  #getValidDataNumber = (el: HTMLElement, attr: string): number => {
+  getValidDataNumber = (el: HTMLElement, attr: string): number => {
     const raw = el.getAttribute(`data-${attr}`);
 
     if (raw === null || raw.trim() === "" || isNaN(Number(raw))) {
@@ -74,9 +74,9 @@ export class SpinBox {
         `.${this.selectors.input}`,
       ) as HTMLInputElement;
 
-      const step: number = Number(e.dataset.step);
-      const min: number = Number(e.dataset.min);
-      const max = this.#getValidDataNumber(e, "max");
+      const step = this.getValidDataNumber(e, "step");
+      const min = this.getValidDataNumber(e, "min");
+      const max = this.getValidDataNumber(e, "max");
 
       const updateAria = (val: string) => {
         e.setAttribute("aria-valuenow", String(val));
