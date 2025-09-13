@@ -216,9 +216,11 @@ docker compose exec vite-dev sh
 $ npm install
 $ npm run build # Compile the project into the ./dist folder.
 $ npm run dev # Work on the project 
+$ npm run test # Vtest
 $ npm run lint  
 $ npm run format
 $ npm install # before publishing the package (generation of the package-lock.json file)
+$ npm login
 $ npm publish --access public
 $ npm info @popovandrii/ui-elements@0.0.x
 $ npm install @popovandrii/ui-elements@latest
