@@ -98,7 +98,7 @@ Abbreviation of the base (main) class of each element:<br>
 
 ### UI Elements
 
-#### <a href="https://gitlab.com/AndreyPopov/ui-elements/docs/button-group-radio/README.md">Button group (radio)</a>
+#### [Button group (radio)](/docs/button-group-radio/README.md)
 
 
 #### Spin-Box
