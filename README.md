@@ -6,13 +6,14 @@ UI elements that contain a large share of JavaScript.
 
 ## add JS
 ```js
-import { SpinBox, Switch, Select } from '@popovandrii/ui-elements';
+import { SpinBox, Switch, Select, ButtonGroup } from '@popovandrii/ui-elements';
 ```
 Connection with `standard styles` from the package by element name.
 ```js
 new SpinBox(); 
 new Switch();
 new Select();
+new ButtonGroup();
 ```
 Connection with `custom styles` from a package by element name.
 ```js
@@ -38,6 +39,12 @@ new Select({
   items: "UIselect-options__items",
   excludedItems: ["divider", "test"], // class="costom"
 });
+
+new ButtonGroup({ 
+  main: "UIbg", 
+  btn: "UIbg-btn", 
+  input: "UIbg-input" 
+  });
 ```
 
 ## Example for NodeJS + Express (index.umd.js + style.css)
@@ -90,6 +97,10 @@ Abbreviation of the base (main) class of each element:<br>
 `<div class="UIsp">...</div>`
 
 ### UI Elements
+
+#### <a href="https://gitlab.com/AndreyPopov/ui-elements/docs/button-group-radio/README.md">Button group (radio)</a>
+
+
 #### Spin-Box
  This is a field with two buttons.<br> 
 - the ability to set the minimum and maximum value

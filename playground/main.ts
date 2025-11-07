@@ -1,4 +1,5 @@
 import "../src/scss/style.scss";
+import { ButtonGroup } from "../src/ButtonGroup.ts";
 import { SpinBox } from "../src/SpinBox.ts";
 import { Switch } from "../src/Switch.ts";
 import { Select } from "../src/Select.ts";
@@ -40,4 +41,8 @@ include("#switch", "switch.html").then(() => {
 
 include("#select", "select.html").then(() => {
   new Select();
+});
+
+include("#buttongroup", "button-group.html").then(() => {
+  new ButtonGroup({ main: "UIbg", btn: "UIbg-btn", input: "UIbg-input" });
 });
