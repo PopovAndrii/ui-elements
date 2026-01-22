@@ -58,10 +58,10 @@
       position: sticky;
       top: 1px;
       padding: 1px 2px;
+      width: calc(100% - 10px);
 
       &>input {
-        padding: 0 2px;
-        width: calc(100% - 6px);
+        width: 100%;
         height: inherit;
         border: 1px solid $c-g-300;
         border-radius: $border-radius;
