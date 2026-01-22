@@ -11,3 +11,109 @@ body {
   color: var.$c-g-950;
   transition: background 0.4s ease;
 }
+
+/* Минимальная нормализация CSS */
+html {
+  line-height: 1.15;
+  /* исправляем неправильный line-height в некоторых браузерах */
+  -webkit-text-size-adjust: 100%;
+  /* предотвращаем автоматическое масштабирование текста на iOS */
+}
+
+body {
+  margin: 0;
+  /* убираем стандартный отступ */
+}
+
+main {
+  display: block;
+  /* main может быть нераспознан в старых браузерах */
+}
+
+h1 {
+  font-size: 2em;
+  margin: 0.67em 0;
+}
+
+hr {
+  box-sizing: content-box;
+  /* корректная ширина линии */
+  height: 0;
+  overflow: visible;
+}
+
+pre {
+  font-family: monospace, monospace;
+  font-size: 1em;
+}
+
+a {
+  background-color: transparent;
+  /* убираем фон при наведении в iOS */
+  text-decoration: none;
+  color: inherit;
+}
+
+img {
+  border-style: none;
+}
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  font-family: inherit;
+  /* наследуем шрифт */
+  font-size: 100%;
+  /* нормализуем размер */
+  margin: 0;
+  /* убираем стандартный margin */
+}
+
+button,
+input {
+  overflow: visible;
+}
+
+button,
+select {
+  text-transform: none;
+}
+
+button,
+[type="button"],
+[type="reset"],
+[type="submit"] {
+  -webkit-appearance: button;
+}
+
+fieldset {
+  padding: 0.35em 0.75em 0.625em;
+  margin: 0;
+  border: 1px solid #c0c0c0;
+}
+
+legend {
+  padding: 0;
+}
+
+progress {
+  vertical-align: baseline;
+}
+
+textarea {
+  overflow: auto;
+}
+
+[type="checkbox"],
+[type="radio"] {
+  box-sizing: border-box;
+  /* корректный размер */
+  padding: 0;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}

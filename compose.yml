@@ -1,6 +1,6 @@
 services:
   vite-dev:
-    image: node:20
+    image: node:24-alpine
     container_name: vite-dev
     user: ${UID-1000}:${GID-1000}
     environment:
