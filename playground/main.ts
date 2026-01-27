@@ -4,6 +4,8 @@ import { SpinBox } from "../src/SpinBox.ts";
 import { Switch } from "../src/Switch.ts";
 import { Select } from "../src/Select.ts";
 
+import { ComponentManager } from "./components/ts/ComponentManager.ts";
+
 /// <reference types="./vite-env.d.ts" />
 
 const htmlModules = import.meta.glob("./components/*.html", {
@@ -39,8 +41,19 @@ include("#switch", "switch.html").then(() => {
   new Switch({ main: "UIsw", label: "UIswitch-label" });
 });
 
-include("#select", "select.html").then(() => {
-  new Select();
+document.addEventListener("DOMContentLoaded", () => {
+  const selectManager: ComponentManager<Select> = new ComponentManager<Select>(
+    "#select", // element on vite page
+    Select,
+    { main: "UIselect" },
+    include,
+    {
+      btnDestroySelector: "#selectDestroyBtn",
+      btnInitSelector: "#selectInitBtn",
+    },
+  );
+
+  selectManager.initializeDemo();
 });
 
 include("#buttongroup", "button-group.html").then(() => {

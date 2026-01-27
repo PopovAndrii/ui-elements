@@ -1,9 +1,3 @@
-declare global {
-  interface Window {
-    __UIselectGlobalClickInitialized?: boolean;
-  }
-}
-
 interface SelectorMap {
   idPrefix: string;
   main: string;
@@ -17,8 +11,9 @@ interface SelectorMap {
 
 export class Select {
   private selectors: SelectorMap;
-  private main: NodeListOf<HTMLElement>;
+  private main: NodeListOf<HTMLElement> | null = null;
   private itemArrowInitialized = new WeakSet<HTMLElement>();
+  private abortController: AbortController = new AbortController();
 
   constructor(selectors: Partial<SelectorMap> = {}) {
     const defaultSelectors: SelectorMap = {
@@ -39,7 +34,7 @@ export class Select {
     );
 
     this.event();
-    Select.initGlobalListener(this.selectors);
+    this.initGlobalListener(this.selectors);
   }
 
   private filterExcluded(
@@ -67,104 +62,133 @@ export class Select {
     });
   }
 
+  public destroy() {
+    Select.closeAll(this.selectors);
+    if (this.abortController) {
+      this.abortController.abort();
+    }
+
+    this.main = null;
+
+    return;
+  }
+
   private event(): void {
-    this.main.forEach((e) => {
-      const input = e.querySelector<HTMLInputElement>(
-        `.${this.selectors.main} input[type='hidden']`,
-      );
+    this.abortController = new AbortController();
+    const signal = this.abortController.signal;
 
-      try {
-        if (!input) {
-          throw new Error(`<input type="hidden" name="YouUniqueId">`);
-        }
-      } catch (error) {
-        return console.warn("Not found:", (error as Error).message);
-      }
+    this.main?.forEach(
+      (e) => {
+        const input = e.querySelector<HTMLInputElement>(
+          `.${this.selectors.main} input[type='hidden']`,
+        );
 
-      const selected = e.querySelector<HTMLElement>(
-        `.${this.selectors.selected}`,
-      )!;
-
-      const selectedArrow = e.querySelector<HTMLElement>(
-        `.${this.selectors.arrow}`,
-      )!;
-
-      const optionsList = e.querySelector<HTMLElement>(
-        `.${this.selectors.optionsList}`,
-      )!;
-
-      const search = e.querySelector<HTMLElement>(
-        `.${this.selectors.search} input`,
-      )!;
-
-      if (selectedArrow) {
-        selectedArrow.addEventListener("click", () => {
-          this.toggle(e, optionsList);
-        });
-      }
-
-      selected.addEventListener("click", () => {
-        this.toggle(e, optionsList);
-      });
-
-      e.addEventListener("click", () => {
-        this.itemsPosition(optionsList);
-      });
-
-      // clear the array of markup elements
-      const items = optionsList.querySelectorAll<HTMLElement>(
-        `.${this.selectors.items} ul li`,
-      );
-
-      const itemsClean: HTMLElement[] = this.filterExcluded(
-        items,
-        this.selectors.excludedItems,
-      );
-
-      const itemDefault = e.querySelector<HTMLElement>(
-        "[aria-selected='true']",
-      );
-
-      if (itemDefault) {
-        this.defaultSelect(e, itemDefault, selected, input);
-      }
-
-      var resultItemArray: HTMLElement[] = [];
-
-      if (search) {
-        search.addEventListener("input", (event) => {
-          const target = event.target as HTMLInputElement;
-          const value = target.value.trim();
-
-          if (selected) {
-            resultItemArray = this.filterSearch(itemsClean, value);
-
-            if (value) {
-              items.forEach((li) => li.remove());
-
-              resultItemArray.forEach((li) => {
-                optionsList
-                  .querySelector(`.${this.selectors.optionsList} ul`)
-                  ?.appendChild(li);
-              });
-            } else {
-              items.forEach((li) => {
-                optionsList
-                  .querySelector(`.${this.selectors.optionsList} ul`)
-                  ?.appendChild(li);
-              });
-            }
-
-            this.itemArrow(e, optionsList, selected, input);
+        try {
+          if (!input) {
+            throw new Error(`<input type="hidden" name="YouUniqueId">`);
           }
-        });
-      }
+        } catch (error) {
+          return console.warn("Not found:", (error as Error).message);
+        }
 
-      // set value using keyboard
-      this.itemArrow(e, optionsList, selected, input);
-      // set the value with a click
-      this.items(e, optionsList, itemsClean, selected, input);
-    });
+        const selected = e.querySelector<HTMLElement>(
+          `.${this.selectors.selected}`,
+        )!;
+
+        const selectedArrow = e.querySelector<HTMLElement>(
+          `.${this.selectors.arrow}`,
+        )!;
+
+        const optionsList = e.querySelector<HTMLElement>(
+          `.${this.selectors.optionsList}`,
+        )!;
+
+        const search = e.querySelector<HTMLElement>(
+          `.${this.selectors.search} input`,
+        )!;
+
+        if (selectedArrow) {
+          selectedArrow.addEventListener(
+            "click",
+            () => {
+              this.toggle(e, optionsList);
+            },
+            { signal },
+          );
+        }
+
+        selected.addEventListener(
+          "click",
+          () => {
+            this.toggle(e, optionsList);
+          },
+          { signal },
+        );
+
+        e.addEventListener(
+          "click",
+          () => {
+            this.itemsPosition(optionsList);
+          },
+          { signal },
+        );
+
+        // clear the array of markup elements
+        const items = optionsList.querySelectorAll<HTMLElement>(
+          `.${this.selectors.items} ul li`,
+        );
+
+        const itemsClean: HTMLElement[] = this.filterExcluded(
+          items,
+          this.selectors.excludedItems,
+        );
+
+        const itemDefault = e.querySelector<HTMLElement>(
+          "[aria-selected='true']",
+        );
+
+        if (itemDefault) {
+          this.defaultSelect(e, itemDefault, selected, input);
+        }
+
+        var resultItemArray: HTMLElement[] = [];
+
+        if (search) {
+          search.addEventListener("input", (event) => {
+            const target = event.target as HTMLInputElement;
+            const value = target.value.trim();
+
+            if (selected) {
+              resultItemArray = this.filterSearch(itemsClean, value);
+
+              if (value) {
+                items.forEach((li) => li.remove());
+
+                resultItemArray.forEach((li) => {
+                  optionsList
+                    .querySelector(`.${this.selectors.optionsList} ul`)
+                    ?.appendChild(li);
+                });
+              } else {
+                items.forEach((li) => {
+                  optionsList
+                    .querySelector(`.${this.selectors.optionsList} ul`)
+                    ?.appendChild(li);
+                });
+              }
+
+              this.itemArrow(e, optionsList, selected, input);
+            }
+          });
+        }
+
+        // set value using keyboard
+        this.itemArrow(e, optionsList, selected, input);
+        // set the value with a click
+        this.items(e, optionsList, itemsClean, selected, input);
+      },
+      { signal },
+    );
   }
 
   private itemArrow(
@@ -369,16 +393,18 @@ export class Select {
     });
   }
 
-  static initGlobalListener(map: SelectorMap) {
-    if (window.__UIselectGlobalClickInitialized) return;
-    document.addEventListener("click", (event) => {
-      const target = event.target as Node;
-      const isInsideAny = [...document.querySelectorAll(`.${map.main}`)].some(
-        (el) => el.contains(target),
-      );
+  private initGlobalListener(map: SelectorMap) {
+    document.addEventListener(
+      "click",
+      (event) => {
+        const target = event.target as Node;
+        const isInsideAny = [...document.querySelectorAll(`.${map.main}`)].some(
+          (el) => el.contains(target),
+        );
 
-      if (!isInsideAny) Select.closeAll(map);
-    });
-    window.__UIselectGlobalClickInitialized = true;
+        if (!isInsideAny) Select.closeAll(map);
+      },
+      { signal: this.abortController.signal },
+    );
   }
 }
