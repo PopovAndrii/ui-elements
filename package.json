@@ -2,7 +2,7 @@
   "author": "Andrii Popov",
   "name": "@popovandrii/ui-elements",
   "description": "UI elements. Color scheme. Elements with complex logic Java Script. SpinBox, Select+search, Switch, Button Group (radio)",
-  "version": "0.0.20",
+  "version": "0.0.21",
   "license": "MIT",
   "keywords": [
     "spinbox",

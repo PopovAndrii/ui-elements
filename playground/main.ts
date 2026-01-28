@@ -1,5 +1,6 @@
 import "../src/scss/style.scss";
 import { ButtonGroup } from "../src/ButtonGroup.ts";
+import { Button } from "../src/Button.ts";
 import { SpinBox } from "../src/SpinBox.ts";
 import { Switch } from "../src/Switch.ts";
 import { Select } from "../src/Select.ts";
@@ -58,4 +59,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
 include("#buttongroup", "button-group.html").then(() => {
   new ButtonGroup({ main: "UIbg", btn: "UIbg-btn", input: "UIbg-input" });
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  const buttonManager: ComponentManager<Button> = new ComponentManager<Button>(
+    "#button",
+    Button,
+    { main: "UIb" },
+    include,
+    {
+      btnDestroySelector: "#buttonDestroyBtn",
+      btnInitSelector: "#buttonInitBtn",
+    },
+  );
+
+  buttonManager.initializeDemo();
 });

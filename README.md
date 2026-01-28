@@ -100,6 +100,8 @@ Abbreviation of the base (main) class of each element:<br>
 
 #### [Button group (radio)](/docs/button-group-radio/README.md)
 
+#### [Button (button)](/docs/button/README.md)
+
 
 #### Spin-Box
  This is a field with two buttons.<br> 
