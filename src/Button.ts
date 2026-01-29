@@ -6,8 +6,11 @@ export class Button {
   private selectors: SelectorMap;
   private buttons: NodeListOf<HTMLElement> | null = null;
   private abortController: AbortController = new AbortController();
+  private dbug: boolean;
 
-  constructor(selectors: Partial<SelectorMap> = {}) {
+  constructor(selectors: Partial<SelectorMap> = {}, dbug = false) {
+    this.dbug = dbug;
+
     const defaultSelectors: SelectorMap = {
       main: "UIb",
     };
@@ -51,7 +54,10 @@ export class Button {
       // throw new Error(`Button: ${e.nodeName} value is empty`);
       return;
     }
-    console.log("dis");
+
+    if (this.dbug)
+      console.log(`CostomEvent: { detail: ${val}, bubbles: true }`);
+
     e.dispatchEvent(
       new CustomEvent("ui-button-change", {
         detail: { val },

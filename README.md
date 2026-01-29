@@ -201,7 +201,7 @@ radius: `r-0` `r-1`<br>
 ##### Send to server
 ```js
 const select = document.getElementById('mySelect');
-select?.addEventListener('change', (e) => {
+select?.addEventListener('ui-select-change', (e) => {
   const value = e.detail?.value;
   console.log('Value:', value);
 });
