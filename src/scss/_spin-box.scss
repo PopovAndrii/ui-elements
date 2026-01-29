@@ -43,22 +43,23 @@
   }
 
   &>.UIsp__btn {
-    color: $c-g-900;
+    cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     border: none;
     height: 2.5rem;
-    background-color: $c-g-300;
     padding: 0;
-    cursor: pointer;
     font-size: $font-size-base + 1;
     width: 3rem;
     border-radius: $border-radius 0 0 $border-radius;
+    background-color: $c-g-100;
     border: 1px solid $c-g-500;
+    color: $c-g-950;
+    transition: background-color 0.4s ease, color 0.1s ease;
 
     &:hover {
-      background-color: $c-g-500;
+      background-color: $c-g-700;
       color: $c-g-50;
     }
   }
@@ -144,19 +145,19 @@
     }
 
     &>.UIsp__btn {
-      color: $c-d-500;
       background-color: $c-d-300;
       border-color: $c-d-500;
+      color: $c-d-700;
 
       &:hover {
-        color: $c-d-300;
-        background-color: $c-d-500;
+        color: $c-d-100;
+        background-color: $c-d-700;
       }
     }
 
     &>.disabled {
       background-color: $c-d-100;
-      color: $c-d-300;
+      color: $c-d-50;
     }
   }
 
@@ -175,19 +176,19 @@
     }
 
     &>.UIsp__btn {
-      color: $c-i-500;
       background-color: $c-i-300;
       border-color: $c-i-500;
+      color: $c-i-700;
 
       &:hover {
-        color: $c-i-300;
-        background-color: $c-i-500;
+        color: $c-i-100;
+        background-color: $c-i-700;
       }
     }
 
     &>.disabled {
       background-color: $c-i-100;
-      color: $c-i-300;
+      color: $c-i-50;
     }
   }
 
@@ -206,19 +207,19 @@
     }
 
     &>.UIsp__btn {
-      color: $c-p-500;
       background-color: $c-p-300;
       border-color: $c-p-500;
+      color: $c-p-700;
 
       &:hover {
-        color: $c-p-300;
-        background-color: $c-p-500;
+        color: $c-p-100;
+        background-color: $c-p-700;
       }
     }
 
     &>.disabled {
       background-color: $c-p-100;
-      color: $c-p-300;
+      color: $c-p-50;
     }
   }
 
@@ -237,19 +238,19 @@
     }
 
     &>.UIsp__btn {
-      color: $c-s-500;
       background-color: $c-s-300;
       border-color: $c-s-500;
+      color: $c-s-700;
 
       &:hover {
-        color: $c-s-300;
-        background-color: $c-s-500;
+        color: $c-s-100;
+        background-color: $c-s-700;
       }
     }
 
     &>.disabled {
       background-color: $c-s-100;
-      color: $c-s-300;
+      color: $c-s-50;
     }
   }
 
@@ -268,19 +269,19 @@
     }
 
     &>.UIsp__btn {
-      color: $c-w-500;
       background-color: $c-w-300;
       border-color: $c-w-500;
+      color: $c-w-700;
 
       &:hover {
         color: $c-w-300;
-        background-color: $c-w-500;
+        background-color: $c-w-700;
       }
     }
 
     &>.disabled {
       background-color: $c-w-100;
-      color: $c-w-300;
+      color: $c-w-50;
     }
   }
 }

@@ -29,17 +29,35 @@ async function include(selector: string, filename: string) {
   el.innerHTML = html;
 }
 
-include("#spinbox", "spinbox.html").then(() => {
-  new SpinBox({
-    main: "UIsp",
-    btn: "UIsp__btn",
-    input: "UIsp__input",
-    disabledBtn: "disabled",
-  });
+document.addEventListener("DOMContentLoaded", () => {
+  const spinboxManager: ComponentManager<SpinBox> =
+    new ComponentManager<SpinBox>(
+      "#spinbox",
+      SpinBox,
+      { main: "UIsp" },
+      include,
+      {
+        btnDestroySelector: "#spinboxDestroyBtn",
+        btnInitSelector: "#spinboxInitBtn",
+      },
+    );
+
+  spinboxManager.initializeDemo();
 });
 
-include("#switch", "switch.html").then(() => {
-  new Switch({ main: "UIsw", label: "UIswitch-label" });
+document.addEventListener("DOMContentLoaded", () => {
+  const selectManager: ComponentManager<Switch> = new ComponentManager<Switch>(
+    "#switch",
+    Switch,
+    { main: "UIsw" },
+    include,
+    {
+      btnDestroySelector: "#switchDestroyBtn",
+      btnInitSelector: "#switchInitBtn",
+    },
+  );
+
+  selectManager.initializeDemo();
 });
 
 document.addEventListener("DOMContentLoaded", () => {
