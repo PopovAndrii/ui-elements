@@ -5,9 +5,13 @@ interface SelectorMap {
 
 export class Switch {
   private selectors: SelectorMap;
-  private main: NodeListOf<HTMLElement>;
+  private main: NodeListOf<HTMLElement> | null = null;
+  private abortController: AbortController = new AbortController();
+  private dbug: boolean;
 
-  constructor(selectors: Partial<SelectorMap> = {}) {
+  constructor(selectors: Partial<SelectorMap> = {}, dbug = false) {
+    this.dbug = dbug;
+
     const defaultSelectors: SelectorMap = {
       main: "UIsw",
       label: "UIsw-label",
@@ -19,11 +23,24 @@ export class Switch {
       `.${this.selectors.main}`,
     );
 
-    this.#event();
+    this.event();
   }
 
-  #event() {
-    this.main.forEach((e) => {
+  public destroy() {
+    if (this.abortController) {
+      this.abortController.abort();
+    }
+
+    this.main = null;
+
+    return;
+  }
+
+  private event() {
+    this.abortController = new AbortController();
+    const signal = this.abortController.signal;
+
+    this.main?.forEach((e) => {
       const label = e.querySelector<HTMLElement>(`.${this.selectors.label}`)!;
       const checkbox = e.querySelector<HTMLInputElement>("input");
 
@@ -38,27 +55,50 @@ export class Switch {
           e.setAttribute("aria-checked", "false");
         }
 
-        e.addEventListener("click", () => {
-          checkbox.checked = !checkbox.checked;
-          e.setAttribute("aria-checked", String(checkbox.checked));
-        });
+        e.addEventListener(
+          "click",
+          () => {
+            checkbox.checked = !checkbox.checked;
 
-        e.addEventListener("keydown", (e) => {
-          if (e.key === "ArrowRight") {
-            checkbox.checked = true;
-            setAria(String(checkbox.checked));
-            e.preventDefault();
-          } else if (e.key === "ArrowLeft") {
-            checkbox.checked = false;
-            setAria(String(checkbox.checked));
-            e.preventDefault();
-          }
-        });
+            const input = e.querySelector("input") as HTMLInputElement;
+            this.costomEvent(e, String(input?.checked));
+            e.setAttribute("aria-checked", String(checkbox.checked));
+          },
+          { signal },
+        );
+
+        e.addEventListener(
+          "keydown",
+          (el) => {
+            if (el.key === "ArrowRight") {
+              checkbox.checked = true;
+              e.setAttribute("aria-checked", String(checkbox.checked));
+              el.preventDefault();
+
+              this.costomEvent(e, String(true));
+            } else if (el.key === "ArrowLeft") {
+              checkbox.checked = false;
+              e.setAttribute("aria-checked", String(checkbox.checked));
+              el.preventDefault();
+
+              this.costomEvent(e, String(false));
+            }
+          },
+          { signal },
+        );
       }
-
-      const setAria = (val: string) => {
-        e.setAttribute("aria-checked", String(val));
-      };
     });
+  }
+
+  private costomEvent(e: HTMLElement, val: string) {
+    if (this.dbug)
+      console.log(`CostomEvent: { detail: ${val}, bubbles: true }`);
+
+    e.dispatchEvent(
+      new CustomEvent("ui-switch-change", {
+        detail: { val },
+        bubbles: true,
+      }),
+    );
   }
 }
