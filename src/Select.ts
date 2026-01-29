@@ -14,8 +14,11 @@ export class Select {
   private main: NodeListOf<HTMLElement> | null = null;
   private itemArrowInitialized = new WeakSet<HTMLElement>();
   private abortController: AbortController = new AbortController();
+  private dbug: boolean;
 
-  constructor(selectors: Partial<SelectorMap> = {}) {
+  constructor(selectors: Partial<SelectorMap> = {}, dbug = false) {
+    this.dbug = dbug;
+
     const defaultSelectors: SelectorMap = {
       idPrefix: "UI-option-",
       main: "UIselect",
@@ -154,38 +157,42 @@ export class Select {
         var resultItemArray: HTMLElement[] = [];
 
         if (search) {
-          search.addEventListener("input", (event) => {
-            const target = event.target as HTMLInputElement;
-            const value = target.value.trim();
+          search.addEventListener(
+            "input",
+            (event) => {
+              const target = event.target as HTMLInputElement;
+              const value = target.value.trim();
 
-            if (selected) {
-              resultItemArray = this.filterSearch(itemsClean, value);
+              if (selected) {
+                resultItemArray = this.filterSearch(itemsClean, value);
 
-              if (value) {
-                items.forEach((li) => li.remove());
+                if (value) {
+                  items.forEach((li) => li.remove());
 
-                resultItemArray.forEach((li) => {
-                  optionsList
-                    .querySelector(`.${this.selectors.optionsList} ul`)
-                    ?.appendChild(li);
-                });
-              } else {
-                items.forEach((li) => {
-                  optionsList
-                    .querySelector(`.${this.selectors.optionsList} ul`)
-                    ?.appendChild(li);
-                });
+                  resultItemArray.forEach((li) => {
+                    optionsList
+                      .querySelector(`.${this.selectors.optionsList} ul`)
+                      ?.appendChild(li);
+                  });
+                } else {
+                  items.forEach((li) => {
+                    optionsList
+                      .querySelector(`.${this.selectors.optionsList} ul`)
+                      ?.appendChild(li);
+                  });
+                }
+
+                this.itemArrow(e, optionsList, selected, input, signal);
               }
-
-              this.itemArrow(e, optionsList, selected, input);
-            }
-          });
+            },
+            { signal },
+          );
         }
 
         // set value using keyboard
-        this.itemArrow(e, optionsList, selected, input);
+        this.itemArrow(e, optionsList, selected, input, signal);
         // set the value with a click
-        this.items(e, optionsList, itemsClean, selected, input);
+        this.items(e, optionsList, itemsClean, selected, input, signal);
       },
       { signal },
     );
@@ -196,6 +203,7 @@ export class Select {
     optionsList: HTMLElement,
     selected: HTMLElement,
     input: HTMLInputElement,
+    signal: AbortSignal,
   ): void {
     if (this.itemArrowInitialized.has(e)) return; // уже навешан — выходим
     this.itemArrowInitialized.add(e);
@@ -210,60 +218,35 @@ export class Select {
       `.${this.selectors.search} input`,
     )!;
 
-    e.addEventListener("keydown", (el) => {
-      if (search) search.focus();
+    e.addEventListener(
+      "keydown",
+      (el) => {
+        if (search) search.focus();
 
-      const rawItems: HTMLElement[] = Array.from(
-        optionsList.querySelectorAll(`.${this.selectors.optionsList} ul li`),
-      );
+        const rawItems: HTMLElement[] = Array.from(
+          optionsList.querySelectorAll(`.${this.selectors.optionsList} ul li`),
+        );
 
-      const items: HTMLElement[] = this.filterExcluded(
-        rawItems,
-        this.selectors.excludedItems,
-      );
+        const items: HTMLElement[] = this.filterExcluded(
+          rawItems,
+          this.selectors.excludedItems,
+        );
 
-      const len = items.length;
+        const len = items.length;
 
-      if (len === 0) return;
+        if (len === 0) return;
 
-      if (el.key === "ArrowDown") {
-        el.preventDefault();
+        if (el.key === "ArrowDown") {
+          el.preventDefault();
 
-        // arrow on colapse block
-        if (e.getAttribute("aria-expanded") === "false") {
-          this.toggle(e, optionsList);
-        }
+          // arrow on colapse block
+          if (e.getAttribute("aria-expanded") === "false") {
+            this.toggle(e, optionsList);
+          }
 
-        index = (index + 1) % len;
+          index = (index + 1) % len;
 
-        selected.textContent = items[index].textContent;
-        items.forEach((el) => el.removeAttribute("aria-selected"));
-        items[index].setAttribute("aria-selected", "true");
-
-        const id = items[index].id || `${this.selectors.idPrefix}${index}`;
-
-        e.setAttribute("aria-activedescendant", id);
-
-        items[index].scrollIntoView({ block: "nearest" });
-      } else if (el.key === "ArrowUp") {
-        el.preventDefault();
-        index = (index - 1 + len) % len;
-
-        selected.textContent = items[index].textContent;
-        items.forEach((el) => el.removeAttribute("aria-selected"));
-        items[index].setAttribute("aria-selected", "true");
-
-        const id = items[index].id || `${this.selectors.idPrefix}${index}`;
-
-        e.setAttribute("aria-activedescendant", id);
-
-        items[index].scrollIntoView({ block: "nearest" });
-      } else if (el.key === "Enter") {
-        el.preventDefault();
-
-        if (index >= 0) {
           selected.textContent = items[index].textContent;
-
           items.forEach((el) => el.removeAttribute("aria-selected"));
           items[index].setAttribute("aria-selected", "true");
 
@@ -271,21 +254,50 @@ export class Select {
 
           e.setAttribute("aria-activedescendant", id);
 
-          input.value = String(items[index].dataset.value);
+          items[index].scrollIntoView({ block: "nearest" });
+        } else if (el.key === "ArrowUp") {
+          el.preventDefault();
+          index = (index - 1 + len) % len;
 
-          this.costomEvent(e, input.value);
+          selected.textContent = items[index].textContent;
+          items.forEach((el) => el.removeAttribute("aria-selected"));
+          items[index].setAttribute("aria-selected", "true");
 
+          const id = items[index].id || `${this.selectors.idPrefix}${index}`;
+
+          e.setAttribute("aria-activedescendant", id);
+
+          items[index].scrollIntoView({ block: "nearest" });
+        } else if (el.key === "Enter") {
+          el.preventDefault();
+
+          if (index >= 0) {
+            selected.textContent = items[index].textContent;
+
+            items.forEach((el) => el.removeAttribute("aria-selected"));
+            items[index].setAttribute("aria-selected", "true");
+
+            const id = items[index].id || `${this.selectors.idPrefix}${index}`;
+
+            e.setAttribute("aria-activedescendant", id);
+
+            input.value = String(items[index].dataset.value);
+
+            this.costomEvent(e, input.value);
+
+            this.close(e, optionsList);
+          } else {
+            this.toggle(e, optionsList);
+          }
+        } else if (el.key === "Escape") {
+          if (!e.getAttribute("aria-activedescendant")) {
+            selected.textContent = mainBtnText;
+          }
           this.close(e, optionsList);
-        } else {
-          this.toggle(e, optionsList);
         }
-      } else if (el.key === "Escape") {
-        if (!e.getAttribute("aria-activedescendant")) {
-          selected.textContent = mainBtnText;
-        }
-        this.close(e, optionsList);
-      }
-    });
+      },
+      { signal },
+    );
   }
 
   private itemsPosition(optionsList: HTMLElement): void {
@@ -320,30 +332,35 @@ export class Select {
     items: HTMLElement[],
     selected: HTMLElement,
     input: HTMLInputElement,
+    signal: AbortSignal,
   ): void {
     items.forEach((item, i) => {
-      item.addEventListener("click", () => {
-        const current = items[i];
+      item.addEventListener(
+        "click",
+        () => {
+          const current = items[i];
 
-        if (current) {
-          selected.textContent = current.textContent;
-          items.forEach((el) => el.removeAttribute("aria-selected"));
-          current.setAttribute("aria-selected", "true");
+          if (current) {
+            selected.textContent = current.textContent;
+            items.forEach((el) => el.removeAttribute("aria-selected"));
+            current.setAttribute("aria-selected", "true");
 
-          // for real html id
-          const id = current.id || `${this.selectors.idPrefix}${i}`;
+            // for real html id
+            const id = current.id || `${this.selectors.idPrefix}${i}`;
 
-          e.setAttribute("aria-expanded", "false");
-          e.setAttribute("aria-activedescendant", id);
+            e.setAttribute("aria-expanded", "false");
+            e.setAttribute("aria-activedescendant", id);
 
-          input.value = String(items[i].dataset.value);
+            input.value = String(items[i].dataset.value);
 
-          this.costomEvent(e, input.value);
+            this.costomEvent(e, input.value);
 
-          // if multiply - set if
-          this.close(e, optionsList);
-        }
-      });
+            // if multiply - set if
+            this.close(e, optionsList);
+          }
+        },
+        { signal },
+      );
     });
   }
 
@@ -362,8 +379,11 @@ export class Select {
   }
 
   private costomEvent(e: HTMLElement, val: string) {
+    if (this.dbug)
+      console.log(`CostomEvent: { detail: ${val}, bubbles: true }`);
+
     e.dispatchEvent(
-      new CustomEvent("change", {
+      new CustomEvent("ui-select-change", {
         detail: { val },
         bubbles: true,
       }),
