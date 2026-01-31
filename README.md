@@ -171,6 +171,25 @@ select?.addEventListener('ui-select-change', (e) => {
 <img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/select-UI.png" alt="Switch Preview" width="700">
 </p>
 
+#### Button-Group UI
+```html
+  <div class="UIbg warning sm vertical border" role="group" aria-label="">
+    <input type="radio" class="UIbg-input" name="btnradio5" id="btncheck21">
+    <label class="UIbg-btn" for="btncheck21">radio 1</label>
+
+    <input type="radio" class="UIbg-input" name="btnradio5" id="btncheck22" disabled>
+    <label class="UIbg-btn" for="btncheck22">radio 2</label>
+
+    <input type="radio" class="UIbg-input" name="btnradio5" id="btncheck23">
+    <label class="UIbg-btn" for="btncheck23">radio 3</label>
+
+    <input type="radio" class="UIbg-input" name="btnradio5" id="btncheck24">
+    <label class="UIbg-btn" for="btncheck24">radio 4</label>
+  </div>
+```
+<p align="center">
+<img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/button-group-UI.png" alt="Button-Group Preview" width="700">
+</p>
 
 # Information for Developers
 ```sh
