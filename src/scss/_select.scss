@@ -13,6 +13,16 @@
   white-space: nowrap;
   min-width: 10rem;
 
+  &:hover {
+    background-color: $c-g-700;
+  }
+
+  &:hover &-selected,
+  &:hover &-arrow {
+    background-color: $c-g-700;
+    color: $c-g-50;
+  }
+
   &-selected {
     display: flex;
     align-items: center;
@@ -22,21 +32,43 @@
     margin: 1px;
     height: calc(100% - 2px);
     width: 100%;
+    overflow: hidden;
+
+    &>span {
+      max-width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-align: center;
+      display: inline-block;
+    }
+
+    &.center {
+      &>span {
+        margin: 0 auto;
+        text-align: left;
+        max-width: 100%;
+      }
+    }
   }
 
   &-arrow {
     position: absolute;
-    // top: 0.8rem;
-    // right: 0.5rem;
     font-size: $font-size-base - 0.2;
     justify-content: center;
     align-items: center;
     align-content: center;
     top: 0;
     right: 0;
-    height: 100%;
-    width: 1.5rem;
-    background-color: transparent;
+    border-radius: $border-radius;
+    margin: 2px 5px;
+    height: calc(100% - 4px);
+    width: 2.0rem;
+    background-color: $c-g-100;
+
+    &>svg {
+      display: flex;
+      margin: 0 auto;
+    }
   }
 
   &-options {
@@ -65,6 +97,7 @@
         height: inherit;
         border: 1px solid $c-g-300;
         border-radius: $border-radius;
+        padding: 0px 7px;
         box-shadow: none;
         font-size: $font-size-base + 0.5;
         background-color: $c-g-50;
@@ -152,6 +185,10 @@
     &>.UIselect-selected {
       border-radius: $b-r-round;
     }
+
+    &>.UIselect-arrow {
+      border-radius: $b-r-round;
+    }
   }
 
   &.lg {
@@ -163,8 +200,6 @@
     &>.UIselect-selected {
       overflow: hidden;
     }
-
-    &>.UIselect-arrow {}
 
     & .UIselect-options {
 
@@ -196,8 +231,6 @@
     height: $h-sm;
     font-size: $font-size-base - 0.1;
 
-    &>.UIselect-arrow {}
-
     & .UIselect-options {
 
       &__search>input {
@@ -227,8 +260,19 @@
   &.danger {
     background-color: $c-d-500;
 
+    &.UIselect:hover {
+      background-color: $c-d-700;
+    }
+
+    &:hover .UIselect-selected,
+    &:hover .UIselect-arrow {
+      background-color: $c-d-700;
+      color: $c-d-50;
+    }
+
     &>.UIselect-arrow {
       color: $c-d-700;
+      background-color: $c-d-100;
     }
 
     &>.UIselect-selected {
@@ -269,8 +313,19 @@
   &.info {
     background-color: $c-i-500;
 
+    &.UIselect:hover {
+      background-color: $c-i-700;
+    }
+
+    &:hover .UIselect-selected,
+    &:hover .UIselect-arrow {
+      background-color: $c-i-700;
+      color: $c-i-50;
+    }
+
     &>.UIselect-arrow {
       color: $c-i-700;
+      background-color: $c-i-100;
     }
 
     &>.UIselect-selected {
@@ -311,8 +366,19 @@
   &.primary {
     background-color: $c-p-500;
 
+    &.UIselect:hover {
+      background-color: $c-p-700;
+    }
+
+    &:hover .UIselect-selected,
+    &:hover .UIselect-arrow {
+      background-color: $c-p-700;
+      color: $c-p-50;
+    }
+
     &>.UIselect-arrow {
       color: $c-p-700;
+      background-color: $c-p-100;
     }
 
     &>.UIselect-selected {
@@ -353,8 +419,19 @@
   &.success {
     background-color: $c-s-500;
 
+    &.UIselect:hover {
+      background-color: $c-s-700;
+    }
+
+    &:hover .UIselect-selected,
+    &:hover .UIselect-arrow {
+      background-color: $c-s-700;
+      color: $c-s-50;
+    }
+
     &>.UIselect-arrow {
       color: $c-s-700;
+      background-color: $c-s-100;
     }
 
     &>.UIselect-selected {
@@ -395,8 +472,19 @@
   &.warning {
     background-color: $c-w-500;
 
+    &.UIselect:hover {
+      background-color: $c-w-700;
+    }
+
+    &:hover .UIselect-selected,
+    &:hover .UIselect-arrow {
+      background-color: $c-w-700;
+      color: $c-w-50;
+    }
+
     &>.UIselect-arrow {
       color: $c-w-700;
+      background-color: $c-w-100;
     }
 
     &>.UIselect-selected {
