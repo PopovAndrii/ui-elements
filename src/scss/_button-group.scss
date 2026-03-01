@@ -51,8 +51,13 @@
     background-color: $c-g-100;
     border: 1px solid $c-g-500;
     color: $c-g-950;
-    transition: background-color 0.4s ease, color 0.1s ease;
+    transition: all 0.4s ease, color 0.4s ease;
 
+    &:hover:not([aria-disabled="true"]) {
+      background-color: $c-g-700;
+      border-color: $c-g-700;
+      color: $c-g-950;
+    }
   }
 
   &.r-0 {
@@ -166,10 +171,10 @@
       border-color: $c-d-500;
       color: $c-d-950;
 
-      &:hover {
+      &:hover:not([aria-disabled="true"]) {
         background-color: $c-d-700;
         border-color: $c-d-700;
-        color: $c-d-50;
+        color: $c-d-950;
       }
     }
 
@@ -192,10 +197,10 @@
       border-color: $c-i-500;
       color: $c-i-950;
 
-      &:hover {
+      &:hover:not([aria-disabled="true"]) {
         background-color: $c-i-700;
         border-color: $c-i-700;
-        color: $c-i-50;
+        color: $c-i-950;
       }
     }
 
@@ -218,10 +223,10 @@
       border-color: $c-p-500;
       color: $c-p-950;
 
-      &:hover {
+      &:hover:not([aria-disabled="true"]) {
         background-color: $c-p-700;
         border-color: $c-p-700;
-        color: $c-p-50;
+        color: $c-p-950;
       }
     }
 
@@ -244,10 +249,10 @@
       border-color: $c-s-500;
       color: $c-s-950;
 
-      &:hover {
+      &:hover:not([aria-disabled="true"]) {
         background-color: $c-s-700;
         border-color: $c-s-700;
-        color: $c-s-50;
+        color: $c-s-950;
       }
     }
 
@@ -270,10 +275,10 @@
       border-color: $c-w-500;
       color: $c-w-950;
 
-      &:hover {
+      &:hover:not([aria-disabled="true"]) {
         background-color: $c-w-700;
         border-color: $c-w-700;
-        color: $c-w-50;
+        color: $c-w-950;
       }
     }
 
