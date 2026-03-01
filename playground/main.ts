@@ -75,8 +75,20 @@ document.addEventListener("DOMContentLoaded", () => {
   selectManager.initializeDemo();
 });
 
-include("#buttongroup", "button-group.html").then(() => {
-  new ButtonGroup({ main: "UIbg", btn: "UIbg-btn", input: "UIbg-input" });
+document.addEventListener("DOMContentLoaded", () => {
+  const buttongroupManager: ComponentManager<ButtonGroup> =
+    new ComponentManager<ButtonGroup>(
+      "#buttongroup", // element on vite page
+      ButtonGroup,
+      { main: "UIbg", btn: "UIbg-btn", input: "UIbg-input" },
+      include,
+      {
+        btnDestroySelector: "#buttongroupDestroyBtn",
+        btnInitSelector: "#buttongroupInitBtn",
+      },
+    );
+
+  buttongroupManager.initializeDemo();
 });
 
 document.addEventListener("DOMContentLoaded", () => {
