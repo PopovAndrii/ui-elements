@@ -6,9 +6,13 @@ interface SelectorMap {
 
 export class ButtonGroup {
   private selectors: SelectorMap;
-  private groups: NodeListOf<HTMLElement>;
+  private main: NodeListOf<HTMLElement> | null = null;
+  private abortController: AbortController = new AbortController();
+  private dbug: boolean;
 
-  constructor(selectors: Partial<SelectorMap> = {}) {
+  constructor(selectors: Partial<SelectorMap> = {}, dbug = false) {
+    this.dbug = dbug;
+
     const defaultSelectors: SelectorMap = {
       main: "UIbg",
       btn: "UIbg-btn",
@@ -16,72 +20,84 @@ export class ButtonGroup {
     };
 
     this.selectors = { ...defaultSelectors, ...selectors };
-    this.groups = document.querySelectorAll<HTMLElement>(
+    this.main = document.querySelectorAll<HTMLElement>(
       `.${this.selectors.main}`,
     );
 
     this.#event();
   }
 
+  public destroy() {
+    if (this.abortController) {
+      this.abortController.abort();
+    }
+
+    this.main = null;
+
+    return;
+  }
+
   #event() {
-    this.groups.forEach((group) => {
+    this.abortController = new AbortController();
+    const signal = this.abortController.signal;
+
+    this.main?.forEach((group) => {
       // labals
       const btns = group.querySelectorAll<HTMLButtonElement>(
         `.${this.selectors.btn}`,
       );
 
       btns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          btns.forEach((b) => {
-            b.setAttribute("aria-checked", "false");
-            b.setAttribute("tabindex", "-1");
-          });
-          btn.setAttribute("aria-checked", "true");
-          btn.setAttribute("tabindex", "0");
-          btn.focus();
-        });
+        btn.addEventListener(
+          "click",
+          () => {
+            btns.forEach((b) => {
+              b.setAttribute("aria-checked", "false");
+              b.setAttribute("tabindex", "-1");
+            });
+            btn.setAttribute("aria-checked", "true");
+            btn.setAttribute("tabindex", "0");
+            btn.focus();
+          },
+          { signal },
+        );
 
-        btn.addEventListener("keydown", (e) => {
-          let index = Array.from(btns).indexOf(btn);
-          if (e.key === "ArrowRight") index++;
-          if (e.key === "ArrowLeft") index--;
+        btn.addEventListener(
+          "keydown",
+          (e) => {
+            let index = Array.from(btns).indexOf(btn);
+            if (e.key === "ArrowRight") index++;
+            if (e.key === "ArrowLeft") index--;
 
-          // 🔧 сначала нормализуем индекс
-          if (index < 0) index = btns.length - 1;
-          if (index >= btns.length) index = 0;
+            if (index < 0) index = btns.length - 1;
+            if (index >= btns.length) index = 0;
 
-          // обработка Enter
-          if (e.key === "Enter") {
-            const input = inputs[index];
-            if (input && !input.disabled) {
-              inputs.forEach((inp) => {
-                inp.checked = false;
-                inp.removeAttribute("checked");
-              });
-              input.checked = true;
-              input.setAttribute("checked", "");
+            if (e.key === "Enter") {
+              const input = inputs[index];
+              if (input && !input.disabled) {
+                inputs.forEach((inp) => {
+                  inp.checked = false;
+                  inp.removeAttribute("checked");
+                });
+                input.checked = true;
+                input.setAttribute("checked", "");
 
-              // сгенерировать кастомное событие
-              input.dispatchEvent(
-                new CustomEvent("ui-button-group-change", {
-                  detail: { id: input.id, value: input.value },
-                  bubbles: true,
-                }),
-              );
+                this.costomEvent(input);
+              }
+
+              e.preventDefault();
+              return;
             }
 
-            // предотвратить фокус-переход стрелок
-            e.preventDefault();
-            return;
-          }
+            const next = btns[index];
+            if (!next) return;
 
-          const next = btns[index];
-          if (!next) return; // страховка
-
-          btns.forEach((b) => b.setAttribute("tabindex", "-1"));
-          next.setAttribute("tabindex", "0");
-          next.focus();
-        });
+            btns.forEach((b) => b.setAttribute("tabindex", "-1"));
+            next.setAttribute("tabindex", "0");
+            next.focus();
+          },
+          { signal },
+        );
       });
 
       // inputs
@@ -91,6 +107,16 @@ export class ButtonGroup {
 
       // init
       inputs.forEach((input, index) => {
+        if (this.dbug) {
+          if (!input.id) console.error(`Input #${index} in group has no ID!`);
+
+          if (!input.value || input.value === "on") {
+            console.warn(
+              `Input #${input.id} does not have a value specified (currently "${input.value}")`,
+            );
+          }
+        }
+
         const label = btns[index];
         if (!label) return;
 
@@ -107,38 +133,44 @@ export class ButtonGroup {
           label.removeAttribute("aria-disabled");
         }
 
-        input.addEventListener("click", () => {
-          inputs.forEach((input) => {
-            input.checked = false;
-            input.removeAttribute("checked");
-          });
+        input.addEventListener(
+          "click",
+          () => {
+            inputs.forEach((input) => {
+              input.checked = false;
+              input.removeAttribute("checked");
+            });
 
-          inputs[index].checked = true;
-          inputs[index].setAttribute("checked", "");
+            inputs[index].checked = true;
+            inputs[index].setAttribute("checked", "");
 
-          input.dispatchEvent(
-            new CustomEvent("ui-button-group-change", {
-              detail: { id: input.id, value: input.value },
-              bubbles: true,
-            }),
-          );
-        });
-
-        input.addEventListener("ui-button-group-change", (ev) => {
-          console.log("detail:", (ev as CustomEvent).detail);
-        });
+            this.costomEvent(input);
+          },
+          { signal },
+        );
       });
 
-      //If no element is checked — set tabindex=0 on first element
-      const firstEnabled = Array.from(inputs).find(
-        (i) => !i.checked && !i.disabled,
-      );
-      if (firstEnabled) {
+      const activeInput =
+        Array.from(inputs).find((i) => i.checked && !i.disabled) ||
+        Array.from(inputs).find((i) => !i.disabled);
+
+      if (activeInput) {
         const label = group.querySelector<HTMLLabelElement>(
-          `label[for="${firstEnabled.id}"]`,
+          `label[for="${activeInput.id}"]`,
         );
         if (label) label.setAttribute("tabindex", "0");
       }
     });
+  }
+
+  private costomEvent(e: HTMLInputElement) {
+    const data = {
+      detail: { id: e.id, value: e.value },
+      bubbles: true,
+    };
+
+    if (this.dbug) console.log("CostomEvent:", data);
+
+    e.dispatchEvent(new CustomEvent("ui-button-group-change", data));
   }
 }
