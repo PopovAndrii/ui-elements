@@ -86,12 +86,22 @@ export class SpinBox {
         `.${this.selectors.btn}`,
       );
 
-      const btnDown = btns[0];
-      const btnUp = btns[1];
-
       const input = e.querySelector(
         `.${this.selectors.input}`,
       ) as HTMLInputElement;
+
+      if (this.dbug) {
+        if (!btns) {
+          console.log(`Buttons (${this.selectors.btn}) not found in container`);
+        }
+
+        if (!input) {
+          console.log(`Input (${this.selectors.input}) not found in container`);
+        }
+      }
+
+      const btnDown = btns[0];
+      const btnUp = btns[1];
 
       const step = this.getValidDataNumber(e, "step");
       const min = this.getValidDataNumber(e, "min");
@@ -183,7 +193,7 @@ export class SpinBox {
           // block when holding
           if (timerId === null) {
             result = increment(speed);
-            this.costomEvent(btnUp, result);
+            this.costomEvent(input, result);
           }
         },
         { signal },
@@ -195,7 +205,7 @@ export class SpinBox {
           const speed: number = e.shiftKey ? 3 : 1;
           if (timerId === null) {
             result = decrement(speed);
-            this.costomEvent(btnDown, result);
+            this.costomEvent(input, result);
           }
         },
         { signal },
@@ -307,15 +317,14 @@ export class SpinBox {
     });
   }
 
-  private costomEvent(e: HTMLElement, val: string) {
-    if (this.dbug)
-      console.log(`CostomEvent: { detail: ${val}, bubbles: true }`);
+  private costomEvent(e: HTMLInputElement, val: string) {
+    const data = {
+      detail: { id: e.id, value: val },
+      bubbles: true,
+    };
 
-    e.dispatchEvent(
-      new CustomEvent("ui-spinbox-change", {
-        detail: { val },
-        bubbles: true,
-      }),
-    );
+    if (this.dbug) console.log("CostomEvent: data.detail ", data.detail);
+
+    e.dispatchEvent(new CustomEvent("ui-spinbox-change", data));
   }
 }
