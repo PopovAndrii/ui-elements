@@ -10,7 +10,7 @@ export class ButtonGroup {
   private abortController: AbortController = new AbortController();
   private dbug: boolean;
 
-  constructor(selectors: Partial<SelectorMap> = {}, dbug = false) {
+  constructor(selectors: Partial<SelectorMap> = {}, dbug = true) {
     this.dbug = dbug;
 
     const defaultSelectors: SelectorMap = {
@@ -42,6 +42,15 @@ export class ButtonGroup {
     const signal = this.abortController.signal;
 
     this.main?.forEach((group) => {
+      const checkedInput = group.querySelector<HTMLInputElement>(
+        `.${this.selectors.input}:checked`,
+      );
+
+      // Event for defolt checked
+      if (checkedInput) {
+        this.costomEvent(checkedInput);
+      }
+
       // labals
       const btns = group.querySelectorAll<HTMLButtonElement>(
         `.${this.selectors.btn}`,
@@ -169,7 +178,7 @@ export class ButtonGroup {
       bubbles: true,
     };
 
-    if (this.dbug) console.log("CostomEvent:", data);
+    if (this.dbug) console.log("CostomEvent:", data.detail);
 
     e.dispatchEvent(new CustomEvent("ui-button-group-change", data));
   }
