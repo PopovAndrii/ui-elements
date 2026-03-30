@@ -57,11 +57,15 @@ export class Switch {
 
         e.addEventListener(
           "click",
-          () => {
-            checkbox.checked = !checkbox.checked;
+          (el) => {
+            if ((el.target as HTMLElement).tagName === "INPUT") return;
+
+            const isLabelClick = (el.target as HTMLElement).closest("label");
+
+            if (!isLabelClick) checkbox.checked = !checkbox.checked;
 
             const input = e.querySelector("input") as HTMLInputElement;
-            this.costomEvent(e, String(input?.checked));
+            this.costomEvent(input, String(input?.checked));
             e.setAttribute("aria-checked", String(checkbox.checked));
           },
           { signal },
@@ -70,18 +74,20 @@ export class Switch {
         e.addEventListener(
           "keydown",
           (el) => {
+            const input = e.querySelector("input") as HTMLInputElement;
+
             if (el.key === "ArrowRight") {
               checkbox.checked = true;
               e.setAttribute("aria-checked", String(checkbox.checked));
               el.preventDefault();
 
-              this.costomEvent(e, String(true));
+              this.costomEvent(input, String(true));
             } else if (el.key === "ArrowLeft") {
               checkbox.checked = false;
               e.setAttribute("aria-checked", String(checkbox.checked));
               el.preventDefault();
 
-              this.costomEvent(e, String(false));
+              this.costomEvent(input, String(false));
             }
           },
           { signal },
@@ -90,15 +96,14 @@ export class Switch {
     });
   }
 
-  private costomEvent(e: HTMLElement, val: string) {
-    if (this.dbug)
-      console.log(`CostomEvent: { detail: ${val}, bubbles: true }`);
+  private costomEvent(e: HTMLInputElement, val: string) {
+    const data = {
+      detail: { id: e.id, value: val },
+      bubbles: true,
+    };
 
-    e.dispatchEvent(
-      new CustomEvent("ui-switch-change", {
-        detail: { val },
-        bubbles: true,
-      }),
-    );
+    if (this.dbug) console.log("CostomEvent:", data.detail);
+
+    e.dispatchEvent(new CustomEvent("ui-switch-change", data));
   }
 }

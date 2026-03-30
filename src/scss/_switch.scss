@@ -35,7 +35,7 @@
       z-index: 1;
       content: '';
       position: absolute;
-      top: 0px;
+      // top: 0px;
       left: -1px;
       width: $h-base;
       height: $h-base;
@@ -49,8 +49,8 @@
   &-slider__on,
   &-slider__off {
     position: absolute;
-    top: 0.6rem;
-    right: $h-lg + 0.2;
+    // top: 0.6rem;
+    right: $h-lg;
     color: $c-g-950; // color
     cursor: pointer;
   }
@@ -73,6 +73,34 @@
   }
 
 
+  &.lg {
+
+    &>.UIsw-slider {
+      width: $h-base + 3.5;
+      height: $h-lg;
+
+      &::before {
+        width: $h-lg;
+        height: $h-lg;
+        border-radius: $b-r-round;
+      }
+    }
+
+    &>.UIsw-slider__on {
+      font-size: $font-size-base + 0.2;
+      left: $h-lg + 2.0;
+    }
+
+    &>.UIsw-slider__off {
+      font-size: $font-size-base + 0.2;
+      right: 1.0rem;
+    }
+
+    &>input[type="checkbox"]:checked~.UIsw-slider::before {
+      transform: translateX($h-lg + 0.1);
+    }
+  }
+
   &.sm {
     gap: 1.0rem;
 
@@ -90,7 +118,7 @@
     &>.UIsw-slider__on,
     &>.UIsw-slider__off {
       font-size: $font-size-base - 0.1;
-      top: 0.6rem;
+      // top: 0.6rem;
       right: $h-base;
     }
 
@@ -120,7 +148,7 @@
     &>.UIsw-slider__on,
     &>.UIsw-slider__off {
       font-size: $font-size-base - 0.4;
-      top: 0.9rem;
+      // top: 0.9rem;
       right: 1.2rem;
     }
 
