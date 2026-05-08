@@ -55,6 +55,17 @@ export class Switch {
           e.setAttribute("aria-checked", "false");
         }
 
+        /* for labal */
+        checkbox.addEventListener(
+          "change",
+          () => {
+            e.setAttribute("aria-checked", String(checkbox.checked));
+            this.customEvent(checkbox, String(checkbox.checked));
+          },
+          { signal },
+        );
+
+        /* for element */
         e.addEventListener(
           "click",
           (el) => {
@@ -64,9 +75,7 @@ export class Switch {
 
             if (!isLabelClick) checkbox.checked = !checkbox.checked;
 
-            const input = e.querySelector("input") as HTMLInputElement;
-            this.customEvent(input, String(input?.checked));
-            e.setAttribute("aria-checked", String(checkbox.checked));
+            if (!isLabelClick) checkbox.dispatchEvent(new Event("change"));
           },
           { signal },
         );
