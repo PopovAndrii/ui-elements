@@ -57,6 +57,10 @@ export class ComponentManager<T extends DestroyableComponent> {
     this.updateButtons(false, true);
   }
 
+  public getInstance(): T | undefined {
+    return this.instance;
+  }
+
   private bindEvents(): void {
     // We look for buttons (assuming they are inside the loaded HTML)
     const destroyBtn = document.querySelector<HTMLButtonElement>(
