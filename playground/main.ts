@@ -58,6 +58,14 @@ document.addEventListener("DOMContentLoaded", () => {
   );
 
   selectManager.initializeDemo();
+
+  document.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).id === "switchSetFalseBtn") {
+      const instance = selectManager.getInstance();
+      // console.log(instance);
+      instance?.setValue("firstId", false);
+    }
+  });
 });
 
 document.addEventListener("DOMContentLoaded", () => {

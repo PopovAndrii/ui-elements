@@ -1,8 +1,14 @@
 ### Switch
 
-A switch component with a custom dispatch and destruction method, built on a checkbox input.
+The switch component is input(checkbox) based and includes:
+* custom dispatch
+* destruction method
+* set status (on/off) (true/false)
+* toggle label
+* keyboard controls
 
 #### Init
+
 Watching for all switch elements. No arguments are required.
 ```javascript
 new Switch({}, true); // debug mode.
@@ -16,26 +22,37 @@ You can customize the switch component by adding the following modifier classes 
 *   **Sizing:** `xsm`, `sm`, `lg` 
 *   **Border Radius:** `r-0`, `r-1` (Round)
 
-#### Events
+#### Events (custom dispatch)
 
 *   **Trigger:** The event occurs when a mouse button is pressed or by using the left and right arrow keys.
 *   **Event Name:** `ui-switch-change`
 *   **Return Value:** `CustomEvent: { detail: true, bubbles: true }`
 
-#### Methods
+#### Destruction method
 
-*   **`destroy()`:** Destroys the component instance, removing all event listeners. This is useful for cleanup in reactive frameworks like Vue.
+Destroys the component instance, removing all event listeners. This is useful for cleanup in reactive frameworks like Vue.
+
     ```javascript
-    const mySwitch = new Switch();
+    const sw = new Switch();
     // ...
-    mySwitch.destroy();
+    sw.destroy();
     ```
+
+#### Set state
+
+```javascript
+const sw = new Switch();
+
+sw.setValue("idSwitchElement", true);
+// or
+sw.setValue("idSwitchElement", false);
+```
 
 #### Example
 ```html
   <div class="UIsw sm" role="switch" tabindex="0">
-    <label class="UIsw-label" for="ch0" id="label-ch0">Label</label>
-    <input type="checkbox" id="ch0" name="btn3" checked hidden>
+    <label class="UIsw-label" for="idSwitchElement" id="label-idSwitchElement">Label</label>
+    <input type="checkbox" id="idSwitchElement" name="btn3" checked hidden>
     <span class="UIsw-slider"></span>
     <span class="UIsw-slider__on">on</span>
     <span class="UIsw-slider__off">off</span>
@@ -45,7 +62,7 @@ You can customize the switch component by adding the following modifier classes 
 #### Minimal Example
 ```html
     <div class="UIsw" role="switch" tabindex="0">
-      <input type="checkbox" id="ch4" name="btn3" checked hidden>
+      <input type="checkbox" id="idSwitchElement" name="btn3" checked hidden>
       <span class="UIsw-slider"></span>
     </div>
 ```

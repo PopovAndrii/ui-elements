@@ -88,7 +88,7 @@
 
     &>.UIsw-slider__on {
       font-size: $font-size-base + 0.2;
-      left: $h-lg + 2.0;
+      right: $h-lg + 0.8;
     }
 
     &>.UIsw-slider__off {
@@ -118,7 +118,6 @@
     &>.UIsw-slider__on,
     &>.UIsw-slider__off {
       font-size: $font-size-base - 0.1;
-      // top: 0.6rem;
       right: $h-base;
     }
 
@@ -127,7 +126,7 @@
     }
 
     &>input[type="checkbox"]:checked~.UIsw-slider::before {
-      transform: translateX($h-base - 0.4);
+      transform: translateX($h-sm + 0.1);
     }
   }
 

@@ -55,6 +55,17 @@ export class Switch {
           e.setAttribute("aria-checked", "false");
         }
 
+        /* for labal */
+        checkbox.addEventListener(
+          "change",
+          () => {
+            e.setAttribute("aria-checked", String(checkbox.checked));
+            this.customEvent(checkbox, String(checkbox.checked));
+          },
+          { signal },
+        );
+
+        /* for element */
         e.addEventListener(
           "click",
           (el) => {
@@ -64,9 +75,7 @@ export class Switch {
 
             if (!isLabelClick) checkbox.checked = !checkbox.checked;
 
-            const input = e.querySelector("input") as HTMLInputElement;
-            this.costomEvent(input, String(input?.checked));
-            e.setAttribute("aria-checked", String(checkbox.checked));
+            if (!isLabelClick) checkbox.dispatchEvent(new Event("change"));
           },
           { signal },
         );
@@ -81,13 +90,13 @@ export class Switch {
               e.setAttribute("aria-checked", String(checkbox.checked));
               el.preventDefault();
 
-              this.costomEvent(input, String(true));
+              this.customEvent(input, String(true));
             } else if (el.key === "ArrowLeft") {
               checkbox.checked = false;
               e.setAttribute("aria-checked", String(checkbox.checked));
               el.preventDefault();
 
-              this.costomEvent(input, String(false));
+              this.customEvent(input, String(false));
             }
           },
           { signal },
@@ -95,14 +104,32 @@ export class Switch {
       }
     });
   }
+  /**
+   * Sets the state of a specific switch by its ID.
+   * @param id ID of the internal input element
+   * @param checked State (true/false)
+   */
+  public setValue(id: string, value: boolean) {
+    this.main?.forEach((e) => {
+      const checkbox = e.querySelector<HTMLInputElement>(`input#${id}`);
+      if (checkbox) {
+        checkbox.checked = value;
 
-  private costomEvent(e: HTMLInputElement, val: string) {
+        if (this.dbug) console.log("SetValue:", checkbox.checked);
+
+        e.setAttribute("aria-checked", String(value));
+        this.customEvent(checkbox, String(value));
+      }
+    });
+  }
+
+  private customEvent(e: HTMLInputElement, val: string) {
     const data = {
       detail: { id: e.id, value: val },
       bubbles: true,
     };
 
-    if (this.dbug) console.log("CostomEvent:", data.detail);
+    if (this.dbug) console.log("CustomEvent:", data.detail);
 
     e.dispatchEvent(new CustomEvent("ui-switch-change", data));
   }
