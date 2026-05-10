@@ -127,49 +127,13 @@ Abbreviation of the base (main) class of each element:<br>
 
 #### [SpinBox README (button -> input)](/docs/spinBox/README.md)
 
-
 #### Select UI
-```html
-  <div class="UIselect" id="mySelect2" tabindex="0" role="listbox" aria-haspopup="listbox">
-    <span class="UIselect-selected">Select an option</span>
-    <input type="hidden" name="myId2">
-    <ul class="UIselect-options" hidden>
-      <li class="UIselect-options__search" role="search">
-        <input type="text" value="" aria-label="Search options">
-      </li>
-      <li class="UIselect-options__items" aria-hidden="true">
-        <ul role="group">
-          <li role="option" data-value="1">Option 1</li>
-          <li role="option" data-value="2">Option 2</li>
-          <li role="option" data-value="3">Option 3</li>
-          <li role="presentation" class="divider" aria-hidden="true"></li>
-          <li role="option" data-value="4">Option 4</li>
-          <li role="option" data-value="5">Option 5</li>
-          <li role="option" data-value="6">Option 6</li>
-          <li role="option" data-value="7">Option 7</li>
-          <li role="option" data-value="8">Option 8</li>
-          <li role="option" data-value="9">Option 9</li>
-          <li role="option" data-value="10">Option 10</li>
-        </ul>
-      </li>
-    </ul>
-  </div>
-```
-
-##### Search
-```UIselect-options__search``` may be excluded
-##### Send to server
-```js
-const select = document.getElementById('mySelect');
-select?.addEventListener('ui-select-change', (e) => {
-  const value = e.detail?.value;
-  console.log('Value:', value);
-});
-```
 
 <p align="center">
 <img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/select-UI.png" alt="Switch Preview" width="700">
 </p>
+
+#### [Select README](/docs/select/README.md)
 
 # Information for Developers
 ```sh

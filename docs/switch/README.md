@@ -26,7 +26,7 @@ You can customize the switch component by adding the following modifier classes 
 
 *   **Trigger:** The event occurs when a mouse button is pressed or by using the left and right arrow keys.
 *   **Event Name:** `ui-switch-change`
-*   **Return Value:** `CustomEvent: { detail: true, bubbles: true }`
+*   **Return Value:** `Object { id: "idSwitchElement", value: "false" }`
 
 #### Destruction method
 

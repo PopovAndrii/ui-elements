@@ -1,4 +1,4 @@
-@use "var";
+@use "var" as *;
 @use "button-group";
 @use "button";
 @use "spin-box";
@@ -8,27 +8,22 @@
 
 body {
   padding: 0px;
-  background-color: var.$c-g-50;
-  color: var.$c-g-950;
+  background-color: $c-g-50;
+  color: $c-g-950;
   transition: background 0.4s ease;
 }
 
-/* Минимальная нормализация CSS */
 html {
   line-height: 1.15;
-  /* исправляем неправильный line-height в некоторых браузерах */
   -webkit-text-size-adjust: 100%;
-  /* предотвращаем автоматическое масштабирование текста на iOS */
 }
 
 body {
   margin: 0;
-  /* убираем стандартный отступ */
 }
 
 main {
   display: block;
-  /* main может быть нераспознан в старых браузерах */
 }
 
 h1 {
@@ -38,7 +33,6 @@ h1 {
 
 hr {
   box-sizing: content-box;
-  /* корректная ширина линии */
   height: 0;
   overflow: visible;
 }
@@ -50,7 +44,6 @@ pre {
 
 a {
   background-color: transparent;
-  /* убираем фон при наведении в iOS */
   text-decoration: none;
   color: inherit;
 }
@@ -65,11 +58,8 @@ optgroup,
 select,
 textarea {
   font-family: inherit;
-  /* наследуем шрифт */
   font-size: 100%;
-  /* нормализуем размер */
   margin: 0;
-  /* убираем стандартный margin */
 }
 
 button,
@@ -110,11 +100,28 @@ textarea {
 [type="checkbox"],
 [type="radio"] {
   box-sizing: border-box;
-  /* корректный размер */
   padding: 0;
 }
 
 table {
   border-collapse: collapse;
   border-spacing: 0;
+}
+
+@keyframes ui-flash {
+  0% {
+    box-shadow: 0 0 0 0px $c-g-50;
+  }
+
+  50% {
+    box-shadow: 0 0 5px 1px $c-g-700;
+  }
+
+  100% {
+    box-shadow: 0 0 0 0px $c-g-950;
+  }
+}
+
+.UIFlash {
+  animation: ui-flash 0.4s ease-out;
 }
