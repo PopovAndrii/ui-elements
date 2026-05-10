@@ -6,6 +6,7 @@ interface SelectorMap {
   optionsList: string;
   search: string;
   items: string;
+  flash: string;
   excludedItems: Array<string>;
 }
 
@@ -15,6 +16,14 @@ export class Select {
   private itemArrowInitialized = new WeakSet<HTMLElement>();
   private abortController: AbortController = new AbortController();
   private dbug: boolean;
+
+  private selectMap = new Map<
+    HTMLElement,
+    {
+      input: HTMLInputElement;
+      selected: HTMLElement;
+    }
+  >();
 
   constructor(selectors: Partial<SelectorMap> = {}, dbug = false) {
     this.dbug = dbug;
@@ -27,6 +36,7 @@ export class Select {
       optionsList: "UIselect-options",
       search: "UIselect-options__search",
       items: "UIselect-options__items",
+      flash: "UIFlash",
       excludedItems: ["divider", "test"], // class=""
     };
 
@@ -69,11 +79,75 @@ export class Select {
     Select.closeAll(this.selectors);
     if (this.abortController) {
       this.abortController.abort();
+      this.selectMap.clear();
     }
 
     this.main = null;
 
     return;
+  }
+
+  /**
+   *
+   * @param el ID elements
+   * @param value string or number
+   * @returns
+   */
+  public setValue(el: HTMLElement, value: string | number): void {
+    const refs = this.selectMap.get(el);
+    if (!refs) {
+      if (this.dbug) console.warn("UISelect: element not registered");
+      return;
+    }
+
+    const { input, selected } = refs;
+
+    // A fresh querySelector every time will pick up dynamic options
+    const optionsList = el.querySelector<HTMLElement>(
+      `.${this.selectors.optionsList}`,
+    );
+    if (!optionsList) return;
+
+    const items = Array.from(
+      optionsList.querySelectorAll<HTMLElement>(
+        `.${this.selectors.items} ul li`,
+      ),
+    );
+
+    const itemsClean = this.filterExcluded(items, this.selectors.excludedItems);
+
+    const target = itemsClean.find(
+      (e) => String(e.dataset.value) === String(value),
+    );
+
+    if (!target) {
+      if (this.dbug) console.warn(`UISelect: value "${value}" not found`);
+      return;
+    }
+
+    itemsClean.forEach((e) => e.removeAttribute("aria-selected"));
+    target.setAttribute("aria-selected", "true");
+
+    selected.textContent = target.textContent ?? "";
+    input.value = String(value);
+    input.setAttribute("value", String(value));
+
+    el.setAttribute(
+      "aria-activedescendant",
+      target.id || `${this.selectors.idPrefix}${itemsClean.indexOf(target)}`,
+    );
+
+    this.customEvent(el, String(value));
+
+    el.classList.remove(this.selectors.flash);
+    void el.offsetWidth; // reflow — to restart the animation
+    el.classList.add(this.selectors.flash);
+
+    el.addEventListener(
+      "animationend",
+      () => el.classList.remove(this.selectors.flash),
+      { once: true }, // will automatically unsubscribe after the first trigger
+    );
   }
 
   private event(): void {
@@ -109,6 +183,8 @@ export class Select {
         const search = e.querySelector<HTMLElement>(
           `.${this.selectors.search} input`,
         )!;
+
+        this.selectMap.set(e, { input, selected });
 
         if (selectedArrow) {
           selectedArrow.addEventListener(
@@ -205,7 +281,7 @@ export class Select {
     input: HTMLInputElement,
     signal: AbortSignal,
   ): void {
-    if (this.itemArrowInitialized.has(e)) return; // уже навешан — выходим
+    if (this.itemArrowInitialized.has(e)) return; // already hung
     this.itemArrowInitialized.add(e);
 
     let index: number = -1;
@@ -283,7 +359,7 @@ export class Select {
 
             input.value = String(items[index].dataset.value);
 
-            this.costomEvent(e, input.value);
+            this.customEvent(e, input.value);
 
             this.close(e, optionsList);
           } else {
@@ -353,7 +429,7 @@ export class Select {
 
             input.value = String(items[i].dataset.value);
 
-            this.costomEvent(e, input.value);
+            this.customEvent(e, input.value);
 
             // if multiply - set if
             this.close(e, optionsList);
@@ -378,16 +454,16 @@ export class Select {
     }
   }
 
-  private costomEvent(e: HTMLElement, val: string) {
-    if (this.dbug)
-      console.log(`CostomEvent: { detail: ${val}, bubbles: true }`);
+  private customEvent(e: HTMLElement, val: string) {
+    const data = {
+      // detail: { val },
+      detail: { id: e.id, value: val },
+      bubbles: true,
+    };
 
-    e.dispatchEvent(
-      new CustomEvent("ui-select-change", {
-        detail: { val },
-        bubbles: true,
-      }),
-    );
+    if (this.dbug) console.log("CustomEvent:", data.detail);
+
+    e.dispatchEvent(new CustomEvent("ui-select-change", data));
   }
 
   private toggle(e: HTMLElement, optionsList: HTMLElement): void {

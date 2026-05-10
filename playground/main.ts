@@ -81,6 +81,15 @@ document.addEventListener("DOMContentLoaded", () => {
   );
 
   selectManager.initializeDemo();
+
+  document.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).id === "selectSetElementBtn") {
+      const instance = selectManager.getInstance();
+      const selectEl = document.getElementById("mySelect") as HTMLElement;
+
+      instance?.setValue(selectEl, 3);
+    }
+  });
 });
 
 document.addEventListener("DOMContentLoaded", () => {
