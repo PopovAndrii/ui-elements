@@ -29,7 +29,7 @@
     // transition: background-color 0.1s ease;
     transition: background-color 0.4s ease, border-color 0.4s ease, color 0.9s ease;
     cursor: pointer;
-    border: 1px solid $c-g-500; // color
+    border: 1px solid $c-g-300; // color
 
 
     &::before {
@@ -40,13 +40,13 @@
       left: 0px;
       width: $h-base;
       height: $h-base;
-      background-color: $c-g-500; // color
+      background-color: $c-g-300; // color
       border-radius: $b-r-round;
       transition: transform 0.1s ease;
     }
 
     &:hover {
-      border-color: $c-g-300;
+      border-color: $c-g-50; // border _on
       color: $c-g-300;
 
       &~.UIsw-slider__on,
@@ -87,25 +87,13 @@
     }
 
     &:hover {
-      border-color: $c-g-300;
+      border-color: $c-g-50; // border _off
     }
   }
 
-  // &:has(.UIsw-slider__off:hover) {
-  //   .UIsw-slider {
-  //     border-color: $c-g-300;
-  //   }
-  // }
-
-  // &:has(.UIsw-slider__on:hover) {
-  //   .UIsw-slider {
-  //     border-color: $c-w-700;
-  //   }
-  // }
-
   &:has(.UIsw-slider__on:hover, .UIsw-slider__off:hover) .UIsw-slider,
   &>input[type="checkbox"]:checked:has(~ .UIsw-slider__on:hover, ~ .UIsw-slider__off:hover)~.UIsw-slider {
-    border-color: $c-g-300;
+    border-color: $c-g-50; // border hover text _on _off
   }
 
   &.lg {
@@ -220,7 +208,7 @@
     }
 
     &>.UIsw-slider__off {
-      color: $c-d-300;
+      color: $c-d-700;
     }
 
     &>.UIsw-slider {
@@ -229,6 +217,16 @@
 
       &::before {
         background-color: $c-d-300;
+      }
+
+      &:hover {
+        border-color: $c-d-50;
+        color: $c-d-50;
+
+        &~.UIsw-slider__on,
+        &~.UIsw-slider__off {
+          color: $c-d-300;
+        }
       }
     }
 
@@ -239,8 +237,13 @@
       &::before {
         background-color: $c-d-700;
       }
+
+      &:hover {
+        border-color: $c-d-50;
+      }
     }
   }
+
 
   &.info {
     &>.UIsw-slider__on {
@@ -248,7 +251,7 @@
     }
 
     &>.UIsw-slider__off {
-      color: $c-i-300;
+      color: $c-i-700;
     }
 
     &>.UIsw-slider {
@@ -257,6 +260,16 @@
 
       &::before {
         background-color: $c-i-300;
+      }
+
+      &:hover {
+        border-color: $c-i-50;
+        color: $c-i-50;
+
+        &~.UIsw-slider__on,
+        &~.UIsw-slider__off {
+          color: $c-i-300;
+        }
       }
     }
 
@@ -267,6 +280,10 @@
       &::before {
         background-color: $c-i-700;
       }
+
+      &:hover {
+        border-color: $c-i-50;
+      }
     }
   }
 
@@ -276,7 +293,7 @@
     }
 
     &>.UIsw-slider__off {
-      color: $c-s-300;
+      color: $c-s-700;
     }
 
     &>.UIsw-slider {
@@ -285,6 +302,16 @@
 
       &::before {
         background-color: $c-s-300;
+      }
+
+      &:hover {
+        border-color: $c-s-50;
+        color: $c-s-50;
+
+        &~.UIsw-slider__on,
+        &~.UIsw-slider__off {
+          color: $c-s-300;
+        }
       }
     }
 
@@ -295,6 +322,10 @@
       &::before {
         background-color: $c-s-700;
       }
+
+      &:hover {
+        border-color: $c-s-50;
+      }
     }
   }
 
@@ -304,7 +335,7 @@
     }
 
     &>.UIsw-slider__off {
-      color: $c-p-300;
+      color: $c-p-700;
     }
 
     &>.UIsw-slider {
@@ -314,6 +345,16 @@
       &::before {
         background-color: $c-p-300;
       }
+
+      &:hover {
+        border-color: $c-p-50;
+        color: $c-p-50;
+
+        &~.UIsw-slider__on,
+        &~.UIsw-slider__off {
+          color: $c-p-300;
+        }
+      }
     }
 
     &>input[type="checkbox"]:checked~.UIsw-slider {
@@ -322,6 +363,10 @@
 
       &::before {
         background-color: $c-p-700;
+      }
+
+      &:hover {
+        border-color: $c-p-50;
       }
     }
   }
@@ -342,6 +387,16 @@
       &::before {
         background-color: $c-w-300;
       }
+
+      &:hover {
+        border-color: $c-w-50;
+        color: $c-w-50;
+
+        &~.UIsw-slider__on,
+        &~.UIsw-slider__off {
+          color: $c-w-300;
+        }
+      }
     }
 
     &>input[type="checkbox"]:checked~.UIsw-slider {
@@ -350,6 +405,10 @@
 
       &::before {
         background-color: $c-w-700;
+      }
+
+      &:hover {
+        border-color: $c-w-50;
       }
     }
   }
