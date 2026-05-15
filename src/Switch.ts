@@ -49,7 +49,6 @@ export class Switch {
       }
 
       if (checkbox?.disabled) {
-        console.log(checkbox);
         e.setAttribute("tabindex", "-1");
         e.setAttribute("aria-disabled", "true");
 
