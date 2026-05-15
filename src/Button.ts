@@ -8,7 +8,7 @@ export class Button {
   private abortController: AbortController = new AbortController();
   private dbug: boolean;
 
-  constructor(selectors: Partial<SelectorMap> = {}, dbug = false) {
+  constructor(selectors: Partial<SelectorMap> = {}, dbug = true) {
     this.dbug = dbug;
 
     const defaultSelectors: SelectorMap = {
@@ -41,28 +41,27 @@ export class Button {
       btn.addEventListener(
         "click",
         () => {
-          this.costomEvent(btn, String(btn.dataset.value));
+          this.customEvent(btn, String(btn.dataset.value));
         },
         { signal },
       );
     });
   }
 
-  private costomEvent(e: HTMLElement, val: string) {
+  private customEvent(e: HTMLElement, val: string) {
     if (!val || val === "undefined" || val.trim() === "") {
-      console.log(`Button data-value="" Not set!`);
+      console.warn(`Button data-value="" Not set!`);
       // throw new Error(`Button: ${e.nodeName} value is empty`);
       return;
     }
 
-    if (this.dbug)
-      console.log(`CostomEvent: { detail: ${val}, bubbles: true }`);
+    const data = {
+      detail: { id: e.id, value: val },
+      bubbles: true,
+    };
 
-    e.dispatchEvent(
-      new CustomEvent("ui-button-change", {
-        detail: { val },
-        bubbles: true,
-      }),
-    );
+    if (this.dbug) console.info("Button CustomEvent:", data.detail);
+
+    e.dispatchEvent(new CustomEvent("ui-button-change", data));
   }
 }
