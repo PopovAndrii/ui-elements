@@ -24,13 +24,11 @@
     position: relative;
     width: $h-base + 2.5;
     height: $h-base;
-    background-color: $c-g-100; // color
+    background-color: $c-g-100;
     border-radius: $b-r-round;
-    // transition: background-color 0.1s ease;
-    transition: background-color 0.4s ease, border-color 0.4s ease, color 0.9s ease;
+    transition: background-color 0.4s ease, border-color 0.4s ease;
     cursor: pointer;
-    border: 1px solid $c-g-300; // color
-
+    border: 1px solid $c-g-300;
 
     &::before {
       z-index: 1;
@@ -40,7 +38,7 @@
       left: 0px;
       width: $h-base;
       height: $h-base;
-      background-color: $c-g-300; // color
+      background-color: $c-g-300;
       border-radius: $b-r-round;
       transition: transform 0.1s ease;
     }
@@ -62,7 +60,7 @@
     position: absolute;
     // top: 0.6rem;
     right: $h-lg;
-    color: $c-g-950; // color
+    color: $c-g-950;
     transition: color 0.4s ease;
     cursor: pointer;
 
@@ -243,7 +241,6 @@
       }
     }
   }
-
 
   &.info {
     &>.UIsw-slider__on {
