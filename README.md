@@ -67,6 +67,10 @@ app.use(
 </head>
   <script src="/ui-elements/js/index.umd.js"></script>
   <link rel='stylesheet' href="/ui-elements/js/style.css" />
+  <link rel='stylesheet' href="/ui-elements/js/theme-dark.css" />
+  <!-- <link rel='stylesheet' href="/ui-elements/js/theme-light.css" /> -->
+  <!-- <link rel='stylesheet' href="/ui-elements/js/theme-neon-dark.css" /> -->
+  <!-- <link rel='stylesheet' href="/ui-elements/js/theme-neon-light.css" /> -->
 </head>
 
 <!-- usually connected with a separate template -->
@@ -89,8 +93,10 @@ app.use(
 ## add Style
 ```js
 import '@popovandrii/ui-elements/style.css';
+// 4 design styles available.
+// theme-dark.css theme-neon-dark.css theme-neon-light.css
+import '@popovandrii/ui-elements/theme-light.css';
 ```
-*** You can not include styles from the package. Use your own styles.
 
 Abbreviation of the base (main) class of each element:<br>
 `UIsp`, UIdd, UIsw ...  (`UI + Spin-Box`, UI + Drop-Down, UI + Switch ...)<br>

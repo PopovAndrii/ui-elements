@@ -1,4 +1,9 @@
+import "../src/scss/theme-light.scss";
+import "../src/scss/theme-dark.scss";
+import "../src/scss/theme-dark-neon.scss";
+import "../src/scss/theme-light-neon.scss";
 import "../src/scss/style.scss";
+
 import { ButtonGroup } from "../src/ButtonGroup.ts";
 import { Button } from "../src/Button.ts";
 import { SpinBox } from "../src/SpinBox.ts";
@@ -21,13 +26,45 @@ async function include(selector: string, filename: string) {
   const path = `./components/${filename}`;
   const loader = htmlModules[path];
   if (!loader) {
-    console.warn("Нет такого файла:", path);
+    console.warn("No such file:", path);
     return;
   }
 
   const html = (await loader()) as string;
   el.innerHTML = html;
 }
+
+const allH1 = document.querySelectorAll<HTMLElement>(".theme-text");
+
+// chenge themes
+document.addEventListener("click", (e) => {
+  if (e.target === document.body || e.target === document.documentElement) {
+    const html = document.documentElement;
+
+    const theme: Record<number, string> = {
+      1: "light",
+      2: "dark",
+      3: "light-neon",
+      4: "dark-neon",
+    };
+
+    const currentKey =
+      Number(
+        Object.keys(theme).find(
+          (key) => theme[Number(key)] === html.dataset.theme,
+        ),
+      ) || 1;
+
+    const totalThemes = Object.keys(theme).length;
+    const nextKey = (currentKey % totalThemes) + 1;
+
+    html.dataset.theme = theme[nextKey];
+
+    allH1.forEach((e) => {
+      e.innerHTML = html.dataset.theme ?? "";
+    });
+  }
+});
 
 document.addEventListener("DOMContentLoaded", () => {
   const spinboxManager: ComponentManager<SpinBox> =

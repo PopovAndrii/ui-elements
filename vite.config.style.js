@@ -5,9 +5,15 @@ export default defineConfig({
   build: {
     emptyOutDir: false,
     rollupOptions: {
-      input: path.resolve(__dirname, 'src/scss/style.scss'),
+      input: {
+        style: path.resolve(__dirname, 'src/scss/style.scss'),
+        'theme-light': path.resolve(__dirname, 'src/scss/theme-light.scss'),
+        'theme-dark': path.resolve(__dirname, 'src/scss/theme-dark.scss'),
+        'theme-light-neon': path.resolve(__dirname, 'src/scss/theme-light-neon.scss'),
+        'theme-dark-neon': path.resolve(__dirname, 'src/scss/theme-dark-neon.scss'),
+      },
       output: {
-        assetFileNames: 'style.[ext]',
+        assetFileNames: '[name].[ext]',  // важно — было 'style.[ext]', все файлы назывались style.css
       },
     },
   },
