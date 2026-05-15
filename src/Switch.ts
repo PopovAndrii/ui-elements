@@ -48,6 +48,22 @@ export class Switch {
         e.setAttribute("aria-labelledby", label.id);
       }
 
+      if (checkbox?.disabled) {
+        console.log(checkbox);
+        e.setAttribute("tabindex", "-1");
+        e.setAttribute("aria-disabled", "true");
+
+        e.addEventListener(
+          "click",
+          (event) => {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+          },
+          // stop click
+          { capture: true, signal },
+        );
+      }
+
       if (checkbox) {
         if (checkbox.checked) {
           e.setAttribute("aria-checked", "true");

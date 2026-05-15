@@ -6,6 +6,7 @@ The switch component is input(checkbox) based and includes:
 * set status (on/off) (true/false)
 * toggle label
 * keyboard controls
+* disabled status
 
 #### Init
 
