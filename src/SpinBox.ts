@@ -128,23 +128,12 @@ export class SpinBox {
 
       let timerId: number | null = null;
 
-      const increment = (speed: number = 1) => {
+      const adjust = (direction: 1 | -1, speed: number = 1) => {
         input.value = String(Math.abs(Number(input.value)));
         let val = parseFloat(input.value) || 0;
-        val = val + (1 * speed) / Math.pow(10, step);
-        if (val > max && max !== 0) val = max;
-        input.value = val.toFixed(step);
-        this.state(Number(input.value), btnDown, btnUp, min, max);
-        updateAria(input.value);
-
-        return input.value;
-      };
-
-      const decrement = (speed: number = 1) => {
-        input.value = String(Math.abs(Number(input.value)));
-        let val = parseFloat(input.value) || 0;
-        val = val - (1 * speed) / Math.pow(10, step);
-        if (val < min) val = min;
+        val += (direction * speed) / Math.pow(10, step);
+        if (direction === 1 && max !== 0 && val > max) val = max;
+        if (direction === -1 && val < min) val = min;
         input.value = val.toFixed(step);
         this.state(Number(input.value), btnDown, btnUp, min, max);
         updateAria(input.value);
@@ -169,11 +158,11 @@ export class SpinBox {
         "mousedown",
         (e) => {
           const speed: number = e.shiftKey ? 3 : 1;
-          startTimer(() => increment(speed));
+          startTimer(() => adjust(1, speed));
         },
         { signal },
       );
-      btnUp.addEventListener("touchstart", () => startTimer(increment), {
+      btnUp.addEventListener("touchstart", () => startTimer(() => adjust(1)), {
         signal,
       });
 
@@ -192,7 +181,7 @@ export class SpinBox {
 
           // block when holding
           if (timerId === null) {
-            result = increment(speed);
+            result = adjust(1, speed);
             this.costomEvent(input, result);
           }
         },
@@ -204,7 +193,7 @@ export class SpinBox {
         (e) => {
           const speed: number = e.shiftKey ? 3 : 1;
           if (timerId === null) {
-            result = decrement(speed);
+            result = adjust(-1, speed);
             this.costomEvent(input, result);
           }
         },
@@ -215,14 +204,16 @@ export class SpinBox {
         "mousedown",
         (e) => {
           const speed: number = e.shiftKey ? 3 : 1;
-          startTimer(() => decrement(speed), 100);
+          startTimer(() => adjust(-1, speed), 100);
         },
         { signal },
       );
 
-      btnDown.addEventListener("touchstart", () => startTimer(decrement, 100), {
-        signal,
-      });
+      btnDown.addEventListener(
+        "touchstart",
+        () => startTimer(() => adjust(-1), 100),
+        { signal },
+      );
 
       ["mouseup", "mouseleave", "mouseout", "touchend", "touchcancel"].forEach(
         (event) => {
@@ -263,11 +254,7 @@ export class SpinBox {
           if (key === "ArrowUp" || key === "ArrowDown") {
             e.preventDefault();
 
-            if (key === "ArrowUp") {
-              increment(speed);
-            } else {
-              decrement(speed);
-            }
+            adjust(key === "ArrowUp" ? 1 : -1, speed);
 
             return;
           }
