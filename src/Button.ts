@@ -23,6 +23,11 @@ export class Button {
     this.#event();
   }
 
+  public setValue(el: HTMLElement, value: string, label?: string): void {
+    el.dataset.value = value;
+    if (label !== undefined) el.textContent = label;
+  }
+
   public destroy() {
     if (this.abortController) {
       this.abortController.abort();

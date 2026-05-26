@@ -174,4 +174,12 @@ document.addEventListener("DOMContentLoaded", () => {
   );
 
   buttonManager.initializeDemo();
+
+  document.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).id === "buttonSetValueBtn") {
+      const instance = buttonManager.getInstance();
+      const buttonEl = document.getElementById("myButton") as HTMLElement;
+      instance?.setValue(buttonEl, "/api/users/42", "Edit profile");
+    }
+  });
 });
