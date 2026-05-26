@@ -65,6 +65,18 @@ export class SpinBox {
     return;
   }
 
+  public setValue(el: HTMLElement, value: string | number): void {
+    const input = el.querySelector<HTMLInputElement>(
+      `.${this.selectors.input}`,
+    );
+    if (!input) {
+      if (this.dbug) console.warn("UISpinBox: input not found");
+      return;
+    }
+    input.value = String(value);
+    input.dispatchEvent(new Event("change"));
+  }
+
   getValidDataNumber = (el: HTMLElement, attr: string): number => {
     const raw = el.getAttribute(`data-${attr}`);
 

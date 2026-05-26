@@ -1,10 +1,11 @@
 <div style="padding:5px;">
   <button id="spinboxDestroyBtn">Destroy</button>
   <button id="spinboxInitBtn" disabled>Initialize</button>
+  <button id="spinboxSetValueBtn">Set value (3.1415)</button>
   <br>
   <br>
   <div style="display:flex; gap:1rem;">
-    <div class="UIsp lg r-0" data-step="4" data-min="1" data-max="0" role="spinbutton" tabindex="0"
+    <div class="UIsp lg r-0" id="mySpinbox" data-step="4" data-min="1" data-max="0" role="spinbutton" tabindex="0"
       aria-label="Numeric input">
       <div class="UIsp-label">min=1 max=0 step=4 input=0</div>
       <button class="UIsp__btn" type="button" aria-label="Decrease value">

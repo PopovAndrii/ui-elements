@@ -80,6 +80,14 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
   spinboxManager.initializeDemo();
+
+  document.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).id === "spinboxSetValueBtn") {
+      const instance = spinboxManager.getInstance();
+      const spinboxEl = document.getElementById("mySpinbox") as HTMLElement;
+      instance?.setValue(spinboxEl, 3.1415);
+    }
+  });
 });
 
 document.addEventListener("DOMContentLoaded", () => {
