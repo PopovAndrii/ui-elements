@@ -141,8 +141,18 @@ export class SpinBox {
       e.setAttribute("tabindex", "0");
       e.removeAttribute("aria-disabled");
 
+      const step = this.getValidDataNumber(e, "step");
+      const min = this.getValidDataNumber(e, "min");
+      const max = this.getValidDataNumber(e, "max");
+
       // HTML-defined disabled (data-disabled attribute), like Switch checkbox.disabled
       if (e.hasAttribute("data-disabled")) {
+        if (Number(input.value) <= min) input.value = min.toFixed(step);
+        if (max !== 0) {
+          if (Number(input.value) >= max) input.value = max.toFixed(step);
+        } else {
+          input.value = Number(input.value).toFixed(step);
+        }
         this.disableEl(e);
         e.addEventListener(
           "click",
@@ -154,10 +164,6 @@ export class SpinBox {
         );
         return;
       }
-
-      const step = this.getValidDataNumber(e, "step");
-      const min = this.getValidDataNumber(e, "min");
-      const max = this.getValidDataNumber(e, "max");
 
       const updateAria = (val: string) => {
         e.setAttribute("aria-valuenow", String(val));

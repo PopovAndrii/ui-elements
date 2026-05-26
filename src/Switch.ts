@@ -39,8 +39,6 @@ export class Switch {
   }
 
   private disableEl(el: HTMLElement): void {
-    const checkbox = el.querySelector<HTMLInputElement>("input");
-    if (checkbox) checkbox.disabled = true;
     el.setAttribute("tabindex", "-1");
     el.setAttribute("aria-disabled", "true");
   }

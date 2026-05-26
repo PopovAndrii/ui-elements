@@ -77,18 +77,15 @@
 
   &>.disabled {
     background-color: var(--sp-100);
-    border-color: var(--sp-300);
+    border-color: var(--sp-500);
     color: var(--sp-300);
     pointer-events: none;
   }
 
   &[aria-disabled="true"] {
+    opacity: 0.5;
+    pointer-events: none;
     cursor: not-allowed;
-
-    &>.UIsp__input {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
   }
 
   &>.UIsp__btn:first-of-type {
