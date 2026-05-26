@@ -56,6 +56,8 @@ export class SpinBox {
   };
 
   public destroy() {
+    this.spinBoxes?.forEach((el) => this.disableEl(el));
+
     if (this.abortController) {
       this.abortController.abort();
     }
@@ -63,6 +65,21 @@ export class SpinBox {
     this.spinBoxes = null;
 
     return;
+  }
+
+  private disableEl(el: HTMLElement): void {
+    const input = el.querySelector<HTMLInputElement>(`.${this.selectors.input}`);
+    const btns = el.querySelectorAll<HTMLButtonElement>(
+      `.${this.selectors.btn}`,
+    );
+
+    if (input) input.disabled = true;
+    btns.forEach((btn) => {
+      btn.classList.add(this.selectors.disabledBtn);
+      btn.disabled = true;
+    });
+    el.setAttribute("tabindex", "-1");
+    el.setAttribute("aria-disabled", "true");
   }
 
   public setValue(el: HTMLElement, value: string | number): void {
@@ -114,6 +131,29 @@ export class SpinBox {
 
       const btnDown = btns[0];
       const btnUp = btns[1];
+
+      // Re-enable after destroy()
+      input.disabled = false;
+      [btnDown, btnUp].forEach((btn) => {
+        btn.classList.remove(this.selectors.disabledBtn);
+        btn.disabled = false;
+      });
+      e.setAttribute("tabindex", "0");
+      e.removeAttribute("aria-disabled");
+
+      // HTML-defined disabled (data-disabled attribute), like Switch checkbox.disabled
+      if (e.hasAttribute("data-disabled")) {
+        this.disableEl(e);
+        e.addEventListener(
+          "click",
+          (ev) => {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+          },
+          { capture: true, signal },
+        );
+        return;
+      }
 
       const step = this.getValidDataNumber(e, "step");
       const min = this.getValidDataNumber(e, "min");
