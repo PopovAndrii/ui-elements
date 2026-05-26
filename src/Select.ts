@@ -76,6 +76,7 @@ export class Select {
   }
 
   public destroy() {
+    this.main?.forEach((el) => this.disableEl(el));
     Select.closeAll(this.selectors);
     if (this.abortController) {
       this.abortController.abort();
@@ -85,6 +86,11 @@ export class Select {
     this.main = null;
 
     return;
+  }
+
+  private disableEl(el: HTMLElement): void {
+    el.setAttribute("tabindex", "-1");
+    el.setAttribute("aria-disabled", "true");
   }
 
   /**
@@ -183,6 +189,24 @@ export class Select {
         const search = e.querySelector<HTMLElement>(
           `.${this.selectors.search} input`,
         )!;
+
+        // Re-enable after destroy()
+        e.setAttribute("tabindex", "0");
+        e.removeAttribute("aria-disabled");
+
+        // HTML-defined disabled (data-disabled attribute)
+        if (e.hasAttribute("data-disabled")) {
+          this.disableEl(e);
+          e.addEventListener(
+            "click",
+            (ev) => {
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+            },
+            { capture: true, signal },
+          );
+          return;
+        }
 
         this.selectMap.set(e, { input, selected });
 
