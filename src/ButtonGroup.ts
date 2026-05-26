@@ -40,11 +40,6 @@ export class ButtonGroup {
   }
 
   private disableEl(el: HTMLElement): void {
-    el.querySelectorAll<HTMLInputElement>(`.${this.selectors.input}`).forEach(
-      (input) => {
-        input.disabled = true;
-      },
-    );
     el.querySelectorAll<HTMLButtonElement>(`.${this.selectors.btn}`).forEach(
       (btn) => {
         btn.setAttribute("aria-disabled", "true");

@@ -8,7 +8,7 @@ export class Button {
   private abortController: AbortController = new AbortController();
   private dbug: boolean;
 
-  constructor(selectors: Partial<SelectorMap> = {}, dbug = true) {
+  constructor(selectors: Partial<SelectorMap> = {}, dbug = false) {
     this.dbug = dbug;
 
     const defaultSelectors: SelectorMap = {

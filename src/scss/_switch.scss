@@ -6,7 +6,6 @@
   --sw-300: #{$c-g-300};
   --sw-700: #{$c-g-700};
   --sw-950: #{$c-g-950};
-  --sw-disabled-text: #{$c-g-300};
 
   position: relative;
   display: inline-flex;
@@ -78,32 +77,16 @@
     color: var(--sw-700);
   }
 
-  &:has(> input:disabled) {
+  &[aria-disabled="true"] {
+    opacity: 0.5;
     pointer-events: none;
-
-    .UIsw-slider {
-      background-color: var(--sw-50);
-      border-color: var(--sw-100);
-
-      &::before {
-        background-color: var(--sw-100);
-      }
-    }
-
-    .UIsw-label,
-    .UIsw-slider__on,
-    .UIsw-slider__off {
-      color: var(--sw-disabled-text);
-    }
+    cursor: not-allowed;
   }
 
-  &>input[type="checkbox"]:checked:disabled~.UIsw-slider {
-    background-color: var(--sw-50);
-    border-color: var(--sw-100);
-
-    &::before {
-      background-color: var(--sw-100);
-    }
+  &:has(> input:disabled) {
+    opacity: 0.5;
+    pointer-events: none;
+    cursor: not-allowed;
   }
 
   &>input[type="checkbox"]:checked~.UIsw-slider {
@@ -236,7 +219,6 @@
     --sw-300: #{$c-d-300};
     --sw-700: #{$c-d-700};
     --sw-950: #{$c-d-950};
-    --sw-disabled-text: #{$c-d-100};
   }
 
   &.info {
@@ -245,7 +227,6 @@
     --sw-300: #{$c-i-300};
     --sw-700: #{$c-i-700};
     --sw-950: #{$c-i-950};
-    --sw-disabled-text: #{$c-i-100};
   }
 
   &.success {
@@ -254,7 +235,6 @@
     --sw-300: #{$c-s-300};
     --sw-700: #{$c-s-700};
     --sw-950: #{$c-s-950};
-    --sw-disabled-text: #{$c-s-100};
   }
 
   &.primary {
@@ -263,7 +243,6 @@
     --sw-300: #{$c-p-300};
     --sw-700: #{$c-p-700};
     --sw-950: #{$c-p-950};
-    --sw-disabled-text: #{$c-p-100};
   }
 
   &.warning {
@@ -272,8 +251,6 @@
     --sw-300: #{$c-w-300};
     --sw-700: #{$c-w-700};
     --sw-950: #{$c-w-950};
-    --sw-disabled-text: #{$c-w-100};
-
     &>.UIsw-slider__off {
       color: var(--sw-300);
     }
