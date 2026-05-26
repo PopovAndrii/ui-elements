@@ -1,11 +1,17 @@
 @use "./var" as *;
 
 .UIb {
+  --b-50:  #{$c-g-50};
+  --b-100: #{$c-g-100};
+  --b-300: #{$c-g-300};
+  --b-500: #{$c-g-500};
+  --b-700: #{$c-g-700};
+  --b-950: #{$c-g-950};
+
   display: grid;
   gap: 0.5rem;
   grid-auto-flow: column;
   grid-auto-columns: minmax(min-content);
-  // align-content: center;
 
   cursor: pointer;
   height: $h-base;
@@ -15,20 +21,21 @@
   align-items: center;
   border-radius: $border-radius;
   font-size: $font-size-base;
-  background-color: $c-g-100;
-  border: 1px solid $c-g-500;
-  color: $c-g-950;
+  background-color: var(--b-100);
+  border: 1px solid var(--b-500);
+  color: var(--b-950);
   transition: background-color 0.4s ease, color 0.1s ease;
 
-  &:hover {
-    background-color: $c-g-700;
-    color: $c-g-50;
+  &:hover:not(:disabled) {
+    background-color: var(--b-700);
+    border-color: var(--b-700);
+    color: var(--b-50);
   }
 
   &:disabled {
-    background-color: $c-g-100;
-    border-color: $c-g-100;
-    color: $c-g-300;
+    background-color: var(--b-100);
+    border-color: var(--b-100);
+    color: var(--b-300);
     cursor: not-allowed;
   }
 
@@ -71,92 +78,47 @@
   }
 
   &.danger {
-    background-color: $c-d-100;
-    border-color: $c-d-500;
-    color: $c-d-950;
-
-    &:hover {
-      background-color: $c-d-700;
-      border-color: $c-d-700;
-      color: $c-d-50;
-    }
-
-    &:disabled {
-      background-color: $c-d-100;
-      border-color: $c-d-100;
-      color: $c-d-300;
-    }
+    --b-50:  #{$c-d-50};
+    --b-100: #{$c-d-100};
+    --b-300: #{$c-d-300};
+    --b-500: #{$c-d-500};
+    --b-700: #{$c-d-700};
+    --b-950: #{$c-d-950};
   }
 
   &.info {
-    background-color: $c-i-100;
-    border-color: $c-i-500;
-    color: $c-i-950;
-
-    &:hover {
-      background-color: $c-i-700;
-      border-color: $c-i-700;
-      color: $c-i-50;
-    }
-
-    &:disabled {
-      background-color: $c-i-100;
-      border-color: $c-i-100;
-      color: $c-i-300;
-    }
+    --b-50:  #{$c-i-50};
+    --b-100: #{$c-i-100};
+    --b-300: #{$c-i-300};
+    --b-500: #{$c-i-500};
+    --b-700: #{$c-i-700};
+    --b-950: #{$c-i-950};
   }
 
   &.primary {
-    background-color: $c-p-100;
-    border-color: $c-p-500;
-    color: $c-p-950;
-
-    &:hover {
-      background-color: $c-p-700;
-      border-color: $c-p-700;
-      color: $c-p-50;
-    }
-
-    &:disabled {
-      background-color: $c-p-100;
-      border-color: $c-p-100;
-      color: $c-p-300;
-    }
+    --b-50:  #{$c-p-50};
+    --b-100: #{$c-p-100};
+    --b-300: #{$c-p-300};
+    --b-500: #{$c-p-500};
+    --b-700: #{$c-p-700};
+    --b-950: #{$c-p-950};
   }
 
   &.success {
-    background-color: $c-s-100;
-    border-color: $c-s-500;
-    color: $c-s-950;
-
-    &:hover {
-      background-color: $c-s-700;
-      border-color: $c-s-700;
-      color: $c-s-50;
-    }
-
-    &:disabled {
-      background-color: $c-s-100;
-      border-color: $c-s-100;
-      color: $c-s-300;
-    }
+    --b-50:  #{$c-s-50};
+    --b-100: #{$c-s-100};
+    --b-300: #{$c-s-300};
+    --b-500: #{$c-s-500};
+    --b-700: #{$c-s-700};
+    --b-950: #{$c-s-950};
   }
 
   &.warning {
-    background-color: $c-w-100;
-    border-color: $c-w-500;
-    color: $c-w-950;
-
-    &:hover {
-      background-color: $c-w-700;
-      border-color: $c-w-700;
-      color: $c-w-50;
-    }
-
-    &:disabled {
-      background-color: $c-w-100;
-      border-color: $c-w-100;
-      color: $c-w-300;
-    }
+    --b-50:  #{$c-w-50};
+    --b-100: #{$c-w-100};
+    --b-300: #{$c-w-300};
+    --b-500: #{$c-w-500};
+    --b-700: #{$c-w-700};
+    --b-950: #{$c-w-950};
   }
 }

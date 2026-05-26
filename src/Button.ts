@@ -29,6 +29,8 @@ export class Button {
   }
 
   public destroy() {
+    this.buttons?.forEach((el) => this.disableEl(el));
+
     if (this.abortController) {
       this.abortController.abort();
     }
@@ -38,11 +40,26 @@ export class Button {
     return;
   }
 
+  private disableEl(el: HTMLElement): void {
+    (el as HTMLButtonElement).disabled = true;
+  }
+
   #event() {
     this.abortController = new AbortController();
     const signal = this.abortController.signal;
 
     this.buttons?.forEach((btn) => {
+      if (!btn.hasAttribute("data-originally-disabled")) {
+        btn.setAttribute(
+          "data-originally-disabled",
+          String((btn as HTMLButtonElement).disabled),
+        );
+      }
+      (btn as HTMLButtonElement).disabled =
+        btn.getAttribute("data-originally-disabled") === "true";
+
+      if ((btn as HTMLButtonElement).disabled) return;
+
       btn.addEventListener(
         "click",
         () => {
