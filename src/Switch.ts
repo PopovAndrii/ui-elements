@@ -27,6 +27,8 @@ export class Switch {
   }
 
   public destroy() {
+    this.main?.forEach((el) => this.disableEl(el));
+
     if (this.abortController) {
       this.abortController.abort();
     }
@@ -34,6 +36,13 @@ export class Switch {
     this.main = null;
 
     return;
+  }
+
+  private disableEl(el: HTMLElement): void {
+    const checkbox = el.querySelector<HTMLInputElement>("input");
+    if (checkbox) checkbox.disabled = true;
+    el.setAttribute("tabindex", "-1");
+    el.setAttribute("aria-disabled", "true");
   }
 
   private event() {
@@ -48,7 +57,23 @@ export class Switch {
         e.setAttribute("aria-labelledby", label.id);
       }
 
-      if (checkbox?.disabled) {
+      // Save original disabled state on first init (before any destroy() modifies it)
+      if (!e.hasAttribute("data-originally-disabled")) {
+        e.setAttribute(
+          "data-originally-disabled",
+          String(checkbox?.disabled ?? false),
+        );
+      }
+      const originallyDisabled =
+        e.getAttribute("data-originally-disabled") === "true";
+
+      // Re-enable after destroy()
+      if (checkbox) checkbox.disabled = false;
+      e.setAttribute("tabindex", "0");
+      e.removeAttribute("aria-disabled");
+
+      if (originallyDisabled) {
+        if (checkbox) checkbox.disabled = true;
         e.setAttribute("tabindex", "-1");
         e.setAttribute("aria-disabled", "true");
 
@@ -58,7 +83,6 @@ export class Switch {
             event.preventDefault();
             event.stopImmediatePropagation();
           },
-          // stop click
           { capture: true, signal },
         );
       }
