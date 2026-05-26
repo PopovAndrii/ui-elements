@@ -1,14 +1,25 @@
 {
   "author": "Andrii Popov",
   "name": "@popovandrii/ui-elements",
-  "description": "UI elements. Color scheme. Elements with complex logic Java Script. SpinBox, Select+search, Switch, Button Group (radio), Button",
-  "version": "0.0.31",
+  "description": "Lightweight TypeScript UI component library — SpinBox, Select with search, Switch, ButtonGroup (radio), Button. Zero dependencies, accessible (ARIA), themeable via CSS custom properties, supports destroy/reinitialize lifecycle.",
+  "version": "0.1.0",
   "license": "MIT",
   "keywords": [
-    "spinbox",
-    "input",
     "ui",
-    "theme"
+    "components",
+    "typescript",
+    "spinbox",
+    "select",
+    "switch",
+    "button-group",
+    "button",
+    "radio",
+    "accessible",
+    "aria",
+    "css-custom-properties",
+    "themeable",
+    "zero-dependencies",
+    "vanilla"
   ],
   "repository": {
     "type": "git",
