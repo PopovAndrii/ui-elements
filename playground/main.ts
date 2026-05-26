@@ -151,6 +151,14 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
   buttongroupManager.initializeDemo();
+
+  document.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).id === "buttongroupSetValueBtn") {
+      const instance = buttongroupManager.getInstance();
+      const groupEl = document.getElementById("myButtonGroup") as HTMLElement;
+      instance?.setValue(groupEl, "btncheck2");
+    }
+  });
 });
 
 document.addEventListener("DOMContentLoaded", () => {

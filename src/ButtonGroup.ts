@@ -28,6 +28,8 @@ export class ButtonGroup {
   }
 
   public destroy() {
+    this.main?.forEach((el) => this.disableEl(el));
+
     if (this.abortController) {
       this.abortController.abort();
     }
@@ -37,11 +39,72 @@ export class ButtonGroup {
     return;
   }
 
+  private disableEl(el: HTMLElement): void {
+    el.querySelectorAll<HTMLInputElement>(`.${this.selectors.input}`).forEach(
+      (input) => {
+        input.disabled = true;
+      },
+    );
+    el.querySelectorAll<HTMLButtonElement>(`.${this.selectors.btn}`).forEach(
+      (btn) => {
+        btn.setAttribute("aria-disabled", "true");
+      },
+    );
+    el.setAttribute("aria-disabled", "true");
+  }
+
+  public setValue(el: HTMLElement, value: string): void {
+    const inputs = el.querySelectorAll<HTMLInputElement>(
+      `.${this.selectors.input}`,
+    );
+    const btns = el.querySelectorAll<HTMLButtonElement>(
+      `.${this.selectors.btn}`,
+    );
+
+    const targetIndex = Array.from(inputs).findIndex(
+      (inp) => inp.value === value && !inp.disabled,
+    );
+
+    if (targetIndex === -1) {
+      if (this.dbug)
+        console.warn(`UIButtonGroup: value "${value}" not found or disabled`);
+      return;
+    }
+
+    inputs.forEach((inp, i) => {
+      inp.checked = i === targetIndex;
+      if (i === targetIndex) inp.setAttribute("checked", "");
+      else inp.removeAttribute("checked");
+    });
+
+    btns.forEach((btn, i) => {
+      btn.setAttribute("aria-checked", String(i === targetIndex));
+      btn.setAttribute("tabindex", i === targetIndex ? "0" : "-1");
+    });
+
+    this.costomEvent(inputs[targetIndex]);
+  }
+
   #event() {
     this.abortController = new AbortController();
     const signal = this.abortController.signal;
 
     this.main?.forEach((group) => {
+      // Save original disabled state on first init, restore on re-init
+      group
+        .querySelectorAll<HTMLInputElement>(`.${this.selectors.input}`)
+        .forEach((input) => {
+          if (!input.hasAttribute("data-originally-disabled")) {
+            input.setAttribute(
+              "data-originally-disabled",
+              String(input.disabled),
+            );
+          }
+          input.disabled =
+            input.getAttribute("data-originally-disabled") === "true";
+        });
+      group.removeAttribute("aria-disabled");
+
       const checkedInput = group.querySelector<HTMLInputElement>(
         `.${this.selectors.input}:checked`,
       );
