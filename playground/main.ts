@@ -80,6 +80,14 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
   spinboxManager.initializeDemo();
+
+  document.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).id === "spinboxSetValueBtn") {
+      const instance = spinboxManager.getInstance();
+      const spinboxEl = document.getElementById("mySpinbox") as HTMLElement;
+      instance?.setValue(spinboxEl, 3.1415);
+    }
+  });
 });
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -143,6 +151,14 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
   buttongroupManager.initializeDemo();
+
+  document.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).id === "buttongroupSetValueBtn") {
+      const instance = buttongroupManager.getInstance();
+      const groupEl = document.getElementById("myButtonGroup") as HTMLElement;
+      instance?.setValue(groupEl, "btncheck2");
+    }
+  });
 });
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -158,4 +174,12 @@ document.addEventListener("DOMContentLoaded", () => {
   );
 
   buttonManager.initializeDemo();
+
+  document.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).id === "buttonSetValueBtn") {
+      const instance = buttonManager.getInstance();
+      const buttonEl = document.getElementById("myButton") as HTMLElement;
+      instance?.setValue(buttonEl, "/api/users/42", "Edit profile");
+    }
+  });
 });

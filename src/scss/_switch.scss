@@ -1,6 +1,13 @@
 @use './var' as *;
 
 .UIsw {
+  --sw-50:  #{$c-g-50};
+  --sw-100: #{$c-g-100};
+  --sw-300: #{$c-g-300};
+  --sw-700: #{$c-g-700};
+  --sw-950: #{$c-g-950};
+  --sw-disabled-text: #{$c-g-300};
+
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -11,8 +18,7 @@
     user-select: none;
 
     &:hover {
-      color: $c-g-500;
-      color: $c-g-700;
+      color: var(--sw-700);
     }
   }
 
@@ -20,38 +26,35 @@
     display: none;
   }
 
-
-
   &-slider {
     position: relative;
     width: $h-base + 2.5;
     height: $h-base;
-    background-color: $c-g-100;
+    background-color: var(--sw-100);
     border-radius: $b-r-round;
     transition: background-color 0.4s ease, border-color 0.4s ease;
     cursor: pointer;
-    border: 1px solid $c-g-300;
+    border: 1px solid var(--sw-300);
 
     &::before {
       z-index: 1;
       content: '';
       position: absolute;
-      // top: 0px;
       left: 0px;
       width: $h-base;
       height: $h-base;
-      background-color: $c-g-300;
+      background-color: var(--sw-300);
       border-radius: $b-r-round;
       transition: transform 0.1s ease;
     }
 
     &:hover {
-      border-color: $c-g-50; // border _on
-      color: $c-g-300;
+      border-color: var(--sw-50); // border _on
+      color: var(--sw-300);
 
       &~.UIsw-slider__on,
       &~.UIsw-slider__off {
-        color: $c-g-300;
+        color: var(--sw-300);
         transition: color 0.4s ease;
       }
     }
@@ -60,67 +63,66 @@
   &-slider__on,
   &-slider__off {
     position: absolute;
-    // top: 0.6rem;
     right: $h-lg;
-    color: $c-g-950;
+    color: var(--sw-950);
     transition: color 0.4s ease;
     cursor: pointer;
 
     &:hover {
-      color: $c-g-300;
+      color: var(--sw-300);
     }
   }
 
   &-slider__off {
     right: 0.7rem;
-    color: $c-g-700;
+    color: var(--sw-700);
   }
 
   &:has(> input:disabled) {
     pointer-events: none;
 
     .UIsw-slider {
-      background-color: $c-g-50;
-      border-color: $c-g-100;
+      background-color: var(--sw-50);
+      border-color: var(--sw-100);
 
       &::before {
-        background-color: $c-g-100;
+        background-color: var(--sw-100);
       }
     }
 
     .UIsw-label,
     .UIsw-slider__on,
     .UIsw-slider__off {
-      color: $c-g-300;
+      color: var(--sw-disabled-text);
     }
   }
 
   &>input[type="checkbox"]:checked:disabled~.UIsw-slider {
-    background-color: $c-g-50;
-    border-color: $c-g-100;
+    background-color: var(--sw-50);
+    border-color: var(--sw-100);
 
     &::before {
-      background-color: $c-g-100;
+      background-color: var(--sw-100);
     }
   }
 
   &>input[type="checkbox"]:checked~.UIsw-slider {
-    background-color: $c-g-100;
-    border-color: $c-g-700;
+    background-color: var(--sw-100);
+    border-color: var(--sw-700);
 
     &::before {
       transform: translateX($h-base);
-      background-color: $c-g-700;
+      background-color: var(--sw-700);
     }
 
     &:hover {
-      border-color: $c-g-50; // border _off
+      border-color: var(--sw-50); // border _off
     }
   }
 
   &:has(.UIsw-slider__on:hover, .UIsw-slider__off:hover) .UIsw-slider,
   &>input[type="checkbox"]:checked:has(~ .UIsw-slider__on:hover, ~ .UIsw-slider__off:hover)~.UIsw-slider {
-    border-color: $c-g-50; // border hover text _on _off
+    border-color: var(--sw-50); // border hover text _on _off
   }
 
   &.lg {
@@ -196,7 +198,6 @@
     &>.UIsw-slider__on,
     &>.UIsw-slider__off {
       font-size: $font-size-base - 0.4;
-      // top: 0.9rem;
       right: 1.2rem;
     }
 
@@ -230,342 +231,51 @@
   }
 
   &.danger {
-    &>.UIsw-slider__on {
-      color: $c-d-950;
-    }
-
-    &>.UIsw-slider__off {
-      color: $c-d-700;
-    }
-
-    &>.UIsw-slider {
-      background-color: $c-d-100;
-      border: 1px solid $c-d-300;
-
-      &::before {
-        background-color: $c-d-300;
-      }
-
-      &:hover {
-        border-color: $c-d-50;
-        color: $c-d-50;
-
-        &~.UIsw-slider__on,
-        &~.UIsw-slider__off {
-          color: $c-d-300;
-        }
-      }
-    }
-
-    &>input[type="checkbox"]:checked~.UIsw-slider {
-      background-color: $c-d-100;
-      border-color: $c-d-700;
-
-      &::before {
-        background-color: $c-d-700;
-      }
-
-      &:hover {
-        border-color: $c-d-50;
-      }
-    }
-
-    &:has(> input:disabled) {
-
-      .UIsw-slider {
-        background-color: $c-d-50;
-        border-color: $c-d-100;
-
-        &::before {
-          background-color: $c-d-100;
-        }
-      }
-
-      .UIsw-slider__on,
-      .UIsw-slider__off {
-        color: $c-d-100;
-      }
-    }
-
-    &>input[type="checkbox"]:checked:disabled~.UIsw-slider {
-      background-color: $c-d-50;
-      border-color: $c-d-100;
-
-      &::before {
-        background-color: $c-d-100;
-      }
-    }
+    --sw-50:  #{$c-d-50};
+    --sw-100: #{$c-d-100};
+    --sw-300: #{$c-d-300};
+    --sw-700: #{$c-d-700};
+    --sw-950: #{$c-d-950};
+    --sw-disabled-text: #{$c-d-100};
   }
 
   &.info {
-    &>.UIsw-slider__on {
-      color: $c-i-950;
-    }
-
-    &>.UIsw-slider__off {
-      color: $c-i-700;
-    }
-
-    &>.UIsw-slider {
-      background-color: $c-i-100;
-      border: 1px solid $c-i-300;
-
-      &::before {
-        background-color: $c-i-300;
-      }
-
-      &:hover {
-        border-color: $c-i-50;
-        color: $c-i-50;
-
-        &~.UIsw-slider__on,
-        &~.UIsw-slider__off {
-          color: $c-i-300;
-        }
-      }
-    }
-
-    &>input[type="checkbox"]:checked~.UIsw-slider {
-      background-color: $c-i-100;
-      border-color: $c-i-700;
-
-      &::before {
-        background-color: $c-i-700;
-      }
-
-      &:hover {
-        border-color: $c-i-50;
-      }
-    }
-
-    &:has(> input:disabled) {
-
-      .UIsw-slider {
-        background-color: $c-i-50;
-        border-color: $c-i-100;
-
-        &::before {
-          background-color: $c-i-100;
-        }
-      }
-
-      .UIsw-slider__on,
-      .UIsw-slider__off {
-        color: $c-i-100;
-      }
-    }
-
-    &>input[type="checkbox"]:checked:disabled~.UIsw-slider {
-      background-color: $c-i-50;
-      border-color: $c-i-100;
-
-      &::before {
-        background-color: $c-i-100;
-      }
-    }
+    --sw-50:  #{$c-i-50};
+    --sw-100: #{$c-i-100};
+    --sw-300: #{$c-i-300};
+    --sw-700: #{$c-i-700};
+    --sw-950: #{$c-i-950};
+    --sw-disabled-text: #{$c-i-100};
   }
 
   &.success {
-    &>.UIsw-slider__on {
-      color: $c-s-950;
-    }
-
-    &>.UIsw-slider__off {
-      color: $c-s-700;
-    }
-
-    &>.UIsw-slider {
-      background-color: $c-s-100;
-      border: 1px solid $c-s-300;
-
-      &::before {
-        background-color: $c-s-300;
-      }
-
-      &:hover {
-        border-color: $c-s-50;
-        color: $c-s-50;
-
-        &~.UIsw-slider__on,
-        &~.UIsw-slider__off {
-          color: $c-s-300;
-        }
-      }
-    }
-
-    &>input[type="checkbox"]:checked~.UIsw-slider {
-      background-color: $c-s-100;
-      border-color: $c-s-700;
-
-      &::before {
-        background-color: $c-s-700;
-      }
-
-      &:hover {
-        border-color: $c-s-50;
-      }
-    }
-
-    &:has(> input:disabled) {
-
-      .UIsw-slider {
-        background-color: $c-s-50;
-        border-color: $c-s-100;
-
-        &::before {
-          background-color: $c-s-100;
-        }
-      }
-
-      .UIsw-slider__on,
-      .UIsw-slider__off {
-        color: $c-s-100;
-      }
-    }
-
-    &>input[type="checkbox"]:checked:disabled~.UIsw-slider {
-      background-color: $c-s-50;
-      border-color: $c-s-100;
-
-      &::before {
-        background-color: $c-s-100;
-      }
-    }
+    --sw-50:  #{$c-s-50};
+    --sw-100: #{$c-s-100};
+    --sw-300: #{$c-s-300};
+    --sw-700: #{$c-s-700};
+    --sw-950: #{$c-s-950};
+    --sw-disabled-text: #{$c-s-100};
   }
 
   &.primary {
-    &>.UIsw-slider__on {
-      color: $c-p-950;
-    }
-
-    &>.UIsw-slider__off {
-      color: $c-p-700;
-    }
-
-    &>.UIsw-slider {
-      background-color: $c-p-100;
-      border: 1px solid $c-p-300;
-
-      &::before {
-        background-color: $c-p-300;
-      }
-
-      &:hover {
-        border-color: $c-p-50;
-        color: $c-p-50;
-
-        &~.UIsw-slider__on,
-        &~.UIsw-slider__off {
-          color: $c-p-300;
-        }
-      }
-    }
-
-    &>input[type="checkbox"]:checked~.UIsw-slider {
-      background-color: $c-p-100;
-      border-color: $c-p-700;
-
-      &::before {
-        background-color: $c-p-700;
-      }
-
-      &:hover {
-        border-color: $c-p-50;
-      }
-    }
-
-    &:has(> input:disabled) {
-
-      .UIsw-slider {
-        background-color: $c-p-50;
-        border-color: $c-p-100;
-
-        &::before {
-          background-color: $c-p-100;
-        }
-      }
-
-      .UIsw-slider__on,
-      .UIsw-slider__off {
-        color: $c-p-100;
-      }
-    }
-
-    &>input[type="checkbox"]:checked:disabled~.UIsw-slider {
-      background-color: $c-p-50;
-      border-color: $c-p-100;
-
-      &::before {
-        background-color: $c-p-100;
-      }
-    }
+    --sw-50:  #{$c-p-50};
+    --sw-100: #{$c-p-100};
+    --sw-300: #{$c-p-300};
+    --sw-700: #{$c-p-700};
+    --sw-950: #{$c-p-950};
+    --sw-disabled-text: #{$c-p-100};
   }
 
   &.warning {
-    &>.UIsw-slider__on {
-      color: $c-w-950;
-    }
+    --sw-50:  #{$c-w-50};
+    --sw-100: #{$c-w-100};
+    --sw-300: #{$c-w-300};
+    --sw-700: #{$c-w-700};
+    --sw-950: #{$c-w-950};
+    --sw-disabled-text: #{$c-w-100};
 
     &>.UIsw-slider__off {
-      color: $c-w-300;
-    }
-
-    &>.UIsw-slider {
-      background-color: $c-w-100;
-      border: 1px solid $c-w-300;
-
-      &::before {
-        background-color: $c-w-300;
-      }
-
-      &:hover {
-        border-color: $c-w-50;
-        color: $c-w-50;
-
-        &~.UIsw-slider__on,
-        &~.UIsw-slider__off {
-          color: $c-w-300;
-        }
-      }
-    }
-
-    &>input[type="checkbox"]:checked~.UIsw-slider {
-      background-color: $c-w-100;
-      border-color: $c-w-700;
-
-      &::before {
-        background-color: $c-w-700;
-      }
-
-      &:hover {
-        border-color: $c-w-50;
-      }
-    }
-
-    &:has(> input:disabled) {
-
-      .UIsw-slider {
-        background-color: $c-w-50;
-        border-color: $c-w-100;
-
-        &::before {
-          background-color: $c-w-100;
-        }
-      }
-
-      .UIsw-slider__on,
-      .UIsw-slider__off {
-        color: $c-w-100;
-      }
-    }
-
-    &>input[type="checkbox"]:checked:disabled~.UIsw-slider {
-      background-color: $c-w-50;
-      border-color: $c-w-100;
-
-      &::before {
-        background-color: $c-w-100;
-      }
+      color: var(--sw-300);
     }
   }
 }

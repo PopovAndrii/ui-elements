@@ -1,115 +1,141 @@
-#### Select UI
+### Select
 
-The Select component includes:
-* custom dispatch
-* destruction method
-* dynamically setting a list item 
-* search the list
-* keyboard controls
+A custom dropdown with optional search. Includes:
+- Custom event dispatch
+- `setValue` method for programmatic value setting
+- Search filtering
+- Keyboard navigation (arrow keys, Enter, Escape)
+- Flash highlight animation on programmatic value change
+- Accessible (`ARIA` / `A11Y`)
+- Destroy / reinitialize lifecycle
 
 #### Init
-Watching for all select elements. No arguments are required.
+
 ```javascript
+new Select(); // watches all .UIselect elements
 
-// For You style
-const customCSS = {
-      idPrefix: "UI-option-",
-      main: "UIselect",
-      selected: "UIselect-selected",
-      arrow: "UIselect-arrow",
-      optionsList: "UIselect-options",
-      search: "UIselect-options__search",
-      items: "UIselect-options__items",
-      flash: "UIFlash", // Visual highlighting during dynamic element change
-      excludedItems: ["divider", "test"],
-    }
-
-new Select(customCSS, true); // debug mode.
+new Select({ main: "UIselect" }, true); // custom selector + debug mode
 ```
 
-#### Events (custom dispatch)
-*   **Trigger:** The event occurs when a mouse button is pressed or when the up and down arrow keys are used.
-*   **Event Name:** `ui-select-change`
-*   **Return Value:** `Object { id: "mySelect", value: "name" }`
+Full selector map with defaults:
 
-#### Destruction method
-Destroys the component instance, removing all event listeners. This is useful for cleanup in reactive frameworks like Vue.
+```javascript
+new Select({
+  idPrefix: "UI-option-",
+  main: "UIselect",
+  selected: "UIselect-selected",
+  arrow: "UIselect-arrow",
+  optionsList: "UIselect-options",
+  search: "UIselect-options__search",
+  items: "UIselect-options__items",
+  flash: "UIFlash",           // CSS class for highlight animation on setValue
+  excludedItems: ["divider"], // li classes excluded from selection
+});
+```
+
+#### CSS Styles
+
+- **Color themes:** `danger`, `info`, `primary`, `success`, `warning`
+- **Size:** `sm`, `lg`
+
+#### Events
+
+- **Trigger:** click on item or arrow keys + Enter
+- **Event name:** `ui-select-change`
+- **Return:** `{ id: "mySelect", value: "name" }`
+
+```javascript
+const el = document.getElementById("mySelect");
+el.addEventListener("ui-select-change", (e) => {
+  console.log(e.detail); // { id: "mySelect", value: "3" }
+});
+```
+
+#### Destroy
 
 ```javascript
 const sl = new Select();
-// ...
-sl.destroy();
+sl.destroy(); // removes event listeners, disables all elements
 ```
 
-#### Set state
+#### setValue
+
 ```javascript
 const sl = new Select();
-const select = document.getElementById('mySelect') as HTMLElement;
-// HTMLElement, string | number data-value="name"
-sw.setValue(select, "name"); 
+const el = document.getElementById("mySelect");
+sl.setValue(el, "name"); // string or number matching data-value
+```
+
+#### Disabled
+
+Add `data-disabled` to permanently disable an element (survives reinitialize):
+
+```html
+<div class="UIselect" id="mySelect" data-disabled tabindex="0" role="listbox">
+  ...
+</div>
 ```
 
 #### Example
-```html
-  <div class="UIselect" id="mySelect" tabindex="0" role="listbox" aria-haspopup="listbox">
-    <span class="UIselect-selected">Select an option</span>
-    <input type="hidden" name="myId2">
-    <ul class="UIselect-options" hidden>
-      <li class="UIselect-options__search" role="search">
-        <input type="text" value="" aria-label="Search options">
-      </li>
-      <li class="UIselect-options__items" aria-hidden="true">
-        <ul role="group">
-          <li role="option" data-value="1">Option 1</li>
-          <li role="option" data-value="2">Option 2</li>
-          <li role="option" data-value="3">Option 3</li>
-          <li role="presentation" class="divider" aria-hidden="true"></li>
-          <li role="option" data-value="name">Option 4</li>
-          <li role="option" data-value="4">Option 5</li>
-        </ul>
-      </li>
-    </ul>
-  </div>
-```
-
-##### Search
-```UIselect-options__search``` may be excluded
-
 
 ```html
-  <div class="UIselect" id="mySelect" tabindex="0" role="listbox">
-    <span class="UIselect-selected">Select</span>
-    <input type="hidden" name="">
-    <ul class="UIselect-options" hidden>
-      <li class="UIselect-options__items" aria-hidden="true">
-        <ul role="group">
-          <li role="option" data-value="1">Option 1</li>
-          <li role="option" data-value="2">Option 2</li>
-        </ul>
-      </li>
-    </ul>
-  </div>
+<div class="UIselect" id="mySelect" tabindex="0" role="listbox" aria-haspopup="listbox">
+  <span class="UIselect-selected">Select an option</span>
+  <span class="UIselect-arrow">&#9662;</span>
+  <input type="hidden" name="mySelectId">
+  <ul class="UIselect-options" hidden>
+    <li class="UIselect-options__search" role="search">
+      <input type="text" value="" aria-label="Search options">
+    </li>
+    <li class="UIselect-options__items" aria-hidden="true">
+      <ul role="group">
+        <li role="option" data-value="1">Option 1</li>
+        <li role="option" data-value="2">Option 2</li>
+        <li role="option" data-value="3">Option 3</li>
+        <li role="presentation" class="divider" aria-hidden="true"></li>
+        <li role="option" data-value="name">Option 4</li>
+      </ul>
+    </li>
+  </ul>
+</div>
 ```
 
-##### How to use (SPA)
-```js
-  let sl = new Select();
+#### Without search
 
-  const select = document.getElementById('mySelect') as HTMLElement;
-  select?.addEventListener('ui-select-change', (e) => {
-    const value = e.detail?.value;
-    console.log('Value:', value);
-  });
+`UIselect-options__search` is optional and can be omitted:
 
-  // Setting a specific value
-  sw.setValue(select, "name");
+```html
+<div class="UIselect" id="mySelect" tabindex="0" role="listbox">
+  <span class="UIselect-selected">Select</span>
+  <input type="hidden" name="">
+  <ul class="UIselect-options" hidden>
+    <li class="UIselect-options__items" aria-hidden="true">
+      <ul role="group">
+        <li role="option" data-value="1">Option 1</li>
+        <li role="option" data-value="2">Option 2</li>
+      </ul>
+    </li>
+  </ul>
+</div>
+```
 
-  // For SPA applications and dynamic value substitution
-  sl.destroy();
-  // After destroy
-  sl = new Select();
+#### SPA usage
+
+```javascript
+let sl = new Select();
+
+const el = document.getElementById("mySelect");
+el.addEventListener("ui-select-change", (e) => {
+  console.log(e.detail.value);
+});
+
+sl.setValue(el, "name");
+
+// Destroy before unmounting, reinitialize on mount
+sl.destroy();
+sl = new Select();
 ```
 
 <p align="center">
-<img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/select-UI.png" alt="Switch Preview" width="700">
+  <img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/select-UI.png" alt="Select Preview" width="700">
 </p>

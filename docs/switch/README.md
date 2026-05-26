@@ -1,45 +1,48 @@
 ### Switch
 
-The switch component is input(checkbox) based and includes:
-* custom dispatch
-* destruction method
-* set status (on/off) (true/false)
-* toggle label
-* keyboard controls
-* disabled status
+A toggle switch based on `<input type="checkbox">`. Includes:
+- Custom event dispatch
+- `setValue` method for programmatic state setting
+- Keyboard controls (Space, arrow keys)
+- Toggle labels (on / off)
+- Accessible (`ARIA` / `A11Y`)
+- Destroy / reinitialize lifecycle
 
 #### Init
 
-Watching for all switch elements. No arguments are required.
 ```javascript
-new Switch({}, true); // debug mode.
+new Switch(); // watches all .UIsw elements
+
+new Switch({ main: "UIsw" }, true); // custom selector + debug mode
 ```
 
 #### CSS Styles
 
-You can customize the switch component by adding the following modifier classes to the main `UIsw` class:
+- **Color themes:** `primary`, `danger`, `info`, `success`, `warning`
+- **Size:** `xsm`, `sm`, `lg`
+- **Border radius:** `r-0`, `r-1` (round)
 
-*   **Color Themes:** `primary`, `danger`, `info`, `success`, `warning`
-*   **Sizing:** `xsm`, `sm`, `lg` 
-*   **Border Radius:** `r-0`, `r-1` (Round)
+#### Events
 
-#### Events (custom dispatch)
+- **Trigger:** click or left / right arrow keys
+- **Event name:** `ui-switch-change`
+- **Return:** `{ id: "idSwitchElement", value: "false" }`
 
-*   **Trigger:** The event occurs when a mouse button is pressed or by using the left and right arrow keys.
-*   **Event Name:** `ui-switch-change`
-*   **Return Value:** `Object { id: "idSwitchElement", value: "false" }`
+```javascript
+const el = document.getElementById("idSwitchElement");
+el.addEventListener("ui-switch-change", (e) => {
+  console.log(e.detail); // { id: "idSwitchElement", value: "true" }
+});
+```
 
-#### Destruction method
+#### Destroy
 
-Destroys the component instance, removing all event listeners. This is useful for cleanup in reactive frameworks like Vue.
+```javascript
+const sw = new Switch();
+sw.destroy(); // removes event listeners, disables all elements
+```
 
-    ```javascript
-    const sw = new Switch();
-    // ...
-    sw.destroy();
-    ```
-
-#### Set state
+#### setValue
 
 ```javascript
 const sw = new Switch();
@@ -49,26 +52,38 @@ sw.setValue("idSwitchElement", true);
 sw.setValue("idSwitchElement", false);
 ```
 
-#### Example
+#### Disabled
+
+Elements with `disabled` on the inner `<input>` are permanently disabled and survive reinitialize:
+
 ```html
-  <div class="UIsw sm" role="switch" tabindex="0">
-    <label class="UIsw-label" for="idSwitchElement" id="label-idSwitchElement">Label</label>
-    <input type="checkbox" id="idSwitchElement" name="btn3" checked hidden>
-    <span class="UIsw-slider"></span>
-    <span class="UIsw-slider__on">on</span>
-    <span class="UIsw-slider__off">off</span>
-  </div>
+<div class="UIsw" role="switch" tabindex="0">
+  <input type="checkbox" id="idSwitchElement" name="sw1" disabled hidden>
+  <span class="UIsw-slider"></span>
+</div>
+```
+
+#### Example
+
+```html
+<div class="UIsw sm" role="switch" tabindex="0">
+  <label class="UIsw-label" for="idSwitchElement" id="label-idSwitchElement">Label</label>
+  <input type="checkbox" id="idSwitchElement" name="sw1" checked hidden>
+  <span class="UIsw-slider"></span>
+  <span class="UIsw-slider__on">on</span>
+  <span class="UIsw-slider__off">off</span>
+</div>
 ```
 
 #### Minimal Example
+
 ```html
-    <div class="UIsw" role="switch" tabindex="0">
-      <input type="checkbox" id="idSwitchElement" name="btn3" checked hidden>
-      <span class="UIsw-slider"></span>
-    </div>
+<div class="UIsw" role="switch" tabindex="0">
+  <input type="checkbox" id="idSwitchElement" name="sw1" hidden>
+  <span class="UIsw-slider"></span>
+</div>
 ```
 
-
 <p align="center">
-<img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/switch-UI.png" alt="Buttons" width="673">
+  <img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/switch-UI.png" alt="Switch Preview" width="673">
 </p>

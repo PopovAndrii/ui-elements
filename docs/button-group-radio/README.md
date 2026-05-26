@@ -1,45 +1,86 @@
-#### Button-Group (radio button)
-Radio buttons in the form of standard buttons.
-- switching is done using arrow keys.
-- Enter selects a radio button.
-- accessibility in accordance with the `A11Y` standard
-- colors (danger primary...) and markup (sm lg radius-none)
-- setting a custom CSS selector
+### ButtonGroup (radio)
 
-##### Event
-- The event occurs when a click and the Enter key are pressed.
-- event name `ui-button-group-change`
-return: `detail: Object { id: "id_button", value: "on" }`
-- Element with property `checked` get custom event automatically (refresh page...)
+Radio buttons styled as standard buttons. Includes:
+- Custom event dispatch
+- `setValue` method for programmatic selection
+- Keyboard navigation (arrow keys, Enter)
+- Per-item disabled support
+- Accessible (`ARIA` / `A11Y`)
+- Destroy / reinitialize lifecycle
+
+#### Init
+
+```javascript
+new ButtonGroup(); // watches all .UIbg elements
+
+new ButtonGroup({ main: "UIbg", btn: "UIbg-btn", input: "UIbg-input" }, true); // custom selectors + debug mode
+```
+
+#### CSS Styles
+
+- **Color themes:** `danger`, `info`, `primary`, `success`, `warning`
+- **Size:** `sm`, `lg`
+- **Gap:** `g-0` (bar style), `g-1` (1rem gap)
+- **Border radius:** `r-0`, `r-round`
+- **Orientation:** `vertical`
+- **Border:** `border` (adds outline around the group)
+
+#### Events
+
+- **Trigger:** click or Enter key
+- **Event name:** `ui-button-group-change`
+- **Return:** `{ id: "btncheck2", value: "btncheck2" }`
+
+```javascript
+const el = document.getElementById("myButtonGroup");
+el.addEventListener("ui-button-group-change", (e) => {
+  console.log(e.detail); // { id: "btncheck2", value: "btncheck2" }
+});
+```
+
+Elements with `checked` attribute fire the event automatically on init (page load / reinitialize).
+
+#### Destroy
+
+```javascript
+const bg = new ButtonGroup();
+bg.destroy(); // removes event listeners, disables all groups
+```
+
+#### setValue
+
+```javascript
+const bg = new ButtonGroup();
+const el = document.getElementById("myButtonGroup");
+bg.setValue(el, "btncheck2"); // value must match input[value]
+```
+
+#### Disabled
+
+Individual radio items can be disabled via the `disabled` attribute on the input — the state survives reinitialize:
 
 ```html
-<div class="UIbg danger lg" role="group" aria-label="Large radio group">
-  <input type="radio" class="UIbg-input" name="btnradio2" value="btncheck5" id="btncheck5">
-  <label class="UIbg-btn" for="btncheck5">LG radio 1</label>
+<input type="radio" class="UIbg-input" name="group1" id="opt3" value="opt3" disabled>
+```
 
-  <input type="radio" class="UIbg-input" name="btnradio2" id="btncheck6">
-  <label class="UIbg-btn" for="btncheck6">LG radio 2</label>
+#### Example
 
-  <input type="radio" class="UIbg-input" name="btnradio2" id="btncheck7">
-  <label class="UIbg-btn" for="btncheck7">LG radio 3</label>
+```html
+<div class="UIbg danger lg border" id="myButtonGroup" role="group" aria-label="Large radio group">
+  <input type="radio" class="UIbg-input" name="btnradio1" id="btncheck1" value="btncheck1">
+  <label class="UIbg-btn" for="btncheck1">Radio 1</label>
 
-  <input type="radio" class="UIbg-input" name="btnradio2" id="btncheck8" disabled>
-  <label class="UIbg-btn" for="btncheck8">LG radio 4</label>
+  <input type="radio" class="UIbg-input" name="btnradio1" id="btncheck2" value="btncheck2">
+  <label class="UIbg-btn" for="btncheck2">Radio 2</label>
+
+  <input type="radio" class="UIbg-input" name="btnradio1" id="btncheck3" value="btncheck3">
+  <label class="UIbg-btn" for="btncheck3">Radio 3</label>
+
+  <input type="radio" class="UIbg-input" name="btnradio1" id="btncheck4" value="btncheck4" disabled>
+  <label class="UIbg-btn" for="btncheck4">Radio 4 (disabled)</label>
 </div>
 ```
 
-Additional styles
-- size: lg sm `class="UIbg lg"`
-- `vertical` position
-- `border` around the radio group
-- colors: `danger` `info` `success` `primary` `warning`
-- radius: `r-0` `r-round`
-- gap: If gap == `g-0` then you get a horizontal bar. Gap `g-1` == 1rem
-
-Aattributes: <br>
-attributes are needed only for the main block and are installed automatically <br>
-`role="group" aria-label="Large radio group"`
-
 <p align="center">
-<img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/button-group-UI.png" alt="Button group radio" width="673">
+  <img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/button-group-UI.png" alt="ButtonGroup Preview" width="673">
 </p>

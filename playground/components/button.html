@@ -1,11 +1,12 @@
 <div style="padding:5px;">
   <button id="buttonDestroyBtn">Destroy</button>
   <button id="buttonInitBtn" disabled>Initialize</button>
+  <button id="buttonSetValueBtn">Set value</button>
   <br>
   <br>
   <div style="display:flex; gap:2rem;">
 
-    <button data-value="BNB/USDT" id="b1" class="UIb lg r-0 g-1" type="button"
+    <button data-value="BNB/USDT" id="myButton" class="UIb lg r-0 g-1" type="button"
       aria-label="description"><span>El1</span>button<span>icon</span></button>
     <button data-value="" id="b1" class="UIb r-0 g-0" type="button"><span>gap</span>Between<span>Item</span></button>
     <button id="b1" class="UIb sm r-0 g-1" type="button"><span>El1</span>button<span>icon</span></button>
@@ -62,6 +63,15 @@
     <button id="b1" class="UIb lg g-1 warning" type="button"><span>El1</span>button<span>icon</span></button>
     <button id="b1" class="UIb g-1 warning" type="button" disabled>Button<span>disabled</span></button>
     <button id="b1" class="UIb sm g-1 warning" type="button"><span>El1</span>button<span>icon</span></button>
+
+  </div>
+
+  <br>
+  <div style="display:flex; gap:2rem;">
+
+    <a id="linkBtn1" class="UIb g-1 primary" href="/page/1" data-value="/page/1" role="button" tabindex="0">Link button</a>
+    <a class="UIb g-1 success" href="/page/2" data-value="/page/2" role="button" tabindex="0">Link success</a>
+    <a class="UIb g-1 danger" href="#" data-value="" role="button" tabindex="0" aria-disabled="true">Link disabled</a>
 
   </div>
 </div>
