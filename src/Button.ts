@@ -25,6 +25,7 @@ export class Button {
 
   public setValue(el: HTMLElement, value: string, label?: string): void {
     el.dataset.value = value;
+    if (el.tagName === "A") (el as HTMLAnchorElement).href = value;
     if (label !== undefined) el.textContent = label;
   }
 
@@ -41,7 +42,26 @@ export class Button {
   }
 
   private disableEl(el: HTMLElement): void {
-    (el as HTMLButtonElement).disabled = true;
+    if (el.tagName === "BUTTON") {
+      (el as HTMLButtonElement).disabled = true;
+    } else {
+      el.setAttribute("aria-disabled", "true");
+      el.setAttribute("tabindex", "-1");
+    }
+  }
+
+  private enableEl(el: HTMLElement): void {
+    if (el.tagName === "BUTTON") {
+      (el as HTMLButtonElement).disabled = false;
+    } else {
+      el.removeAttribute("aria-disabled");
+      el.setAttribute("tabindex", "0");
+    }
+  }
+
+  private isDisabled(el: HTMLElement): boolean {
+    if (el.tagName === "BUTTON") return (el as HTMLButtonElement).disabled;
+    return el.getAttribute("aria-disabled") === "true";
   }
 
   #event() {
@@ -52,17 +72,34 @@ export class Button {
       if (!btn.hasAttribute("data-originally-disabled")) {
         btn.setAttribute(
           "data-originally-disabled",
-          String((btn as HTMLButtonElement).disabled),
+          String(this.isDisabled(btn)),
         );
       }
-      (btn as HTMLButtonElement).disabled =
+
+      const originallyDisabled =
         btn.getAttribute("data-originally-disabled") === "true";
 
-      if ((btn as HTMLButtonElement).disabled) return;
+      if (originallyDisabled) {
+        this.disableEl(btn);
+        if (btn.tagName === "A") {
+          btn.addEventListener(
+            "click",
+            (ev) => {
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+            },
+            { capture: true, signal },
+          );
+        }
+        return;
+      }
+
+      this.enableEl(btn);
 
       btn.addEventListener(
         "click",
-        () => {
+        (ev) => {
+          if (btn.tagName === "A") ev.preventDefault();
           this.customEvent(btn, String(btn.dataset.value));
         },
         { signal },
@@ -73,7 +110,6 @@ export class Button {
   private customEvent(e: HTMLElement, val: string) {
     if (!val || val === "undefined" || val.trim() === "") {
       console.warn(`Button data-value="" Not set!`);
-      // throw new Error(`Button: ${e.nodeName} value is empty`);
       return;
     }
 

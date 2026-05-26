@@ -32,11 +32,13 @@
     color: var(--b-50);
   }
 
-  &:disabled {
+  &:disabled,
+  &[aria-disabled="true"] {
     background-color: var(--b-100);
     border-color: var(--b-100);
     color: var(--b-300);
     cursor: not-allowed;
+    pointer-events: none;
   }
 
   &.expand {
