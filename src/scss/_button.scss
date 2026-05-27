@@ -1,7 +1,33 @@
 @use "./var" as *;
 
+@keyframes ui-b-ripple {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(3.5);
+    opacity: 0;
+  }
+}
+
+@keyframes ui-b-flash {
+  0% {
+    box-shadow: 0 0 0 0 var(--b-50);
+  }
+
+  50% {
+    box-shadow: 0 0 5px 1px var(--b-700);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 var(--b-950);
+  }
+}
+
 .UIb {
-  --b-50:  #{$c-g-50};
+  --b-50: #{$c-g-50};
   --b-100: #{$c-g-100};
   --b-300: #{$c-g-300};
   --b-500: #{$c-g-500};
@@ -13,6 +39,8 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(min-content);
 
+  position: relative;
+  overflow: hidden;
   cursor: pointer;
   height: $h-base;
   padding: 0.125rem 0.75rem;
@@ -25,6 +53,25 @@
   border: 1px solid var(--b-500);
   color: var(--b-950);
   transition: background-color 0.4s ease, color 0.1s ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at center, var(--b-500) 0%, transparent 60%);
+    opacity: 0;
+    transform: scale(0);
+    pointer-events: none;
+  }
+
+  &.UIb--ripple::after {
+    animation: ui-b-ripple 1.0s ease-out forwards;
+  }
+
+  &.UIb--flash {
+    animation: ui-b-flash 0.4s ease-out;
+  }
 
   &:hover:not(:disabled) {
     background-color: var(--b-700);
@@ -80,7 +127,7 @@
   }
 
   &.danger {
-    --b-50:  #{$c-d-50};
+    --b-50: #{$c-d-50};
     --b-100: #{$c-d-100};
     --b-300: #{$c-d-300};
     --b-500: #{$c-d-500};
@@ -89,7 +136,7 @@
   }
 
   &.info {
-    --b-50:  #{$c-i-50};
+    --b-50: #{$c-i-50};
     --b-100: #{$c-i-100};
     --b-300: #{$c-i-300};
     --b-500: #{$c-i-500};
@@ -98,7 +145,7 @@
   }
 
   &.primary {
-    --b-50:  #{$c-p-50};
+    --b-50: #{$c-p-50};
     --b-100: #{$c-p-100};
     --b-300: #{$c-p-300};
     --b-500: #{$c-p-500};
@@ -107,7 +154,7 @@
   }
 
   &.success {
-    --b-50:  #{$c-s-50};
+    --b-50: #{$c-s-50};
     --b-100: #{$c-s-100};
     --b-300: #{$c-s-300};
     --b-500: #{$c-s-500};
@@ -116,7 +163,7 @@
   }
 
   &.warning {
-    --b-50:  #{$c-w-50};
+    --b-50: #{$c-w-50};
     --b-100: #{$c-w-100};
     --b-300: #{$c-w-300};
     --b-500: #{$c-w-500};

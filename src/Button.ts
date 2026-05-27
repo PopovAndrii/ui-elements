@@ -27,6 +27,15 @@ export class Button {
     el.dataset.value = value;
     if (el.tagName === "A") (el as HTMLAnchorElement).href = value;
     if (label !== undefined) el.textContent = label;
+
+    el.classList.remove("UIb--flash");
+    void el.offsetWidth;
+    el.classList.add("UIb--flash");
+    el.addEventListener(
+      "animationend",
+      () => el.classList.remove("UIb--flash"),
+      { once: true },
+    );
   }
 
   public destroy() {
@@ -64,6 +73,15 @@ export class Button {
     return el.getAttribute("aria-disabled") === "true";
   }
 
+  public setDisabled(el: HTMLElement, disabled: boolean): void {
+    el.setAttribute("data-originally-disabled", String(disabled));
+    if (disabled) {
+      this.disableEl(el);
+    } else {
+      this.enableEl(el);
+    }
+  }
+
   #event() {
     this.abortController = new AbortController();
     const signal = this.abortController.signal;
@@ -81,30 +99,36 @@ export class Button {
 
       if (originallyDisabled) {
         this.disableEl(btn);
-        if (btn.tagName === "A") {
-          btn.addEventListener(
-            "click",
-            (ev) => {
-              ev.preventDefault();
-              ev.stopImmediatePropagation();
-            },
-            { capture: true, signal },
-          );
-        }
-        return;
+      } else {
+        this.enableEl(btn);
       }
-
-      this.enableEl(btn);
 
       btn.addEventListener(
         "click",
         (ev) => {
+          if (this.isDisabled(btn)) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            return;
+          }
           if (btn.tagName === "A") ev.preventDefault();
+          this.ripple(btn);
           this.customEvent(btn, String(btn.dataset.value));
         },
         { signal },
       );
     });
+  }
+
+  private ripple(el: HTMLElement): void {
+    el.classList.remove("UIb--ripple");
+    void el.offsetWidth;
+    el.classList.add("UIb--ripple");
+    el.addEventListener(
+      "animationend",
+      () => el.classList.remove("UIb--ripple"),
+      { once: true },
+    );
   }
 
   private customEvent(e: HTMLElement, val: string) {
