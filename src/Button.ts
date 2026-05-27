@@ -64,6 +64,15 @@ export class Button {
     return el.getAttribute("aria-disabled") === "true";
   }
 
+  public setDisabled(el: HTMLElement, disabled: boolean): void {
+    el.setAttribute("data-originally-disabled", String(disabled));
+    if (disabled) {
+      this.disableEl(el);
+    } else {
+      this.enableEl(el);
+    }
+  }
+
   #event() {
     this.abortController = new AbortController();
     const signal = this.abortController.signal;
@@ -81,24 +90,18 @@ export class Button {
 
       if (originallyDisabled) {
         this.disableEl(btn);
-        if (btn.tagName === "A") {
-          btn.addEventListener(
-            "click",
-            (ev) => {
-              ev.preventDefault();
-              ev.stopImmediatePropagation();
-            },
-            { capture: true, signal },
-          );
-        }
-        return;
+      } else {
+        this.enableEl(btn);
       }
-
-      this.enableEl(btn);
 
       btn.addEventListener(
         "click",
         (ev) => {
+          if (this.isDisabled(btn)) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            return;
+          }
           if (btn.tagName === "A") ev.preventDefault();
           this.customEvent(btn, String(btn.dataset.value));
         },
