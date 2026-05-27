@@ -27,6 +27,15 @@ export class Button {
     el.dataset.value = value;
     if (el.tagName === "A") (el as HTMLAnchorElement).href = value;
     if (label !== undefined) el.textContent = label;
+
+    el.classList.remove("UIb--flash");
+    void el.offsetWidth;
+    el.classList.add("UIb--flash");
+    el.addEventListener(
+      "animationend",
+      () => el.classList.remove("UIb--flash"),
+      { once: true },
+    );
   }
 
   public destroy() {
@@ -103,11 +112,23 @@ export class Button {
             return;
           }
           if (btn.tagName === "A") ev.preventDefault();
+          this.ripple(btn);
           this.customEvent(btn, String(btn.dataset.value));
         },
         { signal },
       );
     });
+  }
+
+  private ripple(el: HTMLElement): void {
+    el.classList.remove("UIb--ripple");
+    void el.offsetWidth;
+    el.classList.add("UIb--ripple");
+    el.addEventListener(
+      "animationend",
+      () => el.classList.remove("UIb--ripple"),
+      { once: true },
+    );
   }
 
   private customEvent(e: HTMLElement, val: string) {
