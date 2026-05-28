@@ -113,6 +113,9 @@ export class Switch {
             if (!isLabelClick) checkbox.checked = !checkbox.checked;
 
             if (!isLabelClick) checkbox.dispatchEvent(new Event("change"));
+
+            const slider = e.querySelector<HTMLElement>(".UIsw-slider");
+            if (slider) this.ripple(slider);
           },
           { signal },
         );
@@ -156,8 +159,32 @@ export class Switch {
 
         e.setAttribute("aria-checked", String(value));
         this.customEvent(checkbox, String(value));
+
+        const slider = e.querySelector<HTMLElement>(".UIsw-slider");
+        if (slider && !e.closest(".ui-no-flash")) {
+          e.classList.remove("UIsw--flash");
+          void e.offsetWidth;
+          e.classList.add("UIsw--flash");
+          slider.addEventListener(
+            "animationend",
+            () => e.classList.remove("UIsw--flash"),
+            { once: true },
+          );
+        }
       }
     });
+  }
+
+  private ripple(el: HTMLElement): void {
+    if (el.closest(".ui-no-ripple")) return;
+    el.classList.remove("ui-ripple");
+    void el.offsetWidth;
+    el.classList.add("ui-ripple");
+    el.addEventListener(
+      "animationend",
+      () => el.classList.remove("ui-ripple"),
+      { once: true },
+    );
   }
 
   private customEvent(e: HTMLInputElement, val: string) {

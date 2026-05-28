@@ -6,6 +6,8 @@ A numeric input with increment/decrement buttons. Includes:
 - Accelerated increment when `Shift` key held
 - Direct input with value validation
 - `setValue` method for programmatic value setting
+- Click ripple animation on + / − buttons
+- Flash animation on `setValue`
 - Keyboard navigation (arrow keys)
 - Accessible (`ARIA` / `A11Y`)
 - Destroy / reinitialize lifecycle
@@ -57,10 +59,30 @@ sp.destroy(); // removes event listeners, disables all elements
 
 #### setValue
 
+Triggers a flash animation across the buttons and input.
+
 ```javascript
 const sp = new SpinBox();
 const el = document.getElementById("mySpinbox");
 sp.setValue(el, 3.1415);
+```
+
+#### Animations
+
+- **Ripple** — radial wave on + / − button click
+- **Flash** — `box-shadow` glow on buttons and input when `setValue` is called
+
+Disable per element or for any ancestor container:
+
+```html
+<!-- disable ripple on + / − buttons -->
+<div class="UIsp ui-no-ripple" ...>...</div>
+
+<!-- disable flash on setValue -->
+<div class="UIsp ui-no-flash" ...>...</div>
+
+<!-- disable both -->
+<div class="UIsp ui-no-ripple ui-no-flash" ...>...</div>
 ```
 
 #### Example

@@ -1,7 +1,7 @@
 @use "./var" as *;
 
 .UIbg {
-  --bg-50:  #{$c-g-50};
+  --bg-50: #{$c-g-50};
   --bg-100: #{$c-g-100};
   --bg-300: #{$c-g-300};
   --bg-500: #{$c-g-500};
@@ -24,20 +24,20 @@
     opacity: 0;
     pointer-events: none;
 
-    &:checked + .UIbg-btn {
+    &:checked+.UIbg-btn {
       background-color: var(--bg-700);
       border-color: var(--bg-950);
       color: var(--bg-50);
     }
 
-    &:disabled + .UIbg-btn {
+    &:disabled+.UIbg-btn {
       background-color: var(--bg-100);
       border-color: var(--bg-100);
       color: var(--bg-300);
       cursor: not-allowed;
     }
 
-    &:not(:disabled) + .UIbg-btn:hover {
+    &:not(:disabled)+.UIbg-btn:hover {
       background-color: var(--bg-700);
       border-color: var(--bg-700);
       color: var(--bg-50);
@@ -45,6 +45,8 @@
   }
 
   &>&-btn {
+    position: relative;
+    overflow: hidden;
     cursor: pointer;
     height: $h-base;
     padding: 0.125rem 0.125rem;
@@ -58,11 +60,33 @@
     color: var(--bg-950);
     transition: all 0.4s ease, color 0.4s ease;
 
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(circle at center, var(--bg-500) 0%, transparent 60%);
+      opacity: 0;
+      transform: scale(0);
+      pointer-events: none;
+    }
+
+    &.ui-ripple::after {
+      animation: ui-ripple 1.0s ease-out forwards;
+    }
+
     &:hover:not([aria-disabled="true"]) {
       background-color: var(--bg-700);
       border-color: var(--bg-700);
       color: var(--bg-950);
     }
+  }
+
+  &>&-btn.UIbg--flash {
+    --flash-start: var(--bg-50);
+    --flash-mid: var(--bg-700);
+    --flash-end: var(--bg-950);
+    animation: ui-flash 0.4s ease-out;
   }
 
   &.r-0 {
@@ -137,7 +161,7 @@
   }
 
   &.danger {
-    --bg-50:  #{$c-d-50};
+    --bg-50: #{$c-d-50};
     --bg-100: #{$c-d-100};
     --bg-300: #{$c-d-300};
     --bg-500: #{$c-d-500};
@@ -146,7 +170,7 @@
   }
 
   &.info {
-    --bg-50:  #{$c-i-50};
+    --bg-50: #{$c-i-50};
     --bg-100: #{$c-i-100};
     --bg-300: #{$c-i-300};
     --bg-500: #{$c-i-500};
@@ -155,7 +179,7 @@
   }
 
   &.primary {
-    --bg-50:  #{$c-p-50};
+    --bg-50: #{$c-p-50};
     --bg-100: #{$c-p-100};
     --bg-300: #{$c-p-300};
     --bg-500: #{$c-p-500};
@@ -164,7 +188,7 @@
   }
 
   &.success {
-    --bg-50:  #{$c-s-50};
+    --bg-50: #{$c-s-50};
     --bg-100: #{$c-s-100};
     --bg-300: #{$c-s-300};
     --bg-500: #{$c-s-500};
@@ -173,7 +197,7 @@
   }
 
   &.warning {
-    --bg-50:  #{$c-w-50};
+    --bg-50: #{$c-w-50};
     --bg-100: #{$c-w-100};
     --bg-300: #{$c-w-300};
     --bg-500: #{$c-w-500};

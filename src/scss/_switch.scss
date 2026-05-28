@@ -36,6 +36,21 @@
     border: 1px solid var(--sw-300);
     overflow: hidden;
 
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(circle at center, var(--sw-700) 0%, transparent 60%);
+      opacity: 0;
+      transform: scale(0);
+      pointer-events: none;
+    }
+
+    &.ui-ripple::after {
+      animation: ui-ripple 1.0s ease-out forwards;
+    }
+
     &::before {
       z-index: 1;
       content: '';
@@ -76,6 +91,15 @@
   &-slider__off {
     right: 0.7rem;
     color: var(--sw-700);
+  }
+
+  &.UIsw--flash {
+    &>.UIsw-slider {
+      --flash-start: var(--sw-50);
+      --flash-mid: var(--sw-700);
+      --flash-end: var(--sw-950);
+      animation: ui-flash 0.4s ease-out;
+    }
   }
 
   &[aria-disabled="true"] {

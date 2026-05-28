@@ -92,6 +92,16 @@ export class SpinBox {
     }
     input.value = String(value);
     input.dispatchEvent(new Event("change"));
+
+    if (el.closest(".ui-no-flash")) return;
+    el.classList.remove("UIsp--flash");
+    void el.offsetWidth;
+    el.classList.add("UIsp--flash");
+    input.addEventListener(
+      "animationend",
+      () => el.classList.remove("UIsp--flash"),
+      { once: true },
+    );
   }
 
   getValidDataNumber = (el: HTMLElement, attr: string): number => {
@@ -240,6 +250,7 @@ export class SpinBox {
           // block when holding
           if (timerId === null) {
             result = adjust(1, speed);
+            this.ripple(btnUp);
             this.costomEvent(input, result);
           }
         },
@@ -252,6 +263,7 @@ export class SpinBox {
           const speed: number = e.shiftKey ? 3 : 1;
           if (timerId === null) {
             result = adjust(-1, speed);
+            this.ripple(btnDown);
             this.costomEvent(input, result);
           }
         },
@@ -360,6 +372,18 @@ export class SpinBox {
         { signal },
       );
     });
+  }
+
+  private ripple(el: HTMLElement): void {
+    if (el.closest(".ui-no-ripple")) return;
+    el.classList.remove("ui-ripple");
+    void el.offsetWidth;
+    el.classList.add("ui-ripple");
+    el.addEventListener(
+      "animationend",
+      () => el.classList.remove("ui-ripple"),
+      { once: true },
+    );
   }
 
   private costomEvent(e: HTMLInputElement, val: string) {

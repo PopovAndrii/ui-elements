@@ -1,31 +1,5 @@
 @use "./var" as *;
 
-@keyframes ui-b-ripple {
-  0% {
-    transform: scale(0);
-    opacity: 1;
-  }
-
-  100% {
-    transform: scale(3.5);
-    opacity: 0;
-  }
-}
-
-@keyframes ui-b-flash {
-  0% {
-    box-shadow: 0 0 0 0 var(--b-50);
-  }
-
-  50% {
-    box-shadow: 0 0 5px 1px var(--b-700);
-  }
-
-  100% {
-    box-shadow: 0 0 0 0 var(--b-950);
-  }
-}
-
 .UIb {
   --b-50: #{$c-g-50};
   --b-100: #{$c-g-100};
@@ -66,11 +40,14 @@
   }
 
   &.UIb--ripple::after {
-    animation: ui-b-ripple 1.0s ease-out forwards;
+    animation: ui-ripple 1.0s ease-out forwards;
   }
 
   &.UIb--flash {
-    animation: ui-b-flash 0.4s ease-out;
+    --flash-start: var(--b-50);
+    --flash-mid: var(--b-700);
+    --flash-end: var(--b-950);
+    animation: ui-flash 0.4s ease-out;
   }
 
   &:hover:not(:disabled) {

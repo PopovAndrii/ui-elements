@@ -1,7 +1,7 @@
 @use './var' as *;
 
 .UIselect {
-  --sl-50:  #{$c-g-50};
+  --sl-50: #{$c-g-50};
   --sl-100: #{$c-g-100};
   --sl-300: #{$c-g-300};
   --sl-500: #{$c-g-500};
@@ -10,10 +10,10 @@
   --sl-950: #{$c-g-950};
 
   // item hover/selected pattern differs between base (inverted) and colored (subtle)
-  --sl-item-hover-bg:    var(--sl-500);
+  --sl-item-hover-bg: var(--sl-500);
   --sl-item-hover-color: var(--sl-50);
-  --sl-item-sel-bg:      var(--sl-300);
-  --sl-item-sel-color:   var(--sl-950);
+  --sl-item-sel-bg: var(--sl-300);
+  --sl-item-sel-color: var(--sl-950);
 
   display: flex;
   align-self: end;
@@ -261,6 +261,13 @@
     width: 100%;
   }
 
+  &.UIselect--flash {
+    --flash-start: var(--sl-50);
+    --flash-mid: var(--sl-700);
+    --flash-end: var(--sl-950);
+    animation: ui-flash 0.4s ease-out;
+  }
+
   &[aria-disabled="true"] {
     pointer-events: none;
     opacity: 0.5;
@@ -268,72 +275,72 @@
   }
 
   &.danger {
-    --sl-50:  #{$c-d-50};
+    --sl-50: #{$c-d-50};
     --sl-100: #{$c-d-100};
     --sl-300: #{$c-d-300};
     --sl-500: #{$c-d-500};
     --sl-700: #{$c-d-700};
     --sl-900: #{$c-d-900};
     --sl-950: #{$c-d-950};
-    --sl-item-hover-bg:    var(--sl-300);
+    --sl-item-hover-bg: var(--sl-300);
     --sl-item-hover-color: var(--sl-950);
-    --sl-item-sel-bg:      var(--sl-700);
-    --sl-item-sel-color:   var(--sl-50);
+    --sl-item-sel-bg: var(--sl-700);
+    --sl-item-sel-color: var(--sl-50);
   }
 
   &.info {
-    --sl-50:  #{$c-i-50};
+    --sl-50: #{$c-i-50};
     --sl-100: #{$c-i-100};
     --sl-300: #{$c-i-300};
     --sl-500: #{$c-i-500};
     --sl-700: #{$c-i-700};
     --sl-900: #{$c-i-900};
     --sl-950: #{$c-i-950};
-    --sl-item-hover-bg:    var(--sl-300);
+    --sl-item-hover-bg: var(--sl-300);
     --sl-item-hover-color: var(--sl-950);
-    --sl-item-sel-bg:      var(--sl-700);
-    --sl-item-sel-color:   var(--sl-50);
+    --sl-item-sel-bg: var(--sl-700);
+    --sl-item-sel-color: var(--sl-50);
   }
 
   &.primary {
-    --sl-50:  #{$c-p-50};
+    --sl-50: #{$c-p-50};
     --sl-100: #{$c-p-100};
     --sl-300: #{$c-p-300};
     --sl-500: #{$c-p-500};
     --sl-700: #{$c-p-700};
     --sl-900: #{$c-p-900};
     --sl-950: #{$c-p-950};
-    --sl-item-hover-bg:    var(--sl-300);
+    --sl-item-hover-bg: var(--sl-300);
     --sl-item-hover-color: var(--sl-950);
-    --sl-item-sel-bg:      var(--sl-700);
-    --sl-item-sel-color:   var(--sl-50);
+    --sl-item-sel-bg: var(--sl-700);
+    --sl-item-sel-color: var(--sl-50);
   }
 
   &.success {
-    --sl-50:  #{$c-s-50};
+    --sl-50: #{$c-s-50};
     --sl-100: #{$c-s-100};
     --sl-300: #{$c-s-300};
     --sl-500: #{$c-s-500};
     --sl-700: #{$c-s-700};
     --sl-900: #{$c-s-900};
     --sl-950: #{$c-s-950};
-    --sl-item-hover-bg:    var(--sl-300);
+    --sl-item-hover-bg: var(--sl-300);
     --sl-item-hover-color: var(--sl-950);
-    --sl-item-sel-bg:      var(--sl-700);
-    --sl-item-sel-color:   var(--sl-50);
+    --sl-item-sel-bg: var(--sl-700);
+    --sl-item-sel-color: var(--sl-50);
   }
 
   &.warning {
-    --sl-50:  #{$c-w-50};
+    --sl-50: #{$c-w-50};
     --sl-100: #{$c-w-100};
     --sl-300: #{$c-w-300};
     --sl-500: #{$c-w-500};
     --sl-700: #{$c-w-700};
     --sl-900: #{$c-w-900};
     --sl-950: #{$c-w-950};
-    --sl-item-hover-bg:    var(--sl-300);
+    --sl-item-hover-bg: var(--sl-300);
     --sl-item-hover-color: var(--sl-950);
-    --sl-item-sel-bg:      var(--sl-700);
-    --sl-item-sel-color:   var(--sl-50);
+    --sl-item-sel-bg: var(--sl-700);
+    --sl-item-sel-color: var(--sl-50);
   }
 }

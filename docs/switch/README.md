@@ -3,6 +3,8 @@
 A toggle switch based on `<input type="checkbox">`. Includes:
 - Custom event dispatch
 - `setValue` method for programmatic state setting
+- Click ripple animation on the slider
+- Flash animation on `setValue`
 - Keyboard controls (Space, arrow keys)
 - Toggle labels (on / off)
 - Accessible (`ARIA` / `A11Y`)
@@ -44,12 +46,32 @@ sw.destroy(); // removes event listeners, disables all elements
 
 #### setValue
 
+Triggers a flash animation on the slider.
+
 ```javascript
 const sw = new Switch();
 
 sw.setValue("idSwitchElement", true);
 // or
 sw.setValue("idSwitchElement", false);
+```
+
+#### Animations
+
+- **Ripple** — radial wave on slider click
+- **Flash** — `box-shadow` glow on slider when `setValue` is called
+
+Disable per element or for any ancestor container:
+
+```html
+<!-- disable ripple -->
+<div class="UIsw ui-no-ripple" ...>...</div>
+
+<!-- disable flash -->
+<div class="UIsw ui-no-flash" ...>...</div>
+
+<!-- disable both -->
+<div class="UIsw ui-no-ripple ui-no-flash" ...>...</div>
 ```
 
 #### Disabled
