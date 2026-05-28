@@ -28,6 +28,7 @@ export class Button {
     if (el.tagName === "A") (el as HTMLAnchorElement).href = value;
     if (label !== undefined) el.textContent = label;
 
+    if (el.closest(".ui-no-flash")) return;
     el.classList.remove("UIb--flash");
     void el.offsetWidth;
     el.classList.add("UIb--flash");
@@ -121,6 +122,7 @@ export class Button {
   }
 
   private ripple(el: HTMLElement): void {
+    if (el.closest(".ui-no-ripple")) return;
     el.classList.remove("UIb--ripple");
     void el.offsetWidth;
     el.classList.add("UIb--ripple");

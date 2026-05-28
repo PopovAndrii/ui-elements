@@ -3,6 +3,8 @@
 Radio buttons styled as standard buttons. Includes:
 - Custom event dispatch
 - `setValue` method for programmatic selection
+- Click ripple animation on buttons
+- Flash animation on the selected button when `setValue` is called
 - Keyboard navigation (arrow keys, Enter)
 - Per-item disabled support
 - Accessible (`ARIA` / `A11Y`)
@@ -49,10 +51,30 @@ bg.destroy(); // removes event listeners, disables all groups
 
 #### setValue
 
+Triggers a flash animation on the selected button only.
+
 ```javascript
 const bg = new ButtonGroup();
 const el = document.getElementById("myButtonGroup");
 bg.setValue(el, "btncheck2"); // value must match input[value]
+```
+
+#### Animations
+
+- **Ripple** — radial wave on button click
+- **Flash** — `box-shadow` glow on the selected button when `setValue` is called
+
+Disable per group or for any ancestor container:
+
+```html
+<!-- disable ripple -->
+<div class="UIbg ui-no-ripple" ...>...</div>
+
+<!-- disable flash -->
+<div class="UIbg ui-no-flash" ...>...</div>
+
+<!-- disable both -->
+<div class="UIbg ui-no-ripple ui-no-flash" ...>...</div>
 ```
 
 #### Disabled

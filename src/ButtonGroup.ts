@@ -78,6 +78,18 @@ export class ButtonGroup {
     });
 
     this.costomEvent(inputs[targetIndex]);
+
+    const targetBtn = btns[targetIndex];
+    if (targetBtn && !el.closest(".ui-no-flash")) {
+      targetBtn.classList.remove("UIbg--flash");
+      void targetBtn.offsetWidth;
+      targetBtn.classList.add("UIbg--flash");
+      targetBtn.addEventListener(
+        "animationend",
+        () => targetBtn.classList.remove("UIbg--flash"),
+        { once: true },
+      );
+    }
   }
 
   #event() {
@@ -125,6 +137,7 @@ export class ButtonGroup {
             btn.setAttribute("aria-checked", "true");
             btn.setAttribute("tabindex", "0");
             btn.focus();
+            this.#ripple(btn);
           },
           { signal },
         );
@@ -228,6 +241,18 @@ export class ButtonGroup {
         if (label) label.setAttribute("tabindex", "0");
       }
     });
+  }
+
+  #ripple(el: HTMLElement): void {
+    if (el.closest(".ui-no-ripple")) return;
+    el.classList.remove("ui-ripple");
+    void el.offsetWidth;
+    el.classList.add("ui-ripple");
+    el.addEventListener(
+      "animationend",
+      () => el.classList.remove("ui-ripple"),
+      { once: true },
+    );
   }
 
   private costomEvent(e: HTMLInputElement) {

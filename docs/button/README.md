@@ -3,6 +3,8 @@
 A styled button with custom event dispatch. Works with both `<button>` and `<a>` elements. Includes:
 - Custom event dispatch on click
 - `setValue` method for programmatic value and label update
+- Click ripple animation
+- Flash animation on `setValue`
 - `<a>` tag support — dispatches event instead of navigating
 - Accessible (`ARIA` / `A11Y`)
 - Destroy / reinitialize lifecycle
@@ -47,7 +49,7 @@ btn.destroy(); // removes event listeners, disables all buttons
 
 #### setValue
 
-Updates `data-value` and optionally the visible label:
+Updates `data-value` and optionally the visible label. Triggers a flash animation on the element.
 
 ```javascript
 const btn = new Button();
@@ -58,6 +60,38 @@ btn.setValue(el, "/api/users/42", "Edit profile");    // value + label
 ```
 
 For `<a>` elements, `href` is also updated automatically.
+
+#### setDisabled
+
+Programmatically enable or disable a button after initialization:
+
+```javascript
+btn.setDisabled(el, true);  // disable
+btn.setDisabled(el, false); // enable
+```
+
+Updates `data-originally-disabled` so the state is preserved through destroy/reinitialize cycles.
+
+#### Animations
+
+- **Ripple** — radial wave from center on click
+- **Flash** — `box-shadow` glow when `setValue` is called
+
+Disable per element or for any ancestor container:
+
+```html
+<!-- disable ripple only -->
+<button class="UIb ui-no-ripple">...</button>
+
+<!-- disable flash only -->
+<button class="UIb ui-no-flash">...</button>
+
+<!-- disable both -->
+<button class="UIb ui-no-ripple ui-no-flash">...</button>
+
+<!-- disable for all buttons on the page -->
+<body class="ui-no-ripple ui-no-flash">
+```
 
 #### Disabled
 

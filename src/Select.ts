@@ -36,7 +36,7 @@ export class Select {
       optionsList: "UIselect-options",
       search: "UIselect-options__search",
       items: "UIselect-options__items",
-      flash: "UIFlash",
+      flash: "UIselect--flash",
       excludedItems: ["divider", "test"], // class=""
     };
 
@@ -145,15 +145,16 @@ export class Select {
 
     this.customEvent(el, String(value));
 
-    el.classList.remove(this.selectors.flash);
-    void el.offsetWidth; // reflow — to restart the animation
-    el.classList.add(this.selectors.flash);
-
-    el.addEventListener(
-      "animationend",
-      () => el.classList.remove(this.selectors.flash),
-      { once: true }, // will automatically unsubscribe after the first trigger
-    );
+    if (!el.closest(".ui-no-flash")) {
+      el.classList.remove(this.selectors.flash);
+      void el.offsetWidth;
+      el.classList.add(this.selectors.flash);
+      el.addEventListener(
+        "animationend",
+        () => el.classList.remove(this.selectors.flash),
+        { once: true },
+      );
+    }
   }
 
   private event(): void {

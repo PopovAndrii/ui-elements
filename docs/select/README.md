@@ -3,9 +3,9 @@
 A custom dropdown with optional search. Includes:
 - Custom event dispatch
 - `setValue` method for programmatic value setting
+- Flash animation on `setValue`
 - Search filtering
 - Keyboard navigation (arrow keys, Enter, Escape)
-- Flash highlight animation on programmatic value change
 - Accessible (`ARIA` / `A11Y`)
 - Destroy / reinitialize lifecycle
 
@@ -28,7 +28,7 @@ new Select({
   optionsList: "UIselect-options",
   search: "UIselect-options__search",
   items: "UIselect-options__items",
-  flash: "UIFlash",           // CSS class for highlight animation on setValue
+  flash: "UIselect--flash",   // CSS class for highlight animation on setValue
   excludedItems: ["divider"], // li classes excluded from selection
 });
 ```
@@ -60,10 +60,26 @@ sl.destroy(); // removes event listeners, disables all elements
 
 #### setValue
 
+Triggers a flash animation on the element.
+
 ```javascript
 const sl = new Select();
 const el = document.getElementById("mySelect");
 sl.setValue(el, "name"); // string or number matching data-value
+```
+
+#### Animations
+
+- **Flash** — `box-shadow` glow on the element when `setValue` is called
+
+Disable per element or for any ancestor container:
+
+```html
+<!-- disable flash -->
+<div class="UIselect ui-no-flash" ...>...</div>
+
+<!-- disable for all selects in a section -->
+<section class="ui-no-flash">...</section>
 ```
 
 #### Disabled

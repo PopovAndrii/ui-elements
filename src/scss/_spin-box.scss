@@ -1,7 +1,7 @@
 @use "./var" as *;
 
 .UIsp {
-  --sp-50:  #{$c-g-50};
+  --sp-50: #{$c-g-50};
   --sp-100: #{$c-g-100};
   --sp-300: #{$c-g-300};
   --sp-500: #{$c-g-500};
@@ -14,6 +14,17 @@
   align-self: end;
 
   width: 13rem;
+
+  &.UIsp--flash {
+
+    &>.UIsp__btn,
+    &>.UIsp__input {
+      --flash-start: var(--sp-50);
+      --flash-mid: var(--sp-700);
+      --flash-end: var(--sp-950);
+      animation: ui-flash 0.4s ease-out;
+    }
+  }
 
   &>.UIsp-label {
     grid-column: 1 / -1;
@@ -47,6 +58,7 @@
       opacity: 0.5;
       cursor: not-allowed;
     }
+
   }
 
   &__txt {
@@ -54,6 +66,8 @@
   }
 
   &>.UIsp__btn {
+    position: relative;
+    overflow: hidden;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -68,6 +82,21 @@
     border: 1px solid var(--sp-500);
     color: var(--sp-950);
     transition: background-color 0.4s ease, color 0.1s ease;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(circle at center, var(--sp-500) 0%, transparent 60%);
+      opacity: 0;
+      transform: scale(0);
+      pointer-events: none;
+    }
+
+    &.ui-ripple::after {
+      animation: ui-ripple 1.0s ease-out forwards;
+    }
 
     &:hover {
       background-color: var(--sp-700);
@@ -146,7 +175,7 @@
   }
 
   &.danger {
-    --sp-50:  #{$c-d-50};
+    --sp-50: #{$c-d-50};
     --sp-100: #{$c-d-100};
     --sp-300: #{$c-d-300};
     --sp-500: #{$c-d-500};
@@ -155,7 +184,7 @@
   }
 
   &.info {
-    --sp-50:  #{$c-i-50};
+    --sp-50: #{$c-i-50};
     --sp-100: #{$c-i-100};
     --sp-300: #{$c-i-300};
     --sp-500: #{$c-i-500};
@@ -164,7 +193,7 @@
   }
 
   &.primary {
-    --sp-50:  #{$c-p-50};
+    --sp-50: #{$c-p-50};
     --sp-100: #{$c-p-100};
     --sp-300: #{$c-p-300};
     --sp-500: #{$c-p-500};
@@ -173,7 +202,7 @@
   }
 
   &.success {
-    --sp-50:  #{$c-s-50};
+    --sp-50: #{$c-s-50};
     --sp-100: #{$c-s-100};
     --sp-300: #{$c-s-300};
     --sp-500: #{$c-s-500};
@@ -182,7 +211,7 @@
   }
 
   &.warning {
-    --sp-50:  #{$c-w-50};
+    --sp-50: #{$c-w-50};
     --sp-100: #{$c-w-100};
     --sp-300: #{$c-w-300};
     --sp-500: #{$c-w-500};

@@ -107,20 +107,35 @@ table {
   border-spacing: 0;
 }
 
-@keyframes ui-flash {
+@keyframes ui-ripple {
   0% {
-    box-shadow: 0 0 0 0px $c-g-50;
-  }
-
-  50% {
-    box-shadow: 0 0 5px 1px $c-g-700;
+    transform: scale(0);
+    opacity: 1;
   }
 
   100% {
-    box-shadow: 0 0 0 0px $c-g-950;
+    transform: scale(5);
+    opacity: 0;
+  }
+}
+
+@keyframes ui-flash {
+  0% {
+    box-shadow: 0 0 0 0 var(--flash-start);
+  }
+
+  50% {
+    box-shadow: 0 0 5px 1px var(--flash-mid);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 var(--flash-end);
   }
 }
 
 .UIFlash {
+  --flash-start: #{$c-g-50};
+  --flash-mid: #{$c-g-700};
+  --flash-end: #{$c-g-950};
   animation: ui-flash 0.4s ease-out;
 }
