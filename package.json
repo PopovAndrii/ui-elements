@@ -37,7 +37,11 @@
       "import": "./dist/index.es.js",
       "require": "./dist/index.cjs.js"
     },
-    "./style.css": "./dist/style.css"
+    "./style.css": "./dist/style.css",
+    "./theme-light.css": "./dist/theme-light.css",
+    "./theme-dark.css": "./dist/theme-dark.css",
+    "./theme-light-neon.css": "./dist/theme-light-neon.css",
+    "./theme-dark-neon.css": "./dist/theme-dark-neon.css"
   },
   "files": [
     "dist",
