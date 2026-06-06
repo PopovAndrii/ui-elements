@@ -15,7 +15,17 @@ A styled button with custom event dispatch. Works with both `<button>` and `<a>`
 new Button(); // watches all .UIb elements
 
 new Button({ main: "UIb" }, true); // custom selector + debug mode
+
+// Limit scanning to a subtree and auto re-scan on DOM changes:
+new Button({}, false, { root: document.getElementById("app"), observe: true });
 ```
+
+The optional third argument `options`:
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `root` | `Document \| HTMLElement` | `document` | Restrict scanning to this subtree, so the instance only binds buttons inside it. |
+| `observe` | `boolean` | `false` | Attach a debounced `MutationObserver` on the root that calls `scan()` automatically when nodes are added. |
 
 #### CSS Styles
 
@@ -42,10 +52,40 @@ Value is taken from the `data-value` attribute on the element.
 
 #### Destroy
 
+`destroy()` is teardown only: it aborts all event listeners, disconnects the observer (if any) and clears the per-element bind markers, then recreates its `AbortController` so the **same instance can `scan()` again**.
+
 ```javascript
 const btn = new Button();
-btn.destroy(); // removes event listeners, disables all buttons
+btn.destroy(); // removes listeners only — does NOT disable buttons
 ```
+
+> **Behavior change:** `destroy()` no longer disables buttons. To disable, use `setDisabled(el, true)`.
+
+#### Re-scan — `scan()`
+
+Binds every not-yet-bound `.UIb`. It is **idempotent**: elements already bound by the lib are marked with `data-uib-bound` and skipped, so it is safe to call repeatedly. Use it after rendering new buttons in an SPA — no need to recreate the manager:
+
+```javascript
+const btn = new Button({}, false, { root: appEl });
+
+// ...after new .UIb elements are added to appEl:
+btn.scan(); // binds only the new ones; existing listeners stay intact
+```
+
+With `{ observe: true }` this happens automatically on DOM changes.
+
+#### Singleton factory
+
+For a single shared manager per page, use the factory instead of `new`:
+
+```javascript
+import { getButtonManager, resetManagers } from "@popovandrii/ui-elements";
+
+getButtonManager().scan(); // lazily creates one instance; later calls reuse it
+resetManagers();           // drop the cached singletons (e.g. before a full teardown)
+```
+
+The first call configures the manager (same arguments as the constructor); later calls return that same instance.
 
 #### setValue
 
@@ -70,7 +110,7 @@ btn.setDisabled(el, true);  // disable
 btn.setDisabled(el, false); // enable
 ```
 
-Updates `data-originally-disabled` so the state is preserved through destroy/reinitialize cycles.
+Updates `data-originally-disabled` so the state is preserved across `scan()` / reinitialize cycles.
 
 #### Animations
 

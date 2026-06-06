@@ -7,7 +7,7 @@ Lightweight TypeScript UI component library — **SpinBox**, **Select** (with se
 - Vanilla TypeScript — works with any framework or none
 - Accessible (ARIA / A11Y) with full keyboard support
 - Themeable via CSS custom properties — 4 built-in themes
-- `destroy()` / reinitialize lifecycle (SPA-friendly)
+- SPA-friendly lifecycle: idempotent `scan()`, optional root scoping and `MutationObserver` auto re-scan, teardown-only `destroy()`
 - Custom DOM events + programmatic `setValue`
 - Ripple and flash animations (opt-out per element)
 - Ships as ES, CJS and UMD bundles with type declarations
@@ -202,19 +202,66 @@ btn.setValue(document.getElementById("myButton"), "/api/users/42", "Edit profile
 
 ## Lifecycle (SPA-friendly)
 
-Each instance attaches its listeners through an `AbortController`. `destroy()` removes all
-listeners and disables the elements; creating a new instance re-enables and rewires them.
+Each instance attaches its listeners through a single `AbortController` created once in the
+constructor. The three building blocks:
+
+- **`scan()`** — binds every not-yet-bound element. It is **idempotent**: each control gets a
+  per-type marker (`data-uib-bound`, `data-uisel-bound`, `data-uisp-bound`, `data-uisw-bound`,
+  `data-uibg-bound`) and is skipped on later passes. Call it after rendering new markup — no
+  double-binding.
+- **`destroy()`** — teardown only: aborts all listeners, disconnects the observer, clears the
+  markers and recreates the `AbortController` so the **same instance can `scan()` again**. It
+  does **not** disable elements (behavior change — use `setDisabled()` on Button for that).
+- Markup-disabled elements (`data-disabled`, or `disabled` on the inner input) still render
+  disabled on every `scan()`.
 
 ```js
-let sl = new Select();
-// ...later, before unmounting a view:
-sl.destroy();
-// ...on remount:
-sl = new Select();
+const sl = new Select();
+// ...after rendering new selects into the view:
+sl.scan();      // additive — existing listeners untouched, new ones bound
+// ...on final teardown:
+sl.destroy();   // listeners removed; elements left as-is
 ```
 
-Elements marked disabled in HTML (`data-disabled`, or `disabled` on the inner input) stay
-disabled across reinitialize.
+### Scope to a root
+
+Pass a third `options` argument to bind only inside a subtree. Useful when several managers of
+the same type live on one page (e.g. a parent view plus a child component):
+
+```js
+const widget = document.getElementById("cart-widget");
+const buttons = new Button({}, false, { root: widget }); // ignores .UIb outside the widget
+```
+
+### Auto re-scan with `observe`
+
+Add `observe: true` to attach a debounced `MutationObserver` on the root; new elements are
+bound automatically, so you can drop manual `scan()` calls:
+
+```js
+new Button({}, false, { root: appEl, observe: true });
+```
+
+### Singleton factory
+
+If you'd rather not hold your own single instance per type, use the lazy factories:
+
+```js
+import {
+  getButtonManager,
+  getSelectManager,
+  getSpinBoxManager,
+  getSwitchManager,
+  getButtonGroupManager,
+  resetManagers,
+} from "@popovandrii/ui-elements";
+
+getButtonManager({}, false, { observe: true }).scan(); // first call configures, then reused
+resetManagers();                                        // drop all cached singletons
+```
+
+The first call configures the manager (its arguments match the constructor); later calls
+return the same instance.
 
 ## Animations
 
