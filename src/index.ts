@@ -8,6 +8,7 @@ import { SpinBox } from "./SpinBox";
 import { Switch } from "./Switch";
 import { Select } from "./Select";
 import { Button } from "./Button";
+import { ButtonGroup } from "./ButtonGroup";
 
 /**
  * Lazy per-type singleton factories.
@@ -22,11 +23,18 @@ let _button: Button | null = null;
 let _select: Select | null = null;
 let _spinBox: SpinBox | null = null;
 let _switch: Switch | null = null;
+let _buttonGroup: ButtonGroup | null = null;
 
 export function getButtonManager(
   ...args: ConstructorParameters<typeof Button>
 ): Button {
   return (_button ??= new Button(...args));
+}
+
+export function getButtonGroupManager(
+  ...args: ConstructorParameters<typeof ButtonGroup>
+): ButtonGroup {
+  return (_buttonGroup ??= new ButtonGroup(...args));
 }
 
 export function getSelectManager(
@@ -53,4 +61,5 @@ export function resetManagers(): void {
   _select = null;
   _spinBox = null;
   _switch = null;
+  _buttonGroup = null;
 }

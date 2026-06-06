@@ -4,14 +4,29 @@ interface SelectorMap {
   input: string;
 }
 
+interface InitOptions {
+  /** Limit scanning to this subtree instead of the whole document. */
+  root?: Document | HTMLElement;
+  /** Auto re-scan on DOM changes inside the root (debounced MutationObserver). */
+  observe?: boolean;
+}
+
 export class ButtonGroup {
   private selectors: SelectorMap;
   private main: NodeListOf<HTMLElement> | null = null;
   private abortController: AbortController = new AbortController();
   private dbug: boolean;
+  private root: Document | HTMLElement;
+  private observer: MutationObserver | null = null;
+  private rescanTimer: number | null = null;
 
-  constructor(selectors: Partial<SelectorMap> = {}, dbug = false) {
+  constructor(
+    selectors: Partial<SelectorMap> = {},
+    dbug = false,
+    options: InitOptions = {},
+  ) {
     this.dbug = dbug;
+    this.root = options.root ?? document;
 
     const defaultSelectors: SelectorMap = {
       main: "UIbg",
@@ -20,32 +35,36 @@ export class ButtonGroup {
     };
 
     this.selectors = { ...defaultSelectors, ...selectors };
-    this.main = document.querySelectorAll<HTMLElement>(
-      `.${this.selectors.main}`,
-    );
 
-    this.#event();
+    this.scan();
+
+    if (options.observe) this.observe();
+  }
+
+  /** Watch the root for added/removed nodes and re-scan (debounced). */
+  private observe(): void {
+    const target = this.root === document ? document.body : this.root;
+    this.observer = new MutationObserver(() => {
+      if (this.rescanTimer !== null) return;
+      this.rescanTimer = window.setTimeout(() => {
+        this.rescanTimer = null;
+        this.scan();
+      }, 50);
+    });
+    this.observer.observe(target as Node, { childList: true, subtree: true });
   }
 
   public destroy() {
-    this.main?.forEach((el) => this.disableEl(el));
-
-    if (this.abortController) {
-      this.abortController.abort();
+    this.observer?.disconnect();
+    this.observer = null;
+    if (this.rescanTimer !== null) {
+      clearTimeout(this.rescanTimer);
+      this.rescanTimer = null;
     }
-
+    this.abortController.abort();
+    this.main?.forEach((el) => delete el.dataset.uibgBound);
     this.main = null;
-
-    return;
-  }
-
-  private disableEl(el: HTMLElement): void {
-    el.querySelectorAll<HTMLButtonElement>(`.${this.selectors.btn}`).forEach(
-      (btn) => {
-        btn.setAttribute("aria-disabled", "true");
-      },
-    );
-    el.setAttribute("aria-disabled", "true");
+    this.abortController = new AbortController(); // reusable for re-scan
   }
 
   public setValue(el: HTMLElement, value: string): void {
@@ -92,11 +111,17 @@ export class ButtonGroup {
     }
   }
 
-  #event() {
-    this.abortController = new AbortController();
+  /** Bind every not-yet-bound `.UIbg`. Safe to call repeatedly (SPA re-render). */
+  public scan() {
+    this.main = this.root.querySelectorAll<HTMLElement>(
+      `.${this.selectors.main}`,
+    );
     const signal = this.abortController.signal;
 
-    this.main?.forEach((group) => {
+    this.main.forEach((group) => {
+      if (group.dataset.uibgBound) return; // already bound → skip (no double-bind)
+      group.dataset.uibgBound = "1";
+
       // Save original disabled state on first init, restore on re-init
       group
         .querySelectorAll<HTMLInputElement>(`.${this.selectors.input}`)
