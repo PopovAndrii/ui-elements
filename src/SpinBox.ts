@@ -5,14 +5,29 @@ interface SelectorMap {
   disabledBtn: string;
 }
 
+interface InitOptions {
+  /** Limit scanning to this subtree instead of the whole document. */
+  root?: Document | HTMLElement;
+  /** Auto re-scan on DOM changes inside the root (debounced MutationObserver). */
+  observe?: boolean;
+}
+
 export class SpinBox {
   private selectors: SelectorMap;
-  private spinBoxes: NodeListOf<HTMLElement> | null;
+  private spinBoxes: NodeListOf<HTMLElement> | null = null;
   private abortController: AbortController = new AbortController();
   private dbug: boolean;
+  private root: Document | HTMLElement;
+  private observer: MutationObserver | null = null;
+  private rescanTimer: number | null = null;
 
-  constructor(selectors: Partial<SelectorMap> = {}, dbug = false) {
+  constructor(
+    selectors: Partial<SelectorMap> = {},
+    dbug = false,
+    options: InitOptions = {},
+  ) {
     this.dbug = dbug;
+    this.root = options.root ?? document;
 
     const defaultSelectors: SelectorMap = {
       main: "UIsp",
@@ -22,11 +37,23 @@ export class SpinBox {
     };
 
     this.selectors = { ...defaultSelectors, ...selectors };
-    this.spinBoxes = document.querySelectorAll<HTMLElement>(
-      `.${this.selectors.main}`,
-    );
 
-    this.event();
+    this.scan();
+
+    if (options.observe) this.observe();
+  }
+
+  /** Watch the root for added/removed nodes and re-scan (debounced). */
+  private observe(): void {
+    const target = this.root === document ? document.body : this.root;
+    this.observer = new MutationObserver(() => {
+      if (this.rescanTimer !== null) return;
+      this.rescanTimer = window.setTimeout(() => {
+        this.rescanTimer = null;
+        this.scan();
+      }, 50);
+    });
+    this.observer.observe(target as Node, { childList: true, subtree: true });
   }
 
   private state = (
@@ -56,19 +83,22 @@ export class SpinBox {
   };
 
   public destroy() {
-    this.spinBoxes?.forEach((el) => this.disableEl(el));
-
-    if (this.abortController) {
-      this.abortController.abort();
+    this.observer?.disconnect();
+    this.observer = null;
+    if (this.rescanTimer !== null) {
+      clearTimeout(this.rescanTimer);
+      this.rescanTimer = null;
     }
-
+    this.abortController.abort();
+    this.spinBoxes?.forEach((el) => delete el.dataset.uispBound);
     this.spinBoxes = null;
-
-    return;
+    this.abortController = new AbortController(); // reusable for re-scan
   }
 
   private disableEl(el: HTMLElement): void {
-    const input = el.querySelector<HTMLInputElement>(`.${this.selectors.input}`);
+    const input = el.querySelector<HTMLInputElement>(
+      `.${this.selectors.input}`,
+    );
     const btns = el.querySelectorAll<HTMLButtonElement>(
       `.${this.selectors.btn}`,
     );
@@ -114,11 +144,17 @@ export class SpinBox {
     return Number(raw);
   };
 
-  private event() {
-    this.abortController = new AbortController();
+  /** Bind every not-yet-bound `.UIsp`. Safe to call repeatedly (SPA re-render). */
+  public scan() {
+    this.spinBoxes = this.root.querySelectorAll<HTMLElement>(
+      `.${this.selectors.main}`,
+    );
     const signal = this.abortController.signal;
 
-    this.spinBoxes?.forEach((e) => {
+    this.spinBoxes.forEach((e) => {
+      if (e.dataset.uispBound) return; // already bound → skip (no double-bind)
+      e.dataset.uispBound = "1";
+
       let result: string;
 
       const btns = e.querySelectorAll<HTMLButtonElement>(

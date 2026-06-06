@@ -16,7 +16,17 @@ Radio buttons styled as standard buttons. Includes:
 new ButtonGroup(); // watches all .UIbg elements
 
 new ButtonGroup({ main: "UIbg", btn: "UIbg-btn", input: "UIbg-input" }, true); // custom selectors + debug mode
+
+// Limit scanning to a subtree and auto re-scan on DOM changes:
+new ButtonGroup({}, false, { root: document.getElementById("app"), observe: true });
 ```
+
+The optional third argument `options`:
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `root` | `Document \| HTMLElement` | `document` | Restrict scanning to this subtree, so the instance only binds groups inside it. |
+| `observe` | `boolean` | `false` | Attach a debounced `MutationObserver` on the root that calls `scan()` automatically when nodes are added. |
 
 #### CSS Styles
 
@@ -44,10 +54,40 @@ Elements with `checked` attribute fire the event automatically on init (page loa
 
 #### Destroy
 
+`destroy()` is teardown only: it aborts all event listeners, disconnects the observer (if any) and clears the per-element bind markers, then recreates its `AbortController` so the **same instance can `scan()` again**.
+
 ```javascript
 const bg = new ButtonGroup();
-bg.destroy(); // removes event listeners, disables all groups
+bg.destroy(); // removes listeners only — does NOT disable groups
 ```
+
+> **Behavior change:** `destroy()` no longer disables groups. Markup-disabled inputs (`disabled` on the radio `<input>`) stay disabled.
+
+#### Re-scan — `scan()`
+
+Binds every not-yet-bound `.UIbg`. It is **idempotent**: groups already bound by the lib are marked with `data-uibg-bound` and skipped, so it is safe to call repeatedly. Use it after rendering new groups in an SPA instead of recreating the manager:
+
+```javascript
+const bg = new ButtonGroup({}, false, { root: appEl });
+
+// ...after new .UIbg elements are added to appEl:
+bg.scan(); // binds only the new ones; existing listeners stay intact
+```
+
+With `{ observe: true }` this happens automatically on DOM changes.
+
+#### Singleton factory
+
+For a single shared manager per page, use the factory instead of `new`:
+
+```javascript
+import { getButtonGroupManager, resetManagers } from "@popovandrii/ui-elements";
+
+getButtonGroupManager().scan(); // lazily creates one instance; later calls reuse it
+resetManagers();                // drop the cached singletons
+```
+
+The first call configures the manager (same arguments as the constructor); later calls return that same instance.
 
 #### setValue
 

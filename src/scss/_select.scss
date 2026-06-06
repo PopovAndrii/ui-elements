@@ -1,4 +1,4 @@
-@use './var' as *;
+@use "./var" as *;
 
 .UIselect {
   --sl-50: #{$c-g-50};
@@ -49,7 +49,7 @@
     width: 100%;
     overflow: hidden;
 
-    &>span {
+    & > span {
       max-width: 100%;
       overflow: hidden;
       white-space: nowrap;
@@ -58,7 +58,7 @@
     }
 
     &.center {
-      &>span {
+      & > span {
         margin: 0 auto;
         text-align: left;
         max-width: 100%;
@@ -77,11 +77,11 @@
     border-radius: $border-radius;
     margin: 2px 5px;
     height: calc(100% - 4px);
-    width: 2.0rem;
+    width: 2rem;
     background-color: var(--sl-100);
     color: var(--sl-700);
 
-    &>svg {
+    & > svg {
       display: flex;
       margin: 0 auto;
     }
@@ -107,7 +107,7 @@
       top: 1px;
       padding: 1px 2px;
 
-      &>input {
+      & > input {
         width: 100%;
         height: inherit;
         border: 1px solid var(--sl-300);
@@ -128,12 +128,12 @@
       max-height: 20rem;
       overflow-y: auto;
 
-      &>ul {
+      & > ul {
         padding: 0;
         margin: 0;
         list-style: none;
 
-        &>li {
+        & > li {
           display: flex;
           align-items: center;
           padding: 0 0.5rem;
@@ -164,22 +164,22 @@
   &.r-0 {
     border-radius: 0;
 
-    &>.UIselect-selected {
+    & > .UIselect-selected {
       border-radius: 0;
     }
 
-    &>.UIselect-options {
+    & > .UIselect-options {
       border-radius: 0;
 
-      &>li.UIselect-options__search {
+      & > li.UIselect-options__search {
         border-radius: 0;
 
-        &>input {
+        & > input {
           border-radius: 0;
         }
       }
 
-      &>li>ul>li {
+      & > li > ul > li {
         border-radius: 0;
       }
     }
@@ -188,11 +188,11 @@
   &.r-1 {
     border-radius: $b-r-round;
 
-    &>.UIselect-selected {
+    & > .UIselect-selected {
       border-radius: $b-r-round;
     }
 
-    &>.UIselect-arrow {
+    & > .UIselect-arrow {
       border-radius: $b-r-round;
     }
   }
@@ -203,13 +203,12 @@
     height: $h-lg;
     font-size: $font-size-base + 0.1;
 
-    &>.UIselect-selected {
+    & > .UIselect-selected {
       overflow: hidden;
     }
 
     & .UIselect-options {
-
-      &__search>input {
+      &__search > input {
         height: $h-lg;
         font-size: $font-size-base + 0.7;
       }
@@ -217,7 +216,7 @@
       &__items {
         max-height: 25rem;
 
-        &>ul>li {
+        & > ul > li {
           height: $h-lg;
 
           &.divider {
@@ -236,8 +235,7 @@
     font-size: $font-size-base - 0.1;
 
     & .UIselect-options {
-
-      &__search>input {
+      &__search > input {
         height: $h-sm;
         font-size: $font-size-base;
       }
@@ -245,7 +243,7 @@
       &__items {
         max-height: 15rem;
 
-        &>ul>li {
+        & > ul > li {
           height: $h-sm;
 
           &.divider {
