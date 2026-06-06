@@ -107,20 +107,21 @@ Planned features and improvements. Add new items here as they come up.
   `manager.scan()` (additive, no disable, no resetting existing listeners). The consumer's
   private-`abortController` hack goes away.
 
-  ### Tier 2 — nice: scope by root
+  ### Tier 2 — nice: scope by root — ✅ DONE
   `new Button(selectors, dbug, { root })` → `scan()` queries `(root ?? document)`. Per-component
   isolation; the Tier 1 marker becomes a safety net rather than a necessity.
 
-  ### Tier 3 — optional: auto re-scan
-  `MutationObserver` on the root (debounced) → `scan()` on added nodes, clear markers on
-  removed. Consumers drop all manual `scan()` calls.
+  ### Tier 3 — optional: auto re-scan — ✅ DONE
+  `MutationObserver` on the root (debounced) → `scan()` on added nodes. Consumers drop all
+  manual `scan()` calls. (Markers are not cleared on removal — listeners are GC'd with the
+  detached element, and a detach+reattach keeps its listeners, so no rebind is needed.)
 
-  ### Tier 4 — optional: singleton factory
+  ### Tier 4 — optional: singleton factory — ✅ DONE
   Export `getButtonManager()` etc. with a lazy per-type singleton inside the lib. Consumers
   drop their own single-instance wrapper entirely.
 
   **Minimum to fully close the bug:** Tier 1 items **1.2 (marker) + 1.3 (destroy without
-  disable)**. The rest is ergonomics.
+  disable)**. The rest is ergonomics. See **Done** below — all tiers implemented.
 
 ## Ideas / backlog
 
@@ -136,5 +137,12 @@ Planned features and improvements. Add new items here as they come up.
   - ⚠️ **Behavior change:** `destroy()` no longer disables controls. SPA re-init is now
     `manager.scan()` (additive). If "disable all" is needed, a separate `disableAll()` should be
     added (not yet implemented).
-  - Tiers 2–4 (root scoping, `MutationObserver` auto re-scan, singleton factory) remain optional
-    and are still listed under **Planned**.
+- **Idempotent re-scan + non-disabling teardown — Tiers 2–4 (ergonomics).** Built on Tier 1:
+  - **Tier 2 (root scoping):** constructors take a third arg `options.root`
+    (`new Button({}, false, { root })`); `scan()` queries `(root ?? document)`, giving real
+    per-component isolation.
+  - **Tier 3 (auto re-scan):** `options.observe` attaches a debounced `MutationObserver` on the
+    root that re-scans on DOM changes; `destroy()` disconnects it and clears the pending timer.
+  - **Tier 4 (singleton factory):** `index.ts` exports `getButtonManager()` / `getSelectManager()`
+    / `getSpinBoxManager()` / `getSwitchManager()` (lazy per-type singletons) plus
+    `resetManagers()` to drop the cached instances. First call configures; later calls reuse.
