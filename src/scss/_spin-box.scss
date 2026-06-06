@@ -16,9 +16,8 @@
   width: 13rem;
 
   &.UIsp--flash {
-
-    &>.UIsp__btn,
-    &>.UIsp__input {
+    & > .UIsp__btn,
+    & > .UIsp__input {
       --flash-start: var(--sp-50);
       --flash-mid: var(--sp-700);
       --flash-end: var(--sp-950);
@@ -26,13 +25,13 @@
     }
   }
 
-  &>.UIsp-label {
+  & > .UIsp-label {
     grid-column: 1 / -1;
     padding: 0rem 0rem 0.075rem 0.25rem;
     font-size: $font-size-base;
   }
 
-  &>.UIsp__input {
+  & > .UIsp__input {
     border: none;
     height: 2.5rem;
     outline: none;
@@ -58,14 +57,13 @@
       opacity: 0.5;
       cursor: not-allowed;
     }
-
   }
 
   &__txt {
     font-weight: normal;
   }
 
-  &>.UIsp__btn {
+  & > .UIsp__btn {
     position: relative;
     overflow: hidden;
     cursor: pointer;
@@ -81,21 +79,27 @@
     background-color: var(--sp-100);
     border: 1px solid var(--sp-500);
     color: var(--sp-950);
-    transition: background-color 0.4s ease, color 0.1s ease;
+    transition:
+      background-color 0.4s ease,
+      color 0.1s ease;
 
     &::after {
-      content: '';
+      content: "";
       position: absolute;
       inset: 0;
       border-radius: inherit;
-      background: radial-gradient(circle at center, var(--sp-500) 0%, transparent 60%);
+      background: radial-gradient(
+        circle at center,
+        var(--sp-500) 0%,
+        transparent 60%
+      );
       opacity: 0;
       transform: scale(0);
       pointer-events: none;
     }
 
     &.ui-ripple::after {
-      animation: ui-ripple 1.0s ease-out forwards;
+      animation: ui-ripple 1s ease-out forwards;
     }
 
     &:hover {
@@ -104,7 +108,7 @@
     }
   }
 
-  &>.disabled {
+  & > .disabled {
     background-color: var(--sp-100);
     border-color: var(--sp-500);
     color: var(--sp-300);
@@ -117,26 +121,26 @@
     cursor: not-allowed;
   }
 
-  &>.UIsp__btn:first-of-type {
+  & > .UIsp__btn:first-of-type {
     border-radius: $border-radius 0 0 $border-radius;
   }
 
-  &>.UIsp__btn:last-of-type {
+  & > .UIsp__btn:last-of-type {
     border-radius: 0 $border-radius $border-radius 0;
   }
 
   &.r-0 {
-    &>.UIsp__btn {
+    & > .UIsp__btn {
       border-radius: 0;
     }
   }
 
   &.r-round {
-    &>.UIsp__btn:first-of-type {
+    & > .UIsp__btn:first-of-type {
       border-radius: $b-r-round 0 0 $b-r-round;
     }
 
-    &>.UIsp__btn:last-of-type {
+    & > .UIsp__btn:last-of-type {
       border-radius: 0 $b-r-round $b-r-round 0;
     }
   }
@@ -144,18 +148,18 @@
   &.sm {
     width: 10rem;
 
-    &>.UIsp-label {
+    & > .UIsp-label {
       padding: 0rem 0rem 0rem 0.125rem;
       font-size: $font-size-base - 0.2;
     }
 
-    &>.UIsp__input,
-    &>.UIsp__btn {
+    & > .UIsp__input,
+    & > .UIsp__btn {
       font-size: $font-size-base;
       height: $h-sm;
     }
 
-    &>.UIsp__btn {
+    & > .UIsp__btn {
       width: $h-sm;
     }
   }
@@ -163,13 +167,13 @@
   &.lg {
     width: 16rem;
 
-    &>.UIsp__input,
-    &>.UIsp__btn {
+    & > .UIsp__input,
+    & > .UIsp__btn {
       font-size: $font-size-base * 2;
       height: $h-lg;
     }
 
-    &>.UIsp__btn {
+    & > .UIsp__btn {
       width: $h-lg;
     }
   }

@@ -26,21 +26,27 @@
   background-color: var(--b-100);
   border: 1px solid var(--b-500);
   color: var(--b-950);
-  transition: background-color 0.4s ease, color 0.1s ease;
+  transition:
+    background-color 0.4s ease,
+    color 0.1s ease;
 
   &::after {
-    content: '';
+    content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: radial-gradient(circle at center, var(--b-500) 0%, transparent 60%);
+    background: radial-gradient(
+      circle at center,
+      var(--b-500) 0%,
+      transparent 60%
+    );
     opacity: 0;
     transform: scale(0);
     pointer-events: none;
   }
 
   &.UIb--ripple::after {
-    animation: ui-ripple 1.0s ease-out forwards;
+    animation: ui-ripple 1s ease-out forwards;
   }
 
   &.UIb--flash {
