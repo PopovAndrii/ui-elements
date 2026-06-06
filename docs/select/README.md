@@ -15,7 +15,17 @@ A custom dropdown with optional search. Includes:
 new Select(); // watches all .UIselect elements
 
 new Select({ main: "UIselect" }, true); // custom selector + debug mode
+
+// Limit scanning to a subtree and auto re-scan on DOM changes:
+new Select({}, false, { root: document.getElementById("app"), observe: true });
 ```
+
+The optional third argument `options`:
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `root` | `Document \| HTMLElement` | `document` | Restrict scanning to this subtree. The outside-click listener that closes open dropdowns stays document-wide. |
+| `observe` | `boolean` | `false` | Attach a debounced `MutationObserver` on the root that calls `scan()` automatically when nodes are added. |
 
 Full selector map with defaults:
 
@@ -53,10 +63,40 @@ el.addEventListener("ui-select-change", (e) => {
 
 #### Destroy
 
+`destroy()` is teardown only: it aborts all event listeners, disconnects the observer (if any), closes any open dropdowns and clears the per-element bind markers, then recreates its `AbortController` so the **same instance can `scan()` again**.
+
 ```javascript
 const sl = new Select();
-sl.destroy(); // removes event listeners, disables all elements
+sl.destroy(); // removes listeners only — does NOT disable elements
 ```
+
+> **Behavior change:** `destroy()` no longer disables selects.
+
+#### Re-scan — `scan()`
+
+Binds every not-yet-bound `.UIselect`. It is **idempotent**: elements already bound by the lib are marked with `data-uisel-bound` and skipped, so it is safe to call repeatedly. Use it after rendering new selects in an SPA instead of recreating the manager:
+
+```javascript
+const sl = new Select({}, false, { root: appEl });
+
+// ...after new .UIselect elements are added to appEl:
+sl.scan(); // binds only the new ones; existing listeners stay intact
+```
+
+With `{ observe: true }` this happens automatically on DOM changes.
+
+#### Singleton factory
+
+For a single shared manager per page, use the factory instead of `new`:
+
+```javascript
+import { getSelectManager, resetManagers } from "@popovandrii/ui-elements";
+
+getSelectManager().scan(); // lazily creates one instance; later calls reuse it
+resetManagers();           // drop the cached singletons
+```
+
+The first call configures the manager (same arguments as the constructor); later calls return that same instance.
 
 #### setValue
 
@@ -137,8 +177,10 @@ Add `data-disabled` to permanently disable an element (survives reinitialize):
 
 #### SPA usage
 
+Keep one instance and call `scan()` after each render — it only binds new elements, so no double-binding and no need to destroy/recreate:
+
 ```javascript
-let sl = new Select();
+const sl = new Select(); // or: const sl = getSelectManager();
 
 const el = document.getElementById("mySelect");
 el.addEventListener("ui-select-change", (e) => {
@@ -147,10 +189,14 @@ el.addEventListener("ui-select-change", (e) => {
 
 sl.setValue(el, "name");
 
-// Destroy before unmounting, reinitialize on mount
+// After rendering new selects:
+sl.scan(); // idempotent — existing ones are skipped
+
+// Optional: full teardown before unmounting the app
 sl.destroy();
-sl = new Select();
 ```
+
+With `{ observe: true }` the `scan()` call is automatic; you only need `destroy()` on final teardown.
 
 <p align="center">
   <img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/select-UI.png" alt="Select Preview" width="700">

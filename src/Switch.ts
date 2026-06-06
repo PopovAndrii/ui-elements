@@ -3,14 +3,29 @@ interface SelectorMap {
   label: string;
 }
 
+interface InitOptions {
+  /** Limit scanning to this subtree instead of the whole document. */
+  root?: Document | HTMLElement;
+  /** Auto re-scan on DOM changes inside the root (debounced MutationObserver). */
+  observe?: boolean;
+}
+
 export class Switch {
   private selectors: SelectorMap;
   private main: NodeListOf<HTMLElement> | null = null;
   private abortController: AbortController = new AbortController();
   private dbug: boolean;
+  private root: Document | HTMLElement;
+  private observer: MutationObserver | null = null;
+  private rescanTimer: number | null = null;
 
-  constructor(selectors: Partial<SelectorMap> = {}, dbug = false) {
+  constructor(
+    selectors: Partial<SelectorMap> = {},
+    dbug = false,
+    options: InitOptions = {},
+  ) {
     this.dbug = dbug;
+    this.root = options.root ?? document;
 
     const defaultSelectors: SelectorMap = {
       main: "UIsw",
@@ -19,35 +34,48 @@ export class Switch {
 
     this.selectors = { ...defaultSelectors, ...selectors };
 
-    this.main = document.querySelectorAll<HTMLElement>(
-      `.${this.selectors.main}`,
-    );
+    this.scan();
 
-    this.event();
+    if (options.observe) this.observe();
+  }
+
+  /** Watch the root for added/removed nodes and re-scan (debounced). */
+  private observe(): void {
+    const target = this.root === document ? document.body : this.root;
+    this.observer = new MutationObserver(() => {
+      if (this.rescanTimer !== null) return;
+      this.rescanTimer = window.setTimeout(() => {
+        this.rescanTimer = null;
+        this.scan();
+      }, 50);
+    });
+    this.observer.observe(target as Node, { childList: true, subtree: true });
   }
 
   public destroy() {
-    this.main?.forEach((el) => this.disableEl(el));
-
-    if (this.abortController) {
-      this.abortController.abort();
+    this.observer?.disconnect();
+    this.observer = null;
+    if (this.rescanTimer !== null) {
+      clearTimeout(this.rescanTimer);
+      this.rescanTimer = null;
     }
-
+    this.abortController.abort();
+    this.main?.forEach((el) => delete el.dataset.uiswBound);
     this.main = null;
-
-    return;
+    this.abortController = new AbortController(); // reusable for re-scan
   }
 
-  private disableEl(el: HTMLElement): void {
-    el.setAttribute("tabindex", "-1");
-    el.setAttribute("aria-disabled", "true");
-  }
-
-  private event() {
-    this.abortController = new AbortController();
+  /** Bind every not-yet-bound `.UIsw`. Safe to call repeatedly (SPA re-render). */
+  public scan() {
+    this.main = this.root.querySelectorAll<HTMLElement>(
+      `.${this.selectors.main}`,
+    );
     const signal = this.abortController.signal;
 
-    this.main?.forEach((e) => {
+    this.main.forEach((e) => {
+      if (e.dataset.uiswBound) return; // already bound → skip (no double-bind)
+      e.dataset.uiswBound = "1";
+
       const label = e.querySelector<HTMLElement>(`.${this.selectors.label}`)!;
       const checkbox = e.querySelector<HTMLInputElement>("input");
 

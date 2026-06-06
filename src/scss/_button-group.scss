@@ -24,27 +24,27 @@
     opacity: 0;
     pointer-events: none;
 
-    &:checked+.UIbg-btn {
+    &:checked + .UIbg-btn {
       background-color: var(--bg-700);
       border-color: var(--bg-950);
       color: var(--bg-50);
     }
 
-    &:disabled+.UIbg-btn {
+    &:disabled + .UIbg-btn {
       background-color: var(--bg-100);
       border-color: var(--bg-100);
       color: var(--bg-300);
       cursor: not-allowed;
     }
 
-    &:not(:disabled)+.UIbg-btn:hover {
+    &:not(:disabled) + .UIbg-btn:hover {
       background-color: var(--bg-700);
       border-color: var(--bg-700);
       color: var(--bg-50);
     }
   }
 
-  &>&-btn {
+  & > &-btn {
     position: relative;
     overflow: hidden;
     cursor: pointer;
@@ -58,21 +58,27 @@
     background-color: var(--bg-100);
     border: 1px solid var(--bg-500);
     color: var(--bg-950);
-    transition: all 0.4s ease, color 0.4s ease;
+    transition:
+      all 0.4s ease,
+      color 0.4s ease;
 
     &::after {
-      content: '';
+      content: "";
       position: absolute;
       inset: 0;
       border-radius: inherit;
-      background: radial-gradient(circle at center, var(--bg-500) 0%, transparent 60%);
+      background: radial-gradient(
+        circle at center,
+        var(--bg-500) 0%,
+        transparent 60%
+      );
       opacity: 0;
       transform: scale(0);
       pointer-events: none;
     }
 
     &.ui-ripple::after {
-      animation: ui-ripple 1.0s ease-out forwards;
+      animation: ui-ripple 1s ease-out forwards;
     }
 
     &:hover:not([aria-disabled="true"]) {
@@ -82,7 +88,7 @@
     }
   }
 
-  &>&-btn.UIbg--flash {
+  & > &-btn.UIbg--flash {
     --flash-start: var(--bg-50);
     --flash-mid: var(--bg-700);
     --flash-end: var(--bg-950);
@@ -90,21 +96,21 @@
   }
 
   &.r-0 {
-    &>.UIbg-btn {
+    & > .UIbg-btn {
       border-radius: 0;
     }
   }
 
   &.r-round {
-    &>.UIbg-btn {
+    & > .UIbg-btn {
       border-radius: $border-radius + 2;
     }
 
-    &.g-0>.UIbg-btn:first-of-type {
+    &.g-0 > .UIbg-btn:first-of-type {
       border-radius: $border-radius + 2 0 0 $border-radius + 2;
     }
 
-    &.g-0>.UIbg-btn:last-of-type {
+    &.g-0 > .UIbg-btn:last-of-type {
       border-radius: 0 $border-radius + 2 $border-radius + 2 0;
     }
   }
@@ -112,7 +118,7 @@
   &.g-0 {
     gap: 0;
 
-    &>.UIbg-btn {
+    & > .UIbg-btn {
       border-radius: 0;
       border: 0;
     }
@@ -123,14 +129,14 @@
   }
 
   &.sm {
-    &>.UIbg-btn {
+    & > .UIbg-btn {
       height: $h-sm;
       font-size: $font-size-base - 0.1;
     }
   }
 
   &.lg {
-    &>.UIbg-btn {
+    & > .UIbg-btn {
       height: $h-lg;
       font-size: $font-size-base + 0.1;
     }

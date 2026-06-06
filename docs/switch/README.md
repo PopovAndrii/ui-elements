@@ -16,7 +16,17 @@ A toggle switch based on `<input type="checkbox">`. Includes:
 new Switch(); // watches all .UIsw elements
 
 new Switch({ main: "UIsw" }, true); // custom selector + debug mode
+
+// Limit scanning to a subtree and auto re-scan on DOM changes:
+new Switch({}, false, { root: document.getElementById("app"), observe: true });
 ```
+
+The optional third argument `options`:
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `root` | `Document \| HTMLElement` | `document` | Restrict scanning to this subtree, so the instance only binds switches inside it. |
+| `observe` | `boolean` | `false` | Attach a debounced `MutationObserver` on the root that calls `scan()` automatically when nodes are added. |
 
 #### CSS Styles
 
@@ -39,10 +49,40 @@ el.addEventListener("ui-switch-change", (e) => {
 
 #### Destroy
 
+`destroy()` is teardown only: it aborts all event listeners, disconnects the observer (if any) and clears the per-element bind markers, then recreates its `AbortController` so the **same instance can `scan()` again**.
+
 ```javascript
 const sw = new Switch();
-sw.destroy(); // removes event listeners, disables all elements
+sw.destroy(); // removes listeners only — does NOT disable elements
 ```
+
+> **Behavior change:** `destroy()` no longer disables switches. Markup-disabled inputs (`disabled` on the inner `<input>`) stay disabled.
+
+#### Re-scan — `scan()`
+
+Binds every not-yet-bound `.UIsw`. It is **idempotent**: elements already bound by the lib are marked with `data-uisw-bound` and skipped, so it is safe to call repeatedly. Use it after rendering new switches in an SPA instead of recreating the manager:
+
+```javascript
+const sw = new Switch({}, false, { root: appEl });
+
+// ...after new .UIsw elements are added to appEl:
+sw.scan(); // binds only the new ones; existing listeners stay intact
+```
+
+With `{ observe: true }` this happens automatically on DOM changes.
+
+#### Singleton factory
+
+For a single shared manager per page, use the factory instead of `new`:
+
+```javascript
+import { getSwitchManager, resetManagers } from "@popovandrii/ui-elements";
+
+getSwitchManager().scan(); // lazily creates one instance; later calls reuse it
+resetManagers();           // drop the cached singletons
+```
+
+The first call configures the manager (same arguments as the constructor); later calls return that same instance.
 
 #### setValue
 

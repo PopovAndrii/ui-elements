@@ -10,12 +10,22 @@ interface SelectorMap {
   excludedItems: Array<string>;
 }
 
+interface InitOptions {
+  /** Limit scanning to this subtree instead of the whole document. */
+  root?: Document | HTMLElement;
+  /** Auto re-scan on DOM changes inside the root (debounced MutationObserver). */
+  observe?: boolean;
+}
+
 export class Select {
   private selectors: SelectorMap;
   private main: NodeListOf<HTMLElement> | null = null;
   private itemArrowInitialized = new WeakSet<HTMLElement>();
   private abortController: AbortController = new AbortController();
   private dbug: boolean;
+  private root: Document | HTMLElement;
+  private observer: MutationObserver | null = null;
+  private rescanTimer: number | null = null;
 
   private selectMap = new Map<
     HTMLElement,
@@ -25,8 +35,13 @@ export class Select {
     }
   >();
 
-  constructor(selectors: Partial<SelectorMap> = {}, dbug = false) {
+  constructor(
+    selectors: Partial<SelectorMap> = {},
+    dbug = false,
+    options: InitOptions = {},
+  ) {
     this.dbug = dbug;
+    this.root = options.root ?? document;
 
     const defaultSelectors: SelectorMap = {
       idPrefix: "UI-option-",
@@ -42,12 +57,23 @@ export class Select {
 
     this.selectors = { ...defaultSelectors, ...selectors };
 
-    this.main = document.querySelectorAll<HTMLElement>(
-      `.${this.selectors.main}`,
-    );
-
-    this.event();
+    this.scan();
     this.initGlobalListener(this.selectors);
+
+    if (options.observe) this.observe();
+  }
+
+  /** Watch the root for added/removed nodes and re-scan (debounced). */
+  private observe(): void {
+    const target = this.root === document ? document.body : this.root;
+    this.observer = new MutationObserver(() => {
+      if (this.rescanTimer !== null) return;
+      this.rescanTimer = window.setTimeout(() => {
+        this.rescanTimer = null;
+        this.scan();
+      }, 50);
+    });
+    this.observer.observe(target as Node, { childList: true, subtree: true });
   }
 
   private filterExcluded(
@@ -76,16 +102,19 @@ export class Select {
   }
 
   public destroy() {
-    this.main?.forEach((el) => this.disableEl(el));
-    Select.closeAll(this.selectors);
-    if (this.abortController) {
-      this.abortController.abort();
-      this.selectMap.clear();
+    this.observer?.disconnect();
+    this.observer = null;
+    if (this.rescanTimer !== null) {
+      clearTimeout(this.rescanTimer);
+      this.rescanTimer = null;
     }
-
+    Select.closeAll(this.selectors);
+    this.abortController.abort();
+    this.main?.forEach((el) => delete el.dataset.uiselBound);
+    this.selectMap.clear();
+    this.itemArrowInitialized = new WeakSet<HTMLElement>();
     this.main = null;
-
-    return;
+    this.abortController = new AbortController(); // reusable for re-scan
   }
 
   private disableEl(el: HTMLElement): void {
@@ -157,12 +186,17 @@ export class Select {
     }
   }
 
-  private event(): void {
-    this.abortController = new AbortController();
+  /** Bind every not-yet-bound `.UIselect`. Safe to call repeatedly (SPA re-render). */
+  public scan(): void {
+    this.main = this.root.querySelectorAll<HTMLElement>(
+      `.${this.selectors.main}`,
+    );
     const signal = this.abortController.signal;
 
-    this.main?.forEach(
+    this.main.forEach(
       (e) => {
+        if (e.dataset.uiselBound) return; // already bound → skip (no double-bind)
+
         const input = e.querySelector<HTMLInputElement>(
           `.${this.selectors.main} input[type='hidden']`,
         );
@@ -174,6 +208,8 @@ export class Select {
         } catch (error) {
           return console.warn("Not found:", (error as Error).message);
         }
+
+        e.dataset.uiselBound = "1";
 
         const selected = e.querySelector<HTMLElement>(
           `.${this.selectors.selected}`,

@@ -11,6 +11,7 @@ import { Switch } from "../src/Switch.ts";
 import { Select } from "../src/Select.ts";
 
 import { ComponentManager } from "./components/ts/ComponentManager.ts";
+import { initRescanDemo } from "./rescanDemo.ts";
 
 /// <reference types="./vite-env.d.ts" />
 
@@ -182,4 +183,8 @@ document.addEventListener("DOMContentLoaded", () => {
       instance?.setValue(buttonEl, "/api/users/42", "Edit profile");
     }
   });
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  initRescanDemo();
 });
