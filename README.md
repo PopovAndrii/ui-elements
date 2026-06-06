@@ -66,34 +66,41 @@ new ButtonGroup({}, true); // debug mode
 
 Theming has two layers:
 
-- **`style.css`** — required. Contains the component structure and references colors via
-  CSS custom properties (`var(--...)`). It carries **no color values** on its own.
-- **`theme-*.css`** — provides the actual color values, scoped under a
-  `[data-theme="..."]` selector.
+- **`style.css`** — required. Contains the component structure **and the default `light`
+  palette at `:root`**, so the components render correctly with just this file and no
+  `data-theme` set.
+- **`theme-*.css`** — optional. Each provides one palette scoped under a higher-specificity
+  `html[data-theme="..."]` selector, so it overrides the `:root` default whenever the matching
+  `data-theme` is set — regardless of CSS import order.
 
-Import the base stylesheet plus one (or more) themes:
+Zero-config (light theme, no `data-theme` needed):
 
 ```js
-import "@popovandrii/ui-elements/style.css";        // required base
+import "@popovandrii/ui-elements/style.css"; // that's it — light theme works
+```
 
-import "@popovandrii/ui-elements/theme-light.css";
+Add theme files only when you need other palettes or runtime switching:
+
+```js
+import "@popovandrii/ui-elements/style.css"; // required base (also = light default)
+
 // import "@popovandrii/ui-elements/theme-dark.css";
 // import "@popovandrii/ui-elements/theme-light-neon.css";
 // import "@popovandrii/ui-elements/theme-dark-neon.css";
+// import "@popovandrii/ui-elements/theme-light.css"; // only to switch *back* to light
 ```
 
 ### Activate a theme with `data-theme`
 
-A theme's colors only apply inside the element that carries the matching `data-theme`
-attribute. Set it on a parent — usually `<html>`:
+`light` is the implicit default. To use another theme, load its file and set `data-theme` on a
+parent — usually `<html>`:
 
 ```html
 <html data-theme="dark">
 ```
 
-> **Required.** Without a `data-theme` attribute that matches a loaded theme, the components
-> render without colors (the custom properties are undefined). There is currently no
-> implicit default theme — even when using a single theme you must set `data-theme`.
+Because themes are `html[data-theme="..."]` (higher specificity than `:root`), the explicit
+theme always wins over the default; remove the attribute to fall back to `light`.
 
 The `data-theme` values are: `light`, `dark`, `light-neon`, `dark-neon`.
 
