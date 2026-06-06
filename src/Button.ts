@@ -16,11 +16,8 @@ export class Button {
     };
 
     this.selectors = { ...defaultSelectors, ...selectors };
-    this.buttons = document.querySelectorAll<HTMLElement>(
-      `.${this.selectors.main}`,
-    );
 
-    this.#event();
+    this.scan();
   }
 
   public setValue(el: HTMLElement, value: string, label?: string): void {
@@ -40,15 +37,10 @@ export class Button {
   }
 
   public destroy() {
-    this.buttons?.forEach((el) => this.disableEl(el));
-
-    if (this.abortController) {
-      this.abortController.abort();
-    }
-
+    this.abortController.abort();
+    this.buttons?.forEach((el) => delete el.dataset.uibBound);
     this.buttons = null;
-
-    return;
+    this.abortController = new AbortController(); // reusable for re-scan
   }
 
   private disableEl(el: HTMLElement): void {
@@ -83,11 +75,17 @@ export class Button {
     }
   }
 
-  #event() {
-    this.abortController = new AbortController();
+  /** Bind every not-yet-bound `.UIb`. Safe to call repeatedly (SPA re-render). */
+  public scan() {
+    this.buttons = document.querySelectorAll<HTMLElement>(
+      `.${this.selectors.main}`,
+    );
     const signal = this.abortController.signal;
 
-    this.buttons?.forEach((btn) => {
+    this.buttons.forEach((btn) => {
+      if (btn.dataset.uibBound) return; // already bound → skip (no double-bind)
+      btn.dataset.uibBound = "1";
+
       if (!btn.hasAttribute("data-originally-disabled")) {
         btn.setAttribute(
           "data-originally-disabled",

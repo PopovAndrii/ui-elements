@@ -19,35 +19,27 @@ export class Switch {
 
     this.selectors = { ...defaultSelectors, ...selectors };
 
-    this.main = document.querySelectorAll<HTMLElement>(
-      `.${this.selectors.main}`,
-    );
-
-    this.event();
+    this.scan();
   }
 
   public destroy() {
-    this.main?.forEach((el) => this.disableEl(el));
-
-    if (this.abortController) {
-      this.abortController.abort();
-    }
-
+    this.abortController.abort();
+    this.main?.forEach((el) => delete el.dataset.uiswBound);
     this.main = null;
-
-    return;
+    this.abortController = new AbortController(); // reusable for re-scan
   }
 
-  private disableEl(el: HTMLElement): void {
-    el.setAttribute("tabindex", "-1");
-    el.setAttribute("aria-disabled", "true");
-  }
-
-  private event() {
-    this.abortController = new AbortController();
+  /** Bind every not-yet-bound `.UIsw`. Safe to call repeatedly (SPA re-render). */
+  public scan() {
+    this.main = document.querySelectorAll<HTMLElement>(
+      `.${this.selectors.main}`,
+    );
     const signal = this.abortController.signal;
 
-    this.main?.forEach((e) => {
+    this.main.forEach((e) => {
+      if (e.dataset.uiswBound) return; // already bound → skip (no double-bind)
+      e.dataset.uiswBound = "1";
+
       const label = e.querySelector<HTMLElement>(`.${this.selectors.label}`)!;
       const checkbox = e.querySelector<HTMLInputElement>("input");
 
