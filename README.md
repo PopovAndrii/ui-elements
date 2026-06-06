@@ -365,6 +365,30 @@ npm publish --access public
 npm info @popovandrii/ui-elements@latest
 ```
 
+### Releasing
+
+`dist/` is git-ignored, so always build before packing or publishing. Tags use the
+`vX.Y.Z` scheme and point at the merge commit on `main`.
+
+```sh
+# 1. Bump the version on dev (no auto-tag — we tag on main after the merge)
+npm version 0.2.0 --no-git-tag-version
+git commit -am "Version: 0.2.0"
+
+# 2. Push dev and open a merge request dev -> main on GitLab, then merge it
+git push origin dev
+
+# 3. Tag the merged main (annotated) and push the tag
+git fetch origin
+git tag -a v0.2.0 origin/main -m "Release 0.2.0"
+git push origin v0.2.0
+
+# 4. Build and publish to npm — see "Publishing" above
+```
+
+On GitLab, create the release from **Deploy → Releases → New release**, pick the
+`vX.Y.Z` tag and paste the changelog as the release notes.
+
 ## License
 
 [MIT](LICENSE) © Andrii Popov
