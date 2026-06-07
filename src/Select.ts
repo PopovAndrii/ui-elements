@@ -22,7 +22,8 @@ export class Select {
   private main: NodeListOf<HTMLElement> | null = null;
   private itemArrowInitialized = new WeakSet<HTMLElement>();
   private abortController: AbortController = new AbortController();
-  private dbug: boolean;
+  private globalAbortController: AbortController = new AbortController();
+  private debug: boolean;
   private root: Document | HTMLElement;
   private observer: MutationObserver | null = null;
   private rescanTimer: number | null = null;
@@ -37,10 +38,10 @@ export class Select {
 
   constructor(
     selectors: Partial<SelectorMap> = {},
-    dbug = false,
+    debug = false,
     options: InitOptions = {},
   ) {
-    this.dbug = dbug;
+    this.debug = debug;
     this.root = options.root ?? document;
 
     const defaultSelectors: SelectorMap = {
@@ -115,6 +116,14 @@ export class Select {
     this.itemArrowInitialized = new WeakSet<HTMLElement>();
     this.main = null;
     this.abortController = new AbortController(); // reusable for re-scan
+    // NOTE: globalAbortController is intentionally left intact so the
+    // outside-click listener survives destroy()+scan() rebind cycles.
+  }
+
+  /** Full teardown: destroy() plus the lifetime-scoped global listener. */
+  public dispose() {
+    this.destroy();
+    this.globalAbortController.abort();
   }
 
   private disableEl(el: HTMLElement): void {
@@ -131,7 +140,7 @@ export class Select {
   public setValue(el: HTMLElement, value: string | number): void {
     const refs = this.selectMap.get(el);
     if (!refs) {
-      if (this.dbug) console.warn("UISelect: element not registered");
+      if (this.debug) console.warn("UISelect: element not registered");
       return;
     }
 
@@ -156,7 +165,7 @@ export class Select {
     );
 
     if (!target) {
-      if (this.dbug) console.warn(`UISelect: value "${value}" not found`);
+      if (this.debug) console.warn(`UISelect: value "${value}" not found`);
       return;
     }
 
@@ -193,146 +202,130 @@ export class Select {
     );
     const signal = this.abortController.signal;
 
-    this.main.forEach(
-      (e) => {
-        if (e.dataset.uiselBound) return; // already bound → skip (no double-bind)
+    this.main.forEach((e) => {
+      if (e.dataset.uiselBound) return; // already bound → skip (no double-bind)
 
-        const input = e.querySelector<HTMLInputElement>(
-          `.${this.selectors.main} input[type='hidden']`,
+      const input = e.querySelector<HTMLInputElement>("input[type='hidden']");
+
+      try {
+        if (!input) {
+          throw new Error(`<input type="hidden" name="YourUniqueId">`);
+        }
+      } catch (error) {
+        return console.warn("Not found:", (error as Error).message);
+      }
+
+      e.dataset.uiselBound = "1";
+
+      const selected = e.querySelector<HTMLElement>(
+        `.${this.selectors.selected}`,
+      )!;
+
+      const selectedArrow = e.querySelector<HTMLElement>(
+        `.${this.selectors.arrow}`,
+      )!;
+
+      const optionsList = e.querySelector<HTMLElement>(
+        `.${this.selectors.optionsList}`,
+      )!;
+
+      const search = e.querySelector<HTMLElement>(
+        `.${this.selectors.search} input`,
+      )!;
+
+      // Re-enable after destroy()
+      e.setAttribute("tabindex", "0");
+      e.removeAttribute("aria-disabled");
+
+      // HTML-defined disabled (data-disabled attribute)
+      if (e.hasAttribute("data-disabled")) {
+        this.disableEl(e);
+        e.addEventListener(
+          "click",
+          (ev) => {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+          },
+          { capture: true, signal },
         );
+        return;
+      }
 
-        try {
-          if (!input) {
-            throw new Error(`<input type="hidden" name="YouUniqueId">`);
-          }
-        } catch (error) {
-          return console.warn("Not found:", (error as Error).message);
-        }
+      this.selectMap.set(e, { input, selected });
 
-        e.dataset.uiselBound = "1";
-
-        const selected = e.querySelector<HTMLElement>(
-          `.${this.selectors.selected}`,
-        )!;
-
-        const selectedArrow = e.querySelector<HTMLElement>(
-          `.${this.selectors.arrow}`,
-        )!;
-
-        const optionsList = e.querySelector<HTMLElement>(
-          `.${this.selectors.optionsList}`,
-        )!;
-
-        const search = e.querySelector<HTMLElement>(
-          `.${this.selectors.search} input`,
-        )!;
-
-        // Re-enable after destroy()
-        e.setAttribute("tabindex", "0");
-        e.removeAttribute("aria-disabled");
-
-        // HTML-defined disabled (data-disabled attribute)
-        if (e.hasAttribute("data-disabled")) {
-          this.disableEl(e);
-          e.addEventListener(
-            "click",
-            (ev) => {
-              ev.preventDefault();
-              ev.stopImmediatePropagation();
-            },
-            { capture: true, signal },
-          );
-          return;
-        }
-
-        this.selectMap.set(e, { input, selected });
-
-        if (selectedArrow) {
-          selectedArrow.addEventListener(
-            "click",
-            () => {
-              this.toggle(e, optionsList);
-            },
-            { signal },
-          );
-        }
-
-        selected.addEventListener(
+      if (selectedArrow) {
+        selectedArrow.addEventListener(
           "click",
           () => {
             this.toggle(e, optionsList);
           },
           { signal },
         );
+      }
 
-        e.addEventListener(
-          "click",
-          () => {
-            this.itemsPosition(optionsList);
+      selected.addEventListener(
+        "click",
+        () => {
+          this.toggle(e, optionsList);
+        },
+        { signal },
+      );
+
+      e.addEventListener(
+        "click",
+        () => {
+          this.itemsPosition(optionsList);
+        },
+        { signal },
+      );
+
+      // clear the array of markup elements
+      const items = optionsList.querySelectorAll<HTMLElement>(
+        `.${this.selectors.items} ul li`,
+      );
+
+      const itemsClean: HTMLElement[] = this.filterExcluded(
+        items,
+        this.selectors.excludedItems,
+      );
+
+      const itemDefault = e.querySelector<HTMLElement>(
+        "[aria-selected='true']",
+      );
+
+      if (itemDefault) {
+        this.defaultSelect(e, itemDefault, selected, input);
+      }
+
+      if (search) {
+        search.addEventListener(
+          "input",
+          (event) => {
+            const target = event.target as HTMLInputElement;
+            const value = target.value.trim();
+
+            // Toggle visibility in place instead of detaching/re-attaching
+            // nodes — avoids reflow churn on every keystroke. When the query
+            // is empty everything is shown again (including excluded items).
+            const matches = value
+              ? new Set(this.filterSearch(itemsClean, value))
+              : null;
+
+            items.forEach((li) => {
+              li.hidden = matches ? !matches.has(li) : false;
+            });
+
+            this.itemArrow(e, optionsList, selected, input, signal);
           },
           { signal },
         );
+      }
 
-        // clear the array of markup elements
-        const items = optionsList.querySelectorAll<HTMLElement>(
-          `.${this.selectors.items} ul li`,
-        );
-
-        const itemsClean: HTMLElement[] = this.filterExcluded(
-          items,
-          this.selectors.excludedItems,
-        );
-
-        const itemDefault = e.querySelector<HTMLElement>(
-          "[aria-selected='true']",
-        );
-
-        if (itemDefault) {
-          this.defaultSelect(e, itemDefault, selected, input);
-        }
-
-        var resultItemArray: HTMLElement[] = [];
-
-        if (search) {
-          search.addEventListener(
-            "input",
-            (event) => {
-              const target = event.target as HTMLInputElement;
-              const value = target.value.trim();
-
-              if (selected) {
-                resultItemArray = this.filterSearch(itemsClean, value);
-
-                if (value) {
-                  items.forEach((li) => li.remove());
-
-                  resultItemArray.forEach((li) => {
-                    optionsList
-                      .querySelector(`.${this.selectors.optionsList} ul`)
-                      ?.appendChild(li);
-                  });
-                } else {
-                  items.forEach((li) => {
-                    optionsList
-                      .querySelector(`.${this.selectors.optionsList} ul`)
-                      ?.appendChild(li);
-                  });
-                }
-
-                this.itemArrow(e, optionsList, selected, input, signal);
-              }
-            },
-            { signal },
-          );
-        }
-
-        // set value using keyboard
-        this.itemArrow(e, optionsList, selected, input, signal);
-        // set the value with a click
-        this.items(e, optionsList, itemsClean, selected, input, signal);
-      },
-      { signal },
-    );
+      // set value using keyboard
+      this.itemArrow(e, optionsList, selected, input, signal);
+      // set the value with a click
+      this.items(e, optionsList, itemsClean, selected, input, signal);
+    });
   }
 
   private itemArrow(
@@ -358,6 +351,14 @@ export class Select {
     e.addEventListener(
       "keydown",
       (el) => {
+        // Tab must move focus away naturally. Routing every keydown into the
+        // search box (below) traps focus while the list is open, so close the
+        // list and let the browser handle the focus move instead.
+        if (el.key === "Tab") {
+          this.close(e, optionsList);
+          return;
+        }
+
         if (search) search.focus();
 
         const rawItems: HTMLElement[] = Array.from(
@@ -376,7 +377,7 @@ export class Select {
         if (el.key === "ArrowDown") {
           el.preventDefault();
 
-          // arrow on colapse block
+          // arrow on collapse block
           if (e.getAttribute("aria-expanded") === "false") {
             this.toggle(e, optionsList);
           }
@@ -492,7 +493,7 @@ export class Select {
 
             this.customEvent(e, input.value);
 
-            // if multiply - set if
+            // if multiple - set if
             this.close(e, optionsList);
           }
         },
@@ -522,7 +523,7 @@ export class Select {
       bubbles: true,
     };
 
-    if (this.dbug) console.log("CustomEvent:", data.detail);
+    if (this.debug) console.log("CustomEvent:", data.detail);
 
     e.dispatchEvent(new CustomEvent("ui-select-change", data));
   }
@@ -561,7 +562,7 @@ export class Select {
 
         if (!isInsideAny) Select.closeAll(map);
       },
-      { signal: this.abortController.signal },
+      { signal: this.globalAbortController.signal },
     );
   }
 }

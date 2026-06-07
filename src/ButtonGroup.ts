@@ -15,17 +15,17 @@ export class ButtonGroup {
   private selectors: SelectorMap;
   private main: NodeListOf<HTMLElement> | null = null;
   private abortController: AbortController = new AbortController();
-  private dbug: boolean;
+  private debug: boolean;
   private root: Document | HTMLElement;
   private observer: MutationObserver | null = null;
   private rescanTimer: number | null = null;
 
   constructor(
     selectors: Partial<SelectorMap> = {},
-    dbug = false,
+    debug = false,
     options: InitOptions = {},
   ) {
-    this.dbug = dbug;
+    this.debug = debug;
     this.root = options.root ?? document;
 
     const defaultSelectors: SelectorMap = {
@@ -80,7 +80,7 @@ export class ButtonGroup {
     );
 
     if (targetIndex === -1) {
-      if (this.dbug)
+      if (this.debug)
         console.warn(`UIButtonGroup: value "${value}" not found or disabled`);
       return;
     }
@@ -96,7 +96,7 @@ export class ButtonGroup {
       btn.setAttribute("tabindex", i === targetIndex ? "0" : "-1");
     });
 
-    this.costomEvent(inputs[targetIndex]);
+    this.customEvent(inputs[targetIndex]);
 
     const targetBtn = btns[targetIndex];
     if (targetBtn && !el.closest(".ui-no-flash")) {
@@ -141,12 +141,12 @@ export class ButtonGroup {
         `.${this.selectors.input}:checked`,
       );
 
-      // Event for defolt checked
+      // Event for default checked
       if (checkedInput) {
-        this.costomEvent(checkedInput);
+        this.customEvent(checkedInput);
       }
 
-      // labals
+      // labels
       const btns = group.querySelectorAll<HTMLButtonElement>(
         `.${this.selectors.btn}`,
       );
@@ -162,7 +162,7 @@ export class ButtonGroup {
             btn.setAttribute("aria-checked", "true");
             btn.setAttribute("tabindex", "0");
             btn.focus();
-            this.#ripple(btn);
+            this.ripple(btn);
           },
           { signal },
         );
@@ -187,7 +187,7 @@ export class ButtonGroup {
                 input.checked = true;
                 input.setAttribute("checked", "");
 
-                this.costomEvent(input);
+                this.customEvent(input);
               }
 
               e.preventDefault();
@@ -212,7 +212,7 @@ export class ButtonGroup {
 
       // init
       inputs.forEach((input, index) => {
-        if (this.dbug) {
+        if (this.debug) {
           if (!input.id) console.error(`Input #${index} in group has no ID!`);
 
           if (!input.value || input.value === "on") {
@@ -249,7 +249,7 @@ export class ButtonGroup {
             inputs[index].checked = true;
             inputs[index].setAttribute("checked", "");
 
-            this.costomEvent(input);
+            this.customEvent(input);
           },
           { signal },
         );
@@ -268,7 +268,7 @@ export class ButtonGroup {
     });
   }
 
-  #ripple(el: HTMLElement): void {
+  private ripple(el: HTMLElement): void {
     if (el.closest(".ui-no-ripple")) return;
     el.classList.remove("ui-ripple");
     void el.offsetWidth;
@@ -280,13 +280,13 @@ export class ButtonGroup {
     );
   }
 
-  private costomEvent(e: HTMLInputElement) {
+  private customEvent(e: HTMLInputElement) {
     const data = {
       detail: { id: e.id, value: e.value },
       bubbles: true,
     };
 
-    if (this.dbug) console.log("CostomEvent:", data.detail);
+    if (this.debug) console.log("CustomEvent:", data.detail);
 
     e.dispatchEvent(new CustomEvent("ui-button-group-change", data));
   }

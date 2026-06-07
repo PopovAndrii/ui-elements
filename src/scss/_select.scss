@@ -141,6 +141,11 @@
           border-radius: $border-radius;
           height: $h-base;
 
+          // Search filtering toggles [hidden]; override the flex display above.
+          &[hidden] {
+            display: none;
+          }
+
           &:hover {
             background-color: var(--sl-item-hover-bg);
             color: var(--sl-item-hover-color);

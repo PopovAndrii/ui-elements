@@ -14,17 +14,17 @@ export class Switch {
   private selectors: SelectorMap;
   private main: NodeListOf<HTMLElement> | null = null;
   private abortController: AbortController = new AbortController();
-  private dbug: boolean;
+  private debug: boolean;
   private root: Document | HTMLElement;
   private observer: MutationObserver | null = null;
   private rescanTimer: number | null = null;
 
   constructor(
     selectors: Partial<SelectorMap> = {},
-    dbug = false,
+    debug = false,
     options: InitOptions = {},
   ) {
-    this.dbug = dbug;
+    this.debug = debug;
     this.root = options.root ?? document;
 
     const defaultSelectors: SelectorMap = {
@@ -120,7 +120,7 @@ export class Switch {
           e.setAttribute("aria-checked", "false");
         }
 
-        /* for labal */
+        /* for label */
         checkbox.addEventListener(
           "change",
           () => {
@@ -151,20 +151,24 @@ export class Switch {
         e.addEventListener(
           "keydown",
           (el) => {
-            const input = e.querySelector("input") as HTMLInputElement;
+            if (checkbox.disabled) return; // respect disabled state
 
-            if (el.key === "ArrowRight") {
-              checkbox.checked = true;
-              e.setAttribute("aria-checked", String(checkbox.checked));
-              el.preventDefault();
+            let newState: boolean | null = null;
+            if (el.key === "ArrowRight") newState = true;
+            else if (el.key === "ArrowLeft") newState = false;
 
-              this.customEvent(input, String(true));
-            } else if (el.key === "ArrowLeft") {
-              checkbox.checked = false;
-              e.setAttribute("aria-checked", String(checkbox.checked));
-              el.preventDefault();
+            if (newState === null) return;
+            el.preventDefault();
 
-              this.customEvent(input, String(false));
+            // Mirror the click path: only act on a real change, dispatch a
+            // native `change` (the shared listener updates aria-checked and
+            // fires the custom event) and play the ripple.
+            if (checkbox.checked !== newState) {
+              checkbox.checked = newState;
+              checkbox.dispatchEvent(new Event("change"));
+
+              const slider = e.querySelector<HTMLElement>(".UIsw-slider");
+              if (slider) this.ripple(slider);
             }
           },
           { signal },
@@ -183,7 +187,7 @@ export class Switch {
       if (checkbox) {
         checkbox.checked = value;
 
-        if (this.dbug) console.log("SetValue:", checkbox.checked);
+        if (this.debug) console.log("SetValue:", checkbox.checked);
 
         e.setAttribute("aria-checked", String(value));
         this.customEvent(checkbox, String(value));
@@ -221,7 +225,7 @@ export class Switch {
       bubbles: true,
     };
 
-    if (this.dbug) console.log("CustomEvent:", data.detail);
+    if (this.debug) console.log("CustomEvent:", data.detail);
 
     e.dispatchEvent(new CustomEvent("ui-switch-change", data));
   }
