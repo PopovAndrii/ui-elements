@@ -15,7 +15,7 @@ import { ButtonGroup } from "./ButtonGroup";
  *
  * Return one shared manager per type for the whole page, so consumers don't
  * have to hold their own single instance. The first call configures the
- * manager (selectors / dbug / options); later calls return the same instance
+ * manager (selectors / debug / options); later calls return the same instance
  * and ignore their arguments. Call `destroy()` then `resetManagers()` to
  * rebuild with different options.
  */

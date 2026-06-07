@@ -2,7 +2,7 @@
 
 A numeric input with increment/decrement buttons. Includes:
 - Minimum and maximum value constraints
-- Configurable decimal precision via `data-step`
+- Configurable decimal precision via `data-decimals` (legacy: `data-step`)
 - Accelerated increment when `Shift` key held
 - Direct input with value validation
 - `setValue` method for programmatic value setting
@@ -42,7 +42,8 @@ The optional third argument `options`:
 
 | Attribute | Description |
 |---|---|
-| `data-step="2"` | Decimal precision — `2` produces `0.00` |
+| `data-decimals="2"` | Decimal precision — `2` produces `0.00` (clamped to `0`–`100`). Preferred name. |
+| `data-step="2"` | Legacy alias for `data-decimals` (kept for backward compatibility) |
 | `data-min="0"` | Minimum allowed value |
 | `data-max="100"` | Maximum allowed value |
 | `data-disabled` | Permanently disable the element (survives reinitialize) |
@@ -129,7 +130,7 @@ Disable per element or for any ancestor container:
 
 ```html
 <div class="UIsp lg r-0" id="mySpinbox"
-  data-step="4" data-min="1" data-max="5"
+  data-decimals="4" data-min="1" data-max="5"
   role="spinbutton" tabindex="0" aria-label="Numeric input">
   <button class="UIsp__btn" type="button" aria-label="Decrease value">
     <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1"/></svg>

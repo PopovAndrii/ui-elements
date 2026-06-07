@@ -47,7 +47,8 @@ new Button();
 Add the matching markup (see each component's docs for full examples):
 
 ```html
-<div class="UIsp" data-step="0" data-min="0" data-max="10" role="spinbutton" tabindex="0" aria-label="Numeric input">
+<!-- data-decimals = number of decimal places to display (0 = integers) -->
+<div class="UIsp" data-decimals="0" data-min="0" data-max="10" role="spinbutton" tabindex="0" aria-label="Numeric input">
   <button class="UIsp__btn" type="button" aria-label="Decrease value">−</button>
   <input class="UIsp__input" id="qty" type="text" value="0" inputmode="decimal">
   <button class="UIsp__btn" type="button" aria-label="Increase value">+</button>

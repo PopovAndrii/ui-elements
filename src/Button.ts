@@ -13,17 +13,17 @@ export class Button {
   private selectors: SelectorMap;
   private buttons: NodeListOf<HTMLElement> | null = null;
   private abortController: AbortController = new AbortController();
-  private dbug: boolean;
+  private debug: boolean;
   private root: Document | HTMLElement;
   private observer: MutationObserver | null = null;
   private rescanTimer: number | null = null;
 
   constructor(
     selectors: Partial<SelectorMap> = {},
-    dbug = false,
+    debug = false,
     options: InitOptions = {},
   ) {
-    this.dbug = dbug;
+    this.debug = debug;
     this.root = options.root ?? document;
 
     const defaultSelectors: SelectorMap = {
@@ -178,7 +178,7 @@ export class Button {
       bubbles: true,
     };
 
-    if (this.dbug) console.info("Button CustomEvent:", data.detail);
+    if (this.debug) console.info("Button CustomEvent:", data.detail);
 
     e.dispatchEvent(new CustomEvent("ui-button-change", data));
   }

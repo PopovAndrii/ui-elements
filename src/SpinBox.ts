@@ -16,17 +16,17 @@ export class SpinBox {
   private selectors: SelectorMap;
   private spinBoxes: NodeListOf<HTMLElement> | null = null;
   private abortController: AbortController = new AbortController();
-  private dbug: boolean;
+  private debug: boolean;
   private root: Document | HTMLElement;
   private observer: MutationObserver | null = null;
   private rescanTimer: number | null = null;
 
   constructor(
     selectors: Partial<SelectorMap> = {},
-    dbug = false,
+    debug = false,
     options: InitOptions = {},
   ) {
-    this.dbug = dbug;
+    this.debug = debug;
     this.root = options.root ?? document;
 
     const defaultSelectors: SelectorMap = {
@@ -117,7 +117,7 @@ export class SpinBox {
       `.${this.selectors.input}`,
     );
     if (!input) {
-      if (this.dbug) console.warn("UISpinBox: input not found");
+      if (this.debug) console.warn("UISpinBox: input not found");
       return;
     }
     input.value = String(value);
@@ -165,7 +165,7 @@ export class SpinBox {
         `.${this.selectors.input}`,
       ) as HTMLInputElement;
 
-      if (this.dbug) {
+      if (this.debug) {
         if (!btns) {
           console.log(`Buttons (${this.selectors.btn}) not found in container`);
         }
@@ -187,7 +187,14 @@ export class SpinBox {
       e.setAttribute("tabindex", "0");
       e.removeAttribute("aria-disabled");
 
-      const step = this.getValidDataNumber(e, "step");
+      // `data-decimals` (preferred) / `data-step` (legacy alias): the number of
+      // decimal places to display — NOT the increment. Used via `toFixed(step)`
+      // and `Math.pow(10, step)`. Clamp to `toFixed`'s valid range [0, 100]
+      // (integer) so large values don't throw RangeError.
+      const rawDecimals = e.hasAttribute("data-decimals")
+        ? this.getValidDataNumber(e, "decimals")
+        : this.getValidDataNumber(e, "step");
+      const step = Math.min(Math.max(Math.trunc(rawDecimals), 0), 100);
       const min = this.getValidDataNumber(e, "min");
       const max = this.getValidDataNumber(e, "max");
 
@@ -287,7 +294,7 @@ export class SpinBox {
           if (timerId === null) {
             result = adjust(1, speed);
             this.ripple(btnUp);
-            this.costomEvent(input, result);
+            this.customEvent(input, result);
           }
         },
         { signal },
@@ -300,7 +307,7 @@ export class SpinBox {
           if (timerId === null) {
             result = adjust(-1, speed);
             this.ripple(btnDown);
-            this.costomEvent(input, result);
+            this.customEvent(input, result);
           }
         },
         { signal },
@@ -385,7 +392,7 @@ export class SpinBox {
         "keyup",
         (e: KeyboardEvent) => {
           if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-            this.costomEvent(input, input.value);
+            this.customEvent(input, input.value);
           }
         },
         { signal },
@@ -403,7 +410,7 @@ export class SpinBox {
           }
 
           this.state(Number(input.value), btnDown, btnUp, min, max);
-          this.costomEvent(input, input.value);
+          this.customEvent(input, input.value);
         },
         { signal },
       );
@@ -422,13 +429,13 @@ export class SpinBox {
     );
   }
 
-  private costomEvent(e: HTMLInputElement, val: string) {
+  private customEvent(e: HTMLInputElement, val: string) {
     const data = {
       detail: { id: e.id, value: val },
       bubbles: true,
     };
 
-    if (this.dbug) console.log("CostomEvent: data.detail ", data.detail);
+    if (this.debug) console.log("CustomEvent: data.detail ", data.detail);
 
     e.dispatchEvent(new CustomEvent("ui-spinbox-change", data));
   }
