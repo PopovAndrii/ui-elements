@@ -20,6 +20,16 @@ export class SpinBox {
   private root: Document | HTMLElement;
   private observer: MutationObserver | null = null;
   private rescanTimer: number | null = null;
+  /**
+   * Per-element value applier registered during {@link scan}. Clamps to
+   * min/max, formats, syncs the +/- buttons and aria, and (unless silent)
+   * emits `ui-spinbox-change`. Reused by {@link setValue} and {@link refresh}
+   * so they share the exact same logic as the input `change` handler.
+   */
+  private valueControls = new WeakMap<
+    HTMLElement,
+    (raw: string | number, silent: boolean) => void
+  >();
 
   constructor(
     selectors: Partial<SelectorMap> = {},
@@ -90,7 +100,10 @@ export class SpinBox {
       this.rescanTimer = null;
     }
     this.abortController.abort();
-    this.spinBoxes?.forEach((el) => delete el.dataset.uispBound);
+    this.spinBoxes?.forEach((el) => {
+      delete el.dataset.uispBound;
+      this.valueControls.delete(el);
+    });
     this.spinBoxes = null;
     this.abortController = new AbortController(); // reusable for re-scan
   }
@@ -112,7 +125,28 @@ export class SpinBox {
     el.setAttribute("aria-disabled", "true");
   }
 
-  public setValue(el: HTMLElement, value: string | number): void {
+  /**
+   * Programmatically set a spin box value.
+   *
+   * The value is always clamped to min/max and the +/- buttons are kept in
+   * sync. Two independent flags control the side-effects:
+   *
+   * - `silent` (default `false`) — when `true`, the `ui-spinbox-change` event
+   *   is not emitted. Use it to fill a form from data without triggering
+   *   consumer side-effects on every field.
+   * - `flash` (default `true`) — when `false`, the flash animation is skipped.
+   *   Use it to suppress the glow by design, independently of the event.
+   *
+   * For a quiet bulk fill, combine both: `{ silent: true, flash: false }`.
+   */
+  public setValue(
+    el: HTMLElement,
+    value: string | number,
+    {
+      silent = false,
+      flash = true,
+    }: { silent?: boolean; flash?: boolean } = {},
+  ): void {
     const input = el.querySelector<HTMLInputElement>(
       `.${this.selectors.input}`,
     );
@@ -120,9 +154,23 @@ export class SpinBox {
       if (this.debug) console.warn("UISpinBox: input not found");
       return;
     }
-    input.value = String(value);
-    input.dispatchEvent(new Event("change"));
 
+    if (silent) {
+      const apply = this.valueControls.get(el);
+      // Bound element: clamp + sync buttons without emitting. Unbound element
+      // (disabled / not scanned): just write the raw value.
+      if (apply) apply(value, true);
+      else input.value = String(value);
+    } else {
+      input.value = String(value);
+      input.dispatchEvent(new Event("change"));
+    }
+
+    if (flash) this.playFlash(el, input);
+  }
+
+  /** Brief `box-shadow` glow on the element (unless an ancestor opts out). */
+  private playFlash(el: HTMLElement, input: HTMLInputElement): void {
     if (el.closest(".ui-no-flash")) return;
     el.classList.remove("UIsp--flash");
     void el.offsetWidth;
@@ -132,6 +180,27 @@ export class SpinBox {
       () => el.classList.remove("UIsp--flash"),
       { once: true },
     );
+  }
+
+  /**
+   * Re-sync the +/- buttons (and aria) to the current input value without
+   * changing the value's meaning or emitting any event. Handy after the value
+   * was assigned directly to the input, bypassing {@link setValue}.
+   */
+  public refresh(el: HTMLElement): void {
+    const apply = this.valueControls.get(el);
+    if (!apply) {
+      if (this.debug) console.warn("UISpinBox: element not bound");
+      return;
+    }
+    const input = el.querySelector<HTMLInputElement>(
+      `.${this.selectors.input}`,
+    );
+    if (!input) {
+      if (this.debug) console.warn("UISpinBox: input not found");
+      return;
+    }
+    apply(input.value, true);
   }
 
   getValidDataNumber = (el: HTMLElement, attr: string): number => {
@@ -222,6 +291,19 @@ export class SpinBox {
         e.setAttribute("aria-valuenow", String(val));
         e.setAttribute("aria-valuetext", `${val} items`);
       };
+
+      // Single source of truth for "write a value": clamp, format, sync the
+      // +/- buttons and aria. Emits the change event only when not silent.
+      const applyValue = (raw: string | number, silent: boolean) => {
+        let val = Number(raw);
+        if (val < min) val = min;
+        if (max !== 0 && val > max) val = max;
+        input.value = val.toFixed(step);
+        this.state(val, btnDown, btnUp, min, max);
+        updateAria(input.value);
+        if (!silent) this.customEvent(input, input.value);
+      };
+      this.valueControls.set(e, applyValue);
 
       if (Number(input.value) <= min) input.value = min.toFixed(step);
 
@@ -398,22 +480,9 @@ export class SpinBox {
         { signal },
       );
 
-      input.addEventListener(
-        "change",
-        () => {
-          if (Number(input.value) < min) input.value = min.toFixed(step);
-
-          if (Number(input.value) > max && max !== 0) {
-            input.value = max.toFixed(step);
-          } else {
-            input.value = Number(input.value).toFixed(step);
-          }
-
-          this.state(Number(input.value), btnDown, btnUp, min, max);
-          this.customEvent(input, input.value);
-        },
-        { signal },
-      );
+      input.addEventListener("change", () => applyValue(input.value, false), {
+        signal,
+      });
     });
   }
 

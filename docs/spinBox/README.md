@@ -5,7 +5,8 @@ A numeric input with increment/decrement buttons. Includes:
 - Configurable decimal precision via `data-decimals` (legacy: `data-step`)
 - Accelerated increment when `Shift` key held
 - Direct input with value validation
-- `setValue` method for programmatic value setting
+- `setValue` method for programmatic value setting (independent `silent` / `flash` options)
+- `refresh` method to re-sync the + / − buttons to the current value
 - Click ripple animation on + / − buttons
 - Flash animation on `setValue`
 - Keyboard navigation (arrow keys)
@@ -100,12 +101,43 @@ The first call configures the manager (same arguments as the constructor); later
 
 #### setValue
 
-Triggers a flash animation across the buttons and input.
+Sets the value, clamping it to `data-min` / `data-max` and keeping the + / −
+buttons in sync. By default it also emits `ui-spinbox-change` and triggers a
+flash animation across the buttons and input.
 
 ```javascript
 const sp = new SpinBox();
 const el = document.getElementById("mySpinbox");
 sp.setValue(el, 3.1415);
+```
+
+Two independent options control the side-effects:
+
+| Option   | Default | Effect when set                                          |
+| -------- | ------- | -------------------------------------------------------- |
+| `silent` | `false` | `true` → does **not** emit `ui-spinbox-change`           |
+| `flash`  | `true`  | `false` → skips the flash animation (suppress by design) |
+
+```javascript
+// no event, but still flashes
+sp.setValue(el, 3.1415, { silent: true });
+
+// emits the event, but no flash
+sp.setValue(el, 3.1415, { flash: false });
+
+// quiet bulk fill from data: no event, no flash
+sp.setValue(el, 3.1415, { silent: true, flash: false });
+```
+
+#### refresh
+
+Re-syncs the + / − buttons (and aria) to the input's current value without
+changing it or emitting any event. Handy after assigning `input.value` directly,
+bypassing `setValue`:
+
+```javascript
+input.value = "5";
+sp.refresh(el); // recompute disabled state of + / − from the new value
 ```
 
 #### Animations
