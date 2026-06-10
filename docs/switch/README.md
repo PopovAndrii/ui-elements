@@ -34,6 +34,7 @@ The optional third argument `options`:
 - **Color themes:** `primary`, `danger`, `info`, `success`, `warning`
 - **Size:** `xsm`, `sm`, `lg`
 - **Border radius:** `r-0`, `r-1` (round)
+- **Label placement:** `label-top` (label above the switch; default is to the left)
 
 #### Events
 
@@ -114,6 +115,24 @@ Disable per element or for any ancestor container:
 <!-- disable both -->
 <div class="UIsw ui-no-ripple ui-no-flash" ...>...</div>
 ```
+
+#### Label placement
+
+By default the label sits to the **left** of the switch. Add `label-top` to put
+it **above** instead:
+
+```html
+<div class="UIsw label-top" role="switch" tabindex="0">
+  <label class="UIsw-label" for="sw1">Label</label>
+  <input type="checkbox" id="sw1" hidden>
+  <span class="UIsw-slider"></span>
+  <span class="UIsw-slider__on">on</span>
+  <span class="UIsw-slider__off">off</span>
+</div>
+```
+
+The label is floated above without disturbing the slider, so it works whether or
+not the switch has `on` / `off` indicators.
 
 #### Label tooltip (`.UIql`)
 
