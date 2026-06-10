@@ -1,0 +1,84 @@
+/**
+ * Auto-flip `.UIql` tooltips that would overflow the viewport.
+ *
+ * You call this **once**, not per element. A single pair of delegated listeners
+ * is attached to `root` (the whole document by default), so every `.UIql` —
+ * including ones added to the DOM later — is handled without any per-element
+ * wiring. Just before a tooltip opens (pointer over / keyboard focus) its
+ * bubble is measured and, if it would run past the left/right viewport edge,
+ * the `.UIql--right` / `.UIql--left` alignment modifier is toggled so it opens
+ * inward instead.
+ *
+ * The CSS modifiers still work on their own; this just sets them automatically.
+ *
+ * @param root  Subtree to watch. Defaults to `document`.
+ * @returns A teardown function that removes the listeners.
+ *
+ * @example
+ * import { initQuestionTooltips } from "@popovandrii/ui-elements";
+ * const teardown = initQuestionTooltips();      // whole page
+ * // initQuestionTooltips(myDialog);            // or scope to a container
+ * // teardown();                                // when you tear the UI down
+ */
+export function initQuestionTooltips(
+  root: Document | HTMLElement = document,
+): () => void {
+  const ac = new AbortController();
+  const PAD = 8; // keep this gap from the viewport edge
+
+  // The design width cap (matches the SCSS `15rem`), resolved to px.
+  const designMax = () =>
+    15 *
+    (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+
+  const place = (icon: HTMLElement) => {
+    const tip = icon.querySelector<HTMLElement>(".UIql__text");
+    if (!tip) return;
+
+    // Work from geometry only — never from the bubble's live (transformed)
+    // position, which would feed back mid-animation and flip-flop between
+    // hovers. From the icon center we know the room on each side; pick the side
+    // that fits and cap the width to *that* room so a flipped bubble can never
+    // overflow and re-adapts on resize.
+    const iconR = icon.getBoundingClientRect();
+    const center = iconR.left + iconR.width / 2;
+    const vw = document.documentElement.clientWidth; // excludes the scrollbar
+    const max = designMax();
+    const spaceLeft = center - PAD;
+    const spaceRight = vw - center - PAD;
+
+    icon.classList.remove("UIql--left", "UIql--right");
+
+    if (center - max / 2 >= PAD && center + max / 2 <= vw - PAD) {
+      // A centered bubble fits — hand width back to the CSS default.
+      tip.style.maxWidth = "";
+    } else if (spaceRight >= spaceLeft) {
+      icon.classList.add("UIql--right");
+      tip.style.maxWidth = `${Math.min(max, spaceRight)}px`;
+    } else {
+      icon.classList.add("UIql--left");
+      tip.style.maxWidth = `${Math.min(max, spaceLeft)}px`;
+    }
+  };
+
+  // pointerover / focusin bubble, so one listener on the root covers them all.
+  const onActivate = (e: Event) => {
+    const target = e.target as HTMLElement | null;
+    const icon = target?.closest?.<HTMLElement>(".UIql");
+    if (icon) place(icon);
+  };
+
+  // Re-place whatever is currently open when the viewport changes, so an open
+  // (clicked / focused) tooltip stays adaptive without needing a re-hover.
+  const reflow = () => {
+    root
+      .querySelectorAll<HTMLElement>(".UIql:hover, .UIql:focus")
+      .forEach(place);
+  };
+
+  root.addEventListener("pointerover", onActivate, { signal: ac.signal });
+  root.addEventListener("focusin", onActivate, { signal: ac.signal });
+  window.addEventListener("resize", reflow, { signal: ac.signal });
+
+  return () => ac.abort();
+}

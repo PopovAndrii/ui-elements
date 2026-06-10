@@ -3,6 +3,7 @@ export { Switch } from "./Switch";
 export { Select } from "./Select";
 export { ButtonGroup } from "./ButtonGroup";
 export { Button } from "./Button";
+export { initQuestionTooltips } from "./questionLabel";
 
 import { SpinBox } from "./SpinBox";
 import { Switch } from "./Switch";

@@ -10,8 +10,14 @@ import { SpinBox } from "../src/SpinBox.ts";
 import { Switch } from "../src/Switch.ts";
 import { Select } from "../src/Select.ts";
 
+import { initQuestionTooltips } from "../src/questionLabel.ts";
+
 import { ComponentManager } from "./components/ts/ComponentManager.ts";
 import { initRescanDemo } from "./rescanDemo.ts";
+
+// One call covers every `.UIql` on the page, including the ones injected later
+// via `include()` — the listeners are delegated on `document`.
+initQuestionTooltips();
 
 /// <reference types="./vite-env.d.ts" />
 

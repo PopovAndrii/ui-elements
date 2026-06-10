@@ -1,0 +1,175 @@
+@use "./var" as *;
+
+// Small question-mark icon with a hover/focus tooltip ("hint").
+//
+// Markup — the visible hint text lives in the inner <span>:
+//
+//   <span class="UIql" tabindex="0" aria-label="Help">
+//     <span class="UIql__text" role="tooltip">Your hint goes here.</span>
+//   </span>
+//
+// Drop it inside any component label and the circle inherits that component's
+// theme; outside a themed host it falls back to the neutral grey palette, so it
+// works anywhere.
+
+// Build a custom-property fallback chain so a `.UIql` nested in any component
+// picks up that component's palette: spin box (--sp), switch (--sw), select
+// (--sl), button (--b) or button-group (--bg). Each component defines its tones
+// only on its own root, so an undefined one falls through to the next; grey is
+// the final standalone default.
+@function themed($tone, $fallback) {
+  @return var(
+    --sp-#{$tone},
+    var(
+      --sw-#{$tone},
+      var(--sl-#{$tone}, var(--b-#{$tone}, var(--bg-#{$tone}, #{$fallback})))
+    )
+  );
+}
+
+.UIql {
+  // Themeable tokens. Inherit the host component's palette when nested,
+  // otherwise the grey palette — override `--ql-*` to retheme standalone.
+  --ql-bg: #{themed(100, $c-g-100)};
+  --ql-fg: #{themed(700, $c-g-700)};
+  --ql-border: #{themed(300, $c-g-300)};
+  --ql-tip-bg: #{themed(700, $c-g-700)};
+  --ql-tip-fg: #{themed(50, $c-g-50)};
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 1.15em;
+  height: 1.15em;
+  margin-left: 0.35em;
+  top: -0.2rem; // lift the icon slightly above the label baseline
+
+  // border: 1px solid var(--ql-border);
+  border-radius: 50%;
+  background-color: var(--ql-bg);
+  color: var(--ql-fg);
+
+  font-size: 0.8em;
+  font-weight: bold;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: help;
+  user-select: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+
+  &::before {
+    content: "?";
+  }
+
+  &:hover,
+  &:focus {
+    background-color: var(--ql-tip-bg);
+    color: var(--ql-tip-fg);
+    outline: none;
+  }
+
+  // Tooltip bubble — hidden until the icon is hovered or focused.
+  //
+  // Centered above the icon by default. The horizontal shift lives in
+  // `--ql-shift-x` so the alignment modifiers below can retarget it while the
+  // open/close animation keeps using the same `transform`. Width is capped to
+  // the viewport so the bubble never gets wider than the screen.
+  & > .UIql__text {
+    --ql-shift-x: -50%;
+    // Distance from the bubble's side to the arrow when edge-aligned. Kept past
+    // the corner radius so the arrow base sits on the straight edge (no gap).
+    --ql-arrow-inset: 0.9rem;
+
+    position: absolute;
+    bottom: calc(100% + 0.5em);
+    left: 50%;
+    z-index: 10;
+
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(15rem, calc(100vw - 1rem));
+    padding: 0.4rem 0.6rem;
+    border-radius: $border-radius;
+
+    background-color: var(--ql-tip-bg);
+    color: var(--ql-tip-fg);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+
+    font-size: $font-size-base - 0.15;
+    font-weight: normal;
+    line-height: 1.35;
+    text-align: left;
+    white-space: normal;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(var(--ql-shift-x), 0.25em);
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease,
+      visibility 0s linear 0.18s;
+
+    // Arrow pointing down at the icon (centered by default).
+    &::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -0.35rem;
+      border: 0.35rem solid transparent;
+      border-top-color: var(--ql-tip-bg);
+    }
+  }
+
+  // Edge-of-viewport helpers. Apply on the `.UIql` to keep the bubble on
+  // screen — pure CSS can't auto-detect the edge across all browsers, so the
+  // author opts in where needed.
+
+  // Icon near the LEFT edge → open the bubble to the right. Its left edge pins
+  // to the icon (never overshoots the viewport); the arrow is inset past the
+  // corner radius so there is no gap, and still points under the icon.
+  &.UIql--right > .UIql__text {
+    --ql-shift-x: 0;
+    left: 0;
+    right: auto;
+
+    &::after {
+      left: var(--ql-arrow-inset);
+      margin-left: -0.35rem;
+    }
+  }
+
+  // Icon near the RIGHT edge → open the bubble to the left. Right edge pins to
+  // the icon (stays inside the viewport); width is capped to the room on the
+  // left (CSS fallback below, refined by `initQuestionTooltips`).
+  &.UIql--left > .UIql__text {
+    --ql-shift-x: 0;
+    left: auto;
+    right: 0;
+
+    &::after {
+      left: auto;
+      right: var(--ql-arrow-inset);
+      margin-left: 0;
+      margin-right: -0.35rem;
+    }
+  }
+
+  // `:focus` (not `:focus-visible`) so a mouse click keeps the tooltip open
+  // until the user clicks away.
+  &:hover > .UIql__text,
+  &:focus > .UIql__text {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(var(--ql-shift-x), 0);
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease,
+      visibility 0s;
+  }
+}
