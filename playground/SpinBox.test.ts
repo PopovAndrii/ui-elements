@@ -112,6 +112,88 @@ describe("SpinBox decimals / events / lifecycle", () => {
     expect(handler.mock.calls[0][0].detail.value).toBe("6");
   });
 
+  it("setValue clamps, syncs buttons and emits by default", () => {
+    fixture(`data-step="0" data-min="1" data-max="11"`);
+    sp = new SpinBox();
+    const el = document.querySelector<HTMLElement>(".UIsp")!;
+    const handler = vi.fn();
+    input().addEventListener("ui-spinbox-change", handler);
+
+    sp.setValue(el, 99); // above max → clamped
+
+    expect(input().value).toBe("11");
+    expect(btns()[1].disabled).toBe(true); // up disabled at max
+    expect(btns()[0].disabled).toBe(false); // down enabled
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler.mock.calls[0][0].detail.value).toBe("11");
+  });
+
+  it("setValue with { silent: true } sets value and syncs buttons without emitting", () => {
+    fixture(`data-step="0" data-min="1" data-max="11"`);
+    sp = new SpinBox();
+    const el = document.querySelector<HTMLElement>(".UIsp")!;
+    const handler = vi.fn();
+    input().addEventListener("ui-spinbox-change", handler);
+
+    sp.setValue(el, 1, { silent: true }); // at min
+
+    expect(input().value).toBe("1");
+    expect(btns()[0].disabled).toBe(true); // down disabled at min
+    expect(btns()[1].disabled).toBe(false); // up re-enabled
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("setValue flashes by default and skips flash with { flash: false }", () => {
+    fixture(`data-step="0" data-min="1" data-max="11"`);
+    sp = new SpinBox();
+    const el = document.querySelector<HTMLElement>(".UIsp")!;
+
+    sp.setValue(el, 6);
+    expect(el.classList.contains("UIsp--flash")).toBe(true);
+
+    el.classList.remove("UIsp--flash");
+    sp.setValue(el, 7, { flash: false });
+    expect(el.classList.contains("UIsp--flash")).toBe(false);
+  });
+
+  it("silent and flash are independent flags", () => {
+    fixture(`data-step="0" data-min="1" data-max="11"`);
+    sp = new SpinBox();
+    const el = document.querySelector<HTMLElement>(".UIsp")!;
+    const handler = vi.fn();
+    input().addEventListener("ui-spinbox-change", handler);
+
+    // silent, but flash still allowed by design
+    sp.setValue(el, 6, { silent: true, flash: true });
+    expect(handler).not.toHaveBeenCalled();
+    expect(el.classList.contains("UIsp--flash")).toBe(true);
+
+    // quiet bulk fill: no event, no flash
+    el.classList.remove("UIsp--flash");
+    sp.setValue(el, 7, { silent: true, flash: false });
+    expect(handler).not.toHaveBeenCalled();
+    expect(el.classList.contains("UIsp--flash")).toBe(false);
+
+    // event fires, but no flash
+    sp.setValue(el, 8, { flash: false });
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(el.classList.contains("UIsp--flash")).toBe(false);
+  });
+
+  it("refresh() re-syncs buttons for a directly assigned value without emitting", () => {
+    fixture(`data-step="0" data-min="1" data-max="11"`);
+    sp = new SpinBox();
+    const el = document.querySelector<HTMLElement>(".UIsp")!;
+    const handler = vi.fn();
+    input().addEventListener("ui-spinbox-change", handler);
+
+    input().value = "1"; // direct assignment bypassing setValue
+    sp.refresh(el);
+
+    expect(btns()[0].disabled).toBe(true); // down now disabled at min
+    expect(handler).not.toHaveBeenCalled();
+  });
+
   it("destroy() unbinds and scan() re-binds", () => {
     fixture(`data-step="0" data-min="0"`);
     sp = new SpinBox();

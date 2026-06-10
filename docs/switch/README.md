@@ -7,6 +7,7 @@ A toggle switch based on `<input type="checkbox">`. Includes:
 - Flash animation on `setValue`
 - Keyboard controls (Space, arrow keys)
 - Toggle labels (on / off)
+- Optional label tooltip via the themed `.UIql` question icon
 - Accessible (`ARIA` / `A11Y`)
 - Destroy / reinitialize lifecycle
 
@@ -33,6 +34,7 @@ The optional third argument `options`:
 - **Color themes:** `primary`, `danger`, `info`, `success`, `warning`
 - **Size:** `xsm`, `sm`, `lg`
 - **Border radius:** `r-0`, `r-1` (round)
+- **Label placement:** `label-top` (label above the switch; default is to the left)
 
 #### Events
 
@@ -113,6 +115,56 @@ Disable per element or for any ancestor container:
 <!-- disable both -->
 <div class="UIsw ui-no-ripple ui-no-flash" ...>...</div>
 ```
+
+#### Label placement
+
+By default the label sits to the **left** of the switch. Add `label-top` to put
+it **above** instead:
+
+```html
+<div class="UIsw label-top" role="switch" tabindex="0">
+  <label class="UIsw-label" for="sw1">Label</label>
+  <input type="checkbox" id="sw1" hidden>
+  <span class="UIsw-slider"></span>
+  <span class="UIsw-slider__on">on</span>
+  <span class="UIsw-slider__off">off</span>
+</div>
+```
+
+The label is floated above without disturbing the slider, so it works whether or
+not the switch has `on` / `off` indicators.
+
+#### Label tooltip (`.UIql`)
+
+Add a small question-mark icon with a hover/focus tooltip to the label. The icon
+is a CSS-only circle that inherits the switch theme; the hint text lives in the
+inner `<span>`:
+
+```html
+<div class="UIsw lg" role="switch" tabindex="0">
+  <div class="UIsw-label">
+    Label
+    <span class="UIql" tabindex="0" aria-label="Help">
+      <span class="UIql__text" role="tooltip">Your hint goes here.</span>
+    </span>
+  </div>
+  <input type="checkbox" id="idSwitchElement" name="sw1" checked hidden>
+  <span class="UIsw-slider"></span>
+  <span class="UIsw-slider__on">on</span>
+  <span class="UIsw-slider__off">off</span>
+</div>
+```
+
+The label sits before the slider, so the `on` / `off` indicators stay anchored
+to the right as usual. `tabindex="0"` lets the tooltip open on keyboard focus,
+and a mouse click keeps it open until you click away. Inside a colored switch
+(`.danger`, `.info`, …) the circle and bubble follow that color via the `--sw-*`
+variables; override the `--ql-*` custom properties (`--ql-bg`, `--ql-fg`,
+`--ql-border`, `--ql-tip-bg`, `--ql-tip-fg`) to retheme directly.
+
+For an icon near a viewport edge, add `.UIql--right` (opens to the right, for
+icons near the left edge) or `.UIql--left` (opens to the left, for icons near
+the right edge) so the bubble stays on screen.
 
 #### Disabled
 

@@ -5,6 +5,7 @@
 @use "spin-box";
 @use "select";
 @use "switch";
+@use "question-label";
 
 // Zero-config default theme: light palette at :root so the components render
 // correctly with only style.css loaded and no data-theme set. Explicit themes

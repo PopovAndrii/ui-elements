@@ -7,7 +7,9 @@
   <div style="display:flex; gap:1rem;">
     <div class="UIsp lg r-0" id="mySpinbox" data-step="4" data-min="1" data-max="0" role="spinbutton" tabindex="0"
       aria-label="Numeric input">
-      <div class="UIsp-label">min=1 max=0 step=4 input=0</div>
+      <div class="UIsp-label">min=1 max=0 step=4 input=0<span class="UIql" tabindex="0" aria-label="Help"><span
+            class="UIql__text" role="tooltip">Use + / − or type a value. max=0 means
+            there is no upper limit.</span></span></div>
       <button class="UIsp__btn" type="button" aria-label="Decrease value">
         <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16">
           <path d="M1 7h14v2H1" />
@@ -82,8 +84,8 @@
         </svg>
       </button>
     </div>
-    <div class="UIsp sm r-round" data-step="5" data-min="1.02" data-max="15" role="spinbutton" tabindex="0"
-      aria-label="Numeric input">
+    <div class="UIsp sm r-round" data-step="5" data-min="1.02" data-max="15" data-disabled role="spinbutton"
+      tabindex="0" aria-label="Numeric input">
       <div class="UIsp-label">min 1.02 max 15 step 5</div>
       <button class="UIsp__btn" type="button" aria-label="Decrease value">
         <svg width="0.75em" height="0.75em" fill="currentColor" viewBox="0 0 16 16">
@@ -132,6 +134,9 @@
     </div>
     <div class="UIsp sm danger" data-step="5" data-min="1.02" data-max="15" role="spinbutton" tabindex="0"
       aria-label="Numeric input">
+      <div class="UIsp-label">min=1.02000<span class="UIql" tabindex="0" aria-label="Help"><span class="UIql__text"
+            role="tooltip">This icon sits near the right edge — initQuestionTooltips() flips
+            the bubble left automatically to keep it on screen.</span></span></div>
       <button class="UIsp__btn" type="button" aria-label="Decrease value">
         <svg width="0.75em" height="0.75em" fill="currentColor" viewBox="0 0 16 16">
           <path d="M1 7h14v2H1" />
@@ -176,7 +181,7 @@
         </svg>
       </button>
     </div>
-    <div class="UIsp sm info" data-step="2" data-min="0.2" data-max="1" role="spinbutton" tabindex="0"
+    <div class="UIsp sm info" data-step="2" data-min="0.2" data-max="1" data-disabled role="spinbutton" tabindex="0"
       aria-label="Numeric input">
       <button class="UIsp__btn" type="button" aria-label="Decrease value">
         <svg width="0.75em" height="0.75em" fill="currentColor" viewBox="0 0 16 16">

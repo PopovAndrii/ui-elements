@@ -10,6 +10,7 @@ Lightweight TypeScript UI component library — **SpinBox**, **Select** (with se
 - SPA-friendly lifecycle: idempotent `scan()`, optional root scoping and `MutationObserver` auto re-scan, teardown-only `destroy()`
 - Custom DOM events + programmatic `setValue`
 - Ripple and flash animations (opt-out per element)
+- Themed label tooltip (`.UIql`) with optional viewport-aware auto-flip
 - Ships as ES, CJS and UMD bundles with type declarations
 
 ## Components
@@ -285,6 +286,52 @@ Opt out per element or for any ancestor container:
 <body class="ui-no-ripple ui-no-flash">
 ```
 
+## Label tooltip (`.UIql`)
+
+A small question-mark icon with a hover/focus tooltip you can drop into any
+component label. It's pure CSS — the visible hint text lives in the inner
+`<span>`:
+
+```html
+<div class="UIsp-label">
+  Amount
+  <span class="UIql" tabindex="0" aria-label="Help">
+    <span class="UIql__text" role="tooltip">Your hint goes here.</span>
+  </span>
+</div>
+```
+
+- **Themed automatically** — nested in any component (spin box, switch, select,
+  button, button-group) the circle and bubble inherit that component's color;
+  standalone they fall back to grey. Override the `--ql-*` custom properties
+  (`--ql-bg`, `--ql-fg`, `--ql-border`, `--ql-tip-bg`, `--ql-tip-fg`) to retheme.
+- **Opens on hover and keyboard focus**, and a mouse click keeps it open until
+  you click away (`tabindex="0"` is required for the focus/click behavior).
+- **Stays on screen** — the bubble is capped to the viewport width. Near a
+  viewport edge, add `.UIql--right` (opens right, for icons near the left edge)
+  or `.UIql--left` (opens left, for icons near the right edge).
+
+### Auto-flip the tooltip (optional)
+
+To place those edge modifiers automatically, call `initQuestionTooltips()`
+**once**. It attaches one delegated listener pair to a root (`document` by
+default), so every `.UIql` — including ones added to the DOM later — is handled
+with no per-element wiring. Before a tooltip opens it measures the room on each
+side, flips the bubble inward if needed, and caps its width to the available
+space (re-adapting on resize):
+
+```js
+import { initQuestionTooltips } from "@popovandrii/ui-elements";
+
+const teardown = initQuestionTooltips(); // whole page
+// initQuestionTooltips(myDialog);       // or scope to a container
+// teardown();                           // remove the listeners
+```
+
+It's optional — the CSS works on its own; the helper just sets the modifiers for
+you (pure CSS can't detect the viewport edge across all browsers). With the UMD
+build it's `UiElements.initQuestionTooltips()`.
+
 ## Usage without a bundler (NodeJS + Express, UMD)
 
 Serve the package's `dist` folder as static assets:
@@ -325,6 +372,8 @@ examples:
 - [Switch](docs/switch/README.md) — toggle based on `<input type="checkbox">`
 - [ButtonGroup (radio)](docs/button-group-radio/README.md) — radio group styled as buttons
 - [Button](docs/button/README.md) — styled button / link with event dispatch
+
+The shared [label tooltip (`.UIql`)](#label-tooltip-uiql) works with any of them.
 
 <p align="center">
   <img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/button-group-UI.png" alt="ButtonGroup Preview" width="700">

@@ -4,6 +4,7 @@
   --sw-50: #{$c-g-50};
   --sw-100: #{$c-g-100};
   --sw-300: #{$c-g-300};
+  --sw-500: #{$c-g-500};
   --sw-700: #{$c-g-700};
   --sw-950: #{$c-g-950};
 
@@ -21,7 +22,7 @@
     }
   }
 
-  & > input[type="checkbox"] {
+  &>input[type="checkbox"] {
     display: none;
   }
 
@@ -43,11 +44,9 @@
       position: absolute;
       inset: 0;
       border-radius: inherit;
-      background: radial-gradient(
-        circle at center,
-        var(--sw-700) 0%,
-        transparent 60%
-      );
+      background: radial-gradient(circle at center,
+          var(--sw-700) 0%,
+          transparent 60%);
       opacity: 0;
       transform: scale(0);
       pointer-events: none;
@@ -73,8 +72,8 @@
       border-color: var(--sw-50); // border _on
       color: var(--sw-300);
 
-      & ~ .UIsw-slider__on,
-      & ~ .UIsw-slider__off {
+      &~.UIsw-slider__on,
+      &~.UIsw-slider__off {
         color: var(--sw-300);
         transition: color 0.4s ease;
       }
@@ -100,7 +99,7 @@
   }
 
   &.UIsw--flash {
-    & > .UIsw-slider {
+    &>.UIsw-slider {
       --flash-start: var(--sw-50);
       --flash-mid: var(--sw-700);
       --flash-end: var(--sw-950);
@@ -109,18 +108,43 @@
   }
 
   &[aria-disabled="true"] {
-    opacity: 0.5;
     pointer-events: none;
     cursor: not-allowed;
+
+    &>input[type="checkbox"]:checked~.UIsw-slider {
+      &::before {
+        background-color: var(--sw-300);
+      }
+
+      border-color: var(--sw-50);
+    }
   }
 
   &:has(> input:disabled) {
-    opacity: 0.5;
     pointer-events: none;
     cursor: not-allowed;
+
+    &>.UIsw-label {
+      color: var(--sw-300);
+    }
+
+    &>span {
+      color: var(--sw-300);
+      border-color: var(--sw-50);
+      background-color: var(--sw-50);
+
+      &::before {
+        background-color: var(--sw-100);
+      }
+    }
+
+    &>.UIsw-slider__on,
+    &>.UIsw-slider__off {
+      background-color: transparent;
+    }
   }
 
-  & > input[type="checkbox"]:checked ~ .UIsw-slider {
+  &>input[type="checkbox"]:checked~.UIsw-slider {
     background-color: var(--sw-100);
     border-color: var(--sw-700);
 
@@ -135,17 +159,13 @@
   }
 
   &:has(.UIsw-slider__on:hover, .UIsw-slider__off:hover) .UIsw-slider,
-  &
-    > input[type="checkbox"]:checked:has(
-      ~ .UIsw-slider__on:hover,
-      ~ .UIsw-slider__off:hover
-    )
-    ~ .UIsw-slider {
+  &>input[type="checkbox"]:checked:has(~ .UIsw-slider__on:hover,
+    ~ .UIsw-slider__off:hover)~.UIsw-slider {
     border-color: var(--sw-50); // border hover text _on _off
   }
 
   &.lg {
-    & > .UIsw-slider {
+    &>.UIsw-slider {
       width: $h-base + 3.5;
       height: $h-lg;
 
@@ -156,17 +176,17 @@
       }
     }
 
-    & > .UIsw-slider__on {
+    &>.UIsw-slider__on {
       font-size: $font-size-base + 0.2;
       right: $h-lg + 0.8;
     }
 
-    & > .UIsw-slider__off {
+    &>.UIsw-slider__off {
       font-size: $font-size-base + 0.2;
       right: 1rem;
     }
 
-    & > input[type="checkbox"]:checked ~ .UIsw-slider::before {
+    &>input[type="checkbox"]:checked~.UIsw-slider::before {
       transform: translateX($h-lg);
     }
   }
@@ -174,7 +194,7 @@
   &.sm {
     gap: 1rem;
 
-    & > .UIsw-slider {
+    &>.UIsw-slider {
       width: $h-base + 1.5;
       height: $h-sm;
 
@@ -185,17 +205,17 @@
       }
     }
 
-    & > .UIsw-slider__on,
-    & > .UIsw-slider__off {
+    &>.UIsw-slider__on,
+    &>.UIsw-slider__off {
       font-size: $font-size-base - 0.1;
       right: $h-base;
     }
 
-    & > .UIsw-slider__off {
+    &>.UIsw-slider__off {
       right: 0.6rem;
     }
 
-    & > input[type="checkbox"]:checked ~ .UIsw-slider::before {
+    &>input[type="checkbox"]:checked~.UIsw-slider::before {
       transform: translateX($h-sm);
     }
   }
@@ -203,7 +223,7 @@
   &.xsm {
     gap: 0.5rem;
 
-    & > .UIsw-slider {
+    &>.UIsw-slider {
       width: $h-sm;
       height: $h-xsm;
 
@@ -214,23 +234,23 @@
       }
     }
 
-    & > .UIsw-slider__on,
-    & > .UIsw-slider__off {
+    &>.UIsw-slider__on,
+    &>.UIsw-slider__off {
       font-size: $font-size-base - 0.4;
       right: 1.2rem;
     }
 
-    & > .UIsw-slider__off {
+    &>.UIsw-slider__off {
       right: 0.3rem;
     }
 
-    & > input[type="checkbox"]:checked ~ .UIsw-slider::before {
+    &>input[type="checkbox"]:checked~.UIsw-slider::before {
       transform: translateX($h-xsm);
     }
   }
 
   &.r-0 {
-    & > .UIsw-slider {
+    &>.UIsw-slider {
       border-radius: 0;
 
       &::before {
@@ -240,12 +260,26 @@
   }
 
   &.r-1 {
-    & > .UIsw-slider {
+    &>.UIsw-slider {
       border-radius: $border-radius;
 
       &::before {
         border-radius: $border-radius;
       }
+    }
+  }
+
+  // Label on top (default: label on the left). The label is taken out of flow
+  // and floated above, so the slider stays the only in-flow child — that keeps
+  // the on/off indicators anchored to it and working, unlike a column layout.
+  &.label-top {
+    margin-top: 1.5rem;
+
+    &>.UIsw-label {
+      position: absolute;
+      left: 0;
+      bottom: calc(100% + 0.25rem);
+      white-space: nowrap;
     }
   }
 
@@ -288,7 +322,7 @@
     --sw-700: #{$c-w-700};
     --sw-950: #{$c-w-950};
 
-    & > .UIsw-slider__off {
+    &>.UIsw-slider__off {
       color: var(--sw-300);
     }
   }

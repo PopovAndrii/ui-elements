@@ -5,7 +5,8 @@ A numeric input with increment/decrement buttons. Includes:
 - Configurable decimal precision via `data-decimals` (legacy: `data-step`)
 - Accelerated increment when `Shift` key held
 - Direct input with value validation
-- `setValue` method for programmatic value setting
+- `setValue` method for programmatic value setting (independent `silent` / `flash` options)
+- `refresh` method to re-sync the + / − buttons to the current value
 - Click ripple animation on + / − buttons
 - Flash animation on `setValue`
 - Keyboard navigation (arrow keys)
@@ -100,13 +101,96 @@ The first call configures the manager (same arguments as the constructor); later
 
 #### setValue
 
-Triggers a flash animation across the buttons and input.
+Sets the value, clamping it to `data-min` / `data-max` and keeping the + / −
+buttons in sync. By default it also emits `ui-spinbox-change` and triggers a
+flash animation across the buttons and input.
 
 ```javascript
 const sp = new SpinBox();
 const el = document.getElementById("mySpinbox");
 sp.setValue(el, 3.1415);
 ```
+
+Two independent options control the side-effects:
+
+| Option   | Default | Effect when set                                          |
+| -------- | ------- | -------------------------------------------------------- |
+| `silent` | `false` | `true` → does **not** emit `ui-spinbox-change`           |
+| `flash`  | `true`  | `false` → skips the flash animation (suppress by design) |
+
+```javascript
+// no event, but still flashes
+sp.setValue(el, 3.1415, { silent: true });
+
+// emits the event, but no flash
+sp.setValue(el, 3.1415, { flash: false });
+
+// quiet bulk fill from data: no event, no flash
+sp.setValue(el, 3.1415, { silent: true, flash: false });
+```
+
+#### refresh
+
+Re-syncs the + / − buttons (and aria) to the input's current value without
+changing it or emitting any event. Handy after assigning `input.value` directly,
+bypassing `setValue`:
+
+```javascript
+input.value = "5";
+sp.refresh(el); // recompute disabled state of + / − from the new value
+```
+
+#### Label tooltip (`.UIql`)
+
+Add a small question-mark icon with a hover/focus tooltip to a label. The icon
+is a CSS-only circle that inherits the element's theme; the hint text lives in
+the inner `<span>`:
+
+```html
+<div class="UIsp-label">
+  Amount
+  <span class="UIql" tabindex="0" aria-label="Help">
+    <span class="UIql__text" role="tooltip">Your hint goes here.</span>
+  </span>
+</div>
+```
+
+`tabindex="0"` lets the tooltip open on keyboard focus, and a mouse click keeps
+it open until you click away. Nested in any themed component (spin box, switch,
+select, button, button-group) the circle and bubble inherit that component's
+color — inside a colored variant (`.danger`, `.info`, …) they follow it; outside
+a themed host they fall back to grey. Retheme directly by overriding the
+`--ql-*` custom properties (`--ql-bg`, `--ql-fg`, `--ql-border`, `--ql-tip-bg`,
+`--ql-tip-fg`).
+
+**Keeping it on screen.** The bubble is centered above the icon and never wider
+than the viewport. For an icon close to a viewport edge, two alignment
+modifiers make it open inward instead of overflowing (the arrow follows):
+
+```html
+<!-- icon near the LEFT edge → bubble opens to the right -->
+<span class="UIql UIql--right" tabindex="0">…</span>
+
+<!-- icon near the RIGHT edge → bubble opens to the left -->
+<span class="UIql UIql--left" tabindex="0">…</span>
+```
+
+**Auto-flip (optional).** Instead of placing the modifiers by hand, call
+`initQuestionTooltips()` once. It attaches delegated listeners to a root
+(`document` by default) and, just before a tooltip opens, measures it and
+toggles the right modifier if it would overflow — covering every `.UIql`,
+including ones added later, with no per-element wiring:
+
+```js
+import { initQuestionTooltips } from "@popovandrii/ui-elements";
+
+const teardown = initQuestionTooltips(); // whole page
+// initQuestionTooltips(myDialog);       // or scope to a container
+// teardown();                           // remove the listeners
+```
+
+It's optional — the CSS modifiers work on their own; the helper just sets them
+automatically (pure CSS can't detect the viewport edge across all browsers).
 
 #### Animations
 
