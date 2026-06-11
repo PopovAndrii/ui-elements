@@ -551,7 +551,10 @@ export class Select {
 
   static closeAll(map: SelectorMap) {
     document.querySelectorAll<HTMLElement>(`.${map.main}`).forEach((e) => {
-      const optionsList = e.querySelector<HTMLElement>(`.${map.optionsList}`)!;
+      const optionsList = e.querySelector<HTMLElement>(`.${map.optionsList}`);
+      // Malformed select without an options list: skip it instead of letting
+      // one bad element break closing for the whole page.
+      if (!optionsList) return;
       optionsList.hidden = true;
       e.setAttribute("aria-expanded", "false");
     });

@@ -17,7 +17,7 @@ describe("Select", () => {
         <li class="UIselect-options__search" role="search">
           <input type="text" value="">
         </li>
-        <li class="UIselect-options__items" aria-hidden="true">
+        <li class="UIselect-options__items" role="presentation">
           <ul>
             <li role="option" data-value="1">Apple</li>
             <li role="option" data-value="2">Banana</li>
@@ -200,6 +200,23 @@ describe("Select", () => {
 
     expect(options.hidden).toBe(false);
     expect(handler).not.toHaveBeenCalled();
+  });
+
+  // Regression: closeAll() non-null-asserted the options list for every
+  // .UIselect in the document — one malformed select made every outside
+  // click (and every toggle) throw a TypeError.
+  it("closeAll() skips a malformed select without an options list (regression)", () => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      '<div class="UIselect" id="broken"></div>',
+    );
+
+    const { selected, options } = refs();
+    expect(() => selected.click()).not.toThrow(); // toggle runs closeAll too
+    expect(options.hidden).toBe(false);
+
+    expect(() => document.body.click()).not.toThrow();
+    expect(options.hidden).toBe(true);
   });
 
   it("setValue() updates the selected label and hidden input", () => {
