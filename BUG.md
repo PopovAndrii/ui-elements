@@ -42,12 +42,18 @@ reached), so the timer cannot run away. Both buttons are wired through one
 crossed onto the button's own `<svg>` icon, cancelling the hold mid-press;
 `mouseleave` covers actually leaving the button. Covered by 4 fake-timer tests.
 
-## 🟠 ButtonGroup: clicking a disabled option marks it checked
+## ✅ 🟠 ButtonGroup: clicking a disabled option marks it checked — FIXED
 
-The label (`.UIbg-btn`) click handler unconditionally sets `aria-checked="true"` and
-focuses the button; the disabled `<input>` never fires, so the visual/ARIA state
-desyncs from the real value. CSS shows `cursor: not-allowed` on
+The label (`.UIbg-btn`) click handler unconditionally set `aria-checked="true"` and
+focused the button; the disabled `<input>` never fires, so the visual/ARIA state
+desynced from the real value. CSS shows `cursor: not-allowed` on
 `:disabled + .UIbg-btn` but does not block pointer events.
+
+**Fixed:** the label click handler now resolves its paired input by index and bails
+out when it is disabled (or missing) — no aria/tabindex/focus/ripple changes, the
+current selection stays intact. The `inputs` NodeList is also declared before the
+button handlers now (it used to be declared ~30 lines below the closures that read
+it). Covered by 2 regression tests.
 
 ## 🟠 Select: keyboard navigation ignores search filtering and current selection
 

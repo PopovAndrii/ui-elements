@@ -122,19 +122,21 @@ export class ButtonGroup {
       if (group.dataset.uibgBound) return; // already bound → skip (no double-bind)
       group.dataset.uibgBound = "1";
 
+      const inputs = group.querySelectorAll<HTMLInputElement>(
+        `.${this.selectors.input}`,
+      );
+
       // Save original disabled state on first init, restore on re-init
-      group
-        .querySelectorAll<HTMLInputElement>(`.${this.selectors.input}`)
-        .forEach((input) => {
-          if (!input.hasAttribute("data-originally-disabled")) {
-            input.setAttribute(
-              "data-originally-disabled",
-              String(input.disabled),
-            );
-          }
-          input.disabled =
-            input.getAttribute("data-originally-disabled") === "true";
-        });
+      inputs.forEach((input) => {
+        if (!input.hasAttribute("data-originally-disabled")) {
+          input.setAttribute(
+            "data-originally-disabled",
+            String(input.disabled),
+          );
+        }
+        input.disabled =
+          input.getAttribute("data-originally-disabled") === "true";
+      });
       group.removeAttribute("aria-disabled");
 
       const checkedInput = group.querySelector<HTMLInputElement>(
@@ -151,10 +153,16 @@ export class ButtonGroup {
         `.${this.selectors.btn}`,
       );
 
-      btns.forEach((btn) => {
+      btns.forEach((btn, btnIndex) => {
         btn.addEventListener(
           "click",
           () => {
+            // A disabled option's input never fires its own click, so marking
+            // the label checked here would desync aria/visual state from the
+            // real value — bail out instead.
+            const input = inputs[btnIndex];
+            if (!input || input.disabled) return;
+
             btns.forEach((b) => {
               b.setAttribute("aria-checked", "false");
               b.setAttribute("tabindex", "-1");
@@ -204,11 +212,6 @@ export class ButtonGroup {
           { signal },
         );
       });
-
-      // inputs
-      const inputs = group.querySelectorAll<HTMLInputElement>(
-        `.${this.selectors.input}`,
-      );
 
       // init
       inputs.forEach((input, index) => {

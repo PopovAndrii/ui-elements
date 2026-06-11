@@ -64,6 +64,39 @@ describe("ButtonGroup", () => {
     }
   });
 
+  // Regression: the label click handler used to mark a disabled option
+  // aria-checked="true" even though its input never fires — visual/ARIA
+  // state desynced from the real value.
+  it("clicking a disabled option's label does not mark it checked", () => {
+    const handler = vi.fn();
+    group().addEventListener("ui-button-group-change", handler);
+    const label3 = document.querySelector<HTMLLabelElement>('label[for="r3"]')!;
+
+    label3.click();
+
+    expect(label3.getAttribute("aria-checked")).toBe("false");
+    expect(input("r3").checked).toBe(false);
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("clicking a disabled option keeps the current selection intact", () => {
+    const label1 = document.querySelector<HTMLLabelElement>('label[for="r1"]')!;
+    const label3 = document.querySelector<HTMLLabelElement>('label[for="r3"]')!;
+
+    label1.click(); // select "One"
+    expect(label1.getAttribute("aria-checked")).toBe("true");
+
+    const handler = vi.fn();
+    group().addEventListener("ui-button-group-change", handler);
+
+    label3.click(); // disabled option
+
+    expect(label1.getAttribute("aria-checked")).toBe("true"); // unchanged
+    expect(label3.getAttribute("aria-checked")).toBe("false");
+    expect(input("r3").checked).toBe(false);
+    expect(handler).not.toHaveBeenCalled();
+  });
+
   it("destroy() unbinds and scan() re-binds", () => {
     expect(group().dataset.uibgBound).toBe("1");
     bg.destroy();
