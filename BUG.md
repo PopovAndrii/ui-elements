@@ -55,11 +55,22 @@ current selection stays intact. The `inputs` NodeList is also declared before th
 button handlers now (it used to be declared ~30 lines below the closures that read
 it). Covered by 2 regression tests.
 
-## 🟠 Select: keyboard navigation ignores search filtering and current selection
+## ✅ 🟠 Select: keyboard navigation ignores search filtering and current selection — FIXED
 
-`itemArrow`'s `index` starts at `-1` instead of the currently selected item, and the
-navigated list is filtered only by `excludedItems` — items hidden by the search box
-(`li.hidden`) still participate in ArrowUp/ArrowDown cycling.
+`itemArrow`'s `index` was a persistent counter starting at `-1`, so navigation always
+restarted from the first option instead of the current selection (set by click,
+markup default or `setValue`), and the navigated list was filtered only by
+`excludedItems` — items hidden by the search box (`li.hidden`) still participated in
+ArrowUp/ArrowDown cycling.
+
+**Fixed:** the position is now derived on every keydown from the `aria-selected` item
+within the *visible* list (excluded + search-hidden items are skipped), so arrows
+continue from the actual selection and survive clicks/`setValue`/filter changes.
+Enter semantics keyed on the real `optionsList.hidden` state: closed → open the list
+(never re-commits the old value), open → commit the highlighted option. The
+ArrowDown open-check also uses `optionsList.hidden` now — the old
+`aria-expanded === "false"` check failed on a never-opened select where the attribute
+was unset, leaving the list closed while navigating. Covered by 4 regression tests.
 
 ## 🟠 Playground switch.html: duplicate ids
 

@@ -142,6 +142,66 @@ describe("Select", () => {
     expect(focusSpy).not.toHaveBeenCalled(); // focus not yanked into search
   });
 
+  const key = (root: HTMLElement, k: string) =>
+    root.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
+
+  // Regression: the arrow index was a persistent counter starting at -1, so
+  // navigation always restarted from the first option instead of continuing
+  // from the current selection (set by click, markup default or setValue).
+  it("arrow navigation continues from the current selection", () => {
+    const { root, selected, items } = refs();
+
+    const banana = items.find((li) => li.dataset.value === "2")!;
+    banana.click(); // select "Banana" (closes the list)
+
+    key(root, "ArrowDown"); // reopens and moves from Banana
+
+    expect(selected.textContent).toBe("Cherry");
+    expect(
+      items.find((li) => li.dataset.value === "3")!.getAttribute(
+        "aria-selected",
+      ),
+    ).toBe("true");
+  });
+
+  // Regression: items hidden by the search filter still participated in
+  // ArrowUp/ArrowDown cycling — invisible options got "selected".
+  it("arrow navigation skips items hidden by the search filter", () => {
+    const { root, selected, search } = refs();
+
+    selected.click(); // open
+    search.value = "ban";
+    search.dispatchEvent(new Event("input")); // only "Banana" stays visible
+
+    key(root, "ArrowDown");
+
+    expect(selected.textContent).toBe("Banana");
+  });
+
+  it("Enter commits the arrow-highlighted option and closes the list", () => {
+    const { root, options } = refs();
+    const handler = vi.fn();
+    root.addEventListener("ui-select-change", handler);
+
+    key(root, "ArrowDown"); // opens, moves Cherry → Apple
+    key(root, "Enter");
+
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler.mock.calls[0][0].detail.value).toBe("1");
+    expect(options.hidden).toBe(true);
+  });
+
+  it("Enter on a closed select opens the list without re-emitting", () => {
+    const { root, options } = refs();
+    const handler = vi.fn();
+    root.addEventListener("ui-select-change", handler);
+
+    key(root, "Enter");
+
+    expect(options.hidden).toBe(false);
+    expect(handler).not.toHaveBeenCalled();
+  });
+
   it("setValue() updates the selected label and hidden input", () => {
     const { root } = refs();
     const input = root.querySelector(

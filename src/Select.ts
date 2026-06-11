@@ -338,8 +338,6 @@ export class Select {
     if (this.itemArrowInitialized.has(e)) return; // already hung
     this.itemArrowInitialized.add(e);
 
-    let index: number = -1;
-
     const mainBtnText: string = selected.textContent
       ? selected.textContent
       : "";
@@ -362,64 +360,72 @@ export class Select {
         if (search) search.focus();
 
         const rawItems: HTMLElement[] = Array.from(
-          optionsList.querySelectorAll(`.${this.selectors.optionsList} ul li`),
+          optionsList.querySelectorAll(`.${this.selectors.items} ul li`),
         );
 
+        // Navigate only over real options: dividers etc. are excluded and
+        // items hidden by the search filter are skipped.
         const items: HTMLElement[] = this.filterExcluded(
           rawItems,
           this.selectors.excludedItems,
-        );
+        ).filter((item) => !item.hidden);
 
         const len = items.length;
 
         if (len === 0) return;
 
+        // Derive the position from the current aria-selected item instead of
+        // a persistent counter — navigation starts from the actual selection
+        // and survives clicks, setValue and filter changes. -1 = none visible.
+        const current = items.findIndex(
+          (item) => item.getAttribute("aria-selected") === "true",
+        );
+
+        // Preview-select the item at `index`: label, aria and scroll. The
+        // stale aria-selected is cleared on all items (a filtered-out one may
+        // still carry it).
+        const moveTo = (index: number) => {
+          const item = items[index];
+          selected.textContent = item.textContent;
+          rawItems.forEach((it) => it.removeAttribute("aria-selected"));
+          item.setAttribute("aria-selected", "true");
+          e.setAttribute(
+            "aria-activedescendant",
+            item.id || `${this.selectors.idPrefix}${index}`,
+          );
+          item.scrollIntoView({ block: "nearest" });
+        };
+
         if (el.key === "ArrowDown") {
           el.preventDefault();
 
-          // arrow on collapse block
-          if (e.getAttribute("aria-expanded") === "false") {
+          // arrow on a collapsed block opens it (checked via the actual
+          // hidden state — aria-expanded is unset before the first toggle)
+          if (optionsList.hidden) {
             this.toggle(e, optionsList);
           }
 
-          index = (index + 1) % len;
-
-          selected.textContent = items[index].textContent;
-          items.forEach((el) => el.removeAttribute("aria-selected"));
-          items[index].setAttribute("aria-selected", "true");
-
-          const id = items[index].id || `${this.selectors.idPrefix}${index}`;
-
-          e.setAttribute("aria-activedescendant", id);
-
-          items[index].scrollIntoView({ block: "nearest" });
+          moveTo((current + 1) % len);
         } else if (el.key === "ArrowUp") {
           el.preventDefault();
-          index = (index - 1 + len) % len;
 
-          selected.textContent = items[index].textContent;
-          items.forEach((el) => el.removeAttribute("aria-selected"));
-          items[index].setAttribute("aria-selected", "true");
-
-          const id = items[index].id || `${this.selectors.idPrefix}${index}`;
-
-          e.setAttribute("aria-activedescendant", id);
-
-          items[index].scrollIntoView({ block: "nearest" });
+          moveTo(current <= 0 ? len - 1 : current - 1);
         } else if (el.key === "Enter") {
           el.preventDefault();
 
-          if (index >= 0) {
-            selected.textContent = items[index].textContent;
+          if (optionsList.hidden) {
+            // closed: Enter opens the list, never re-commits the old value
+            this.toggle(e, optionsList);
+          } else if (current >= 0) {
+            // open: commit the highlighted option
+            const item = items[current];
+            selected.textContent = item.textContent;
+            e.setAttribute(
+              "aria-activedescendant",
+              item.id || `${this.selectors.idPrefix}${current}`,
+            );
 
-            items.forEach((el) => el.removeAttribute("aria-selected"));
-            items[index].setAttribute("aria-selected", "true");
-
-            const id = items[index].id || `${this.selectors.idPrefix}${index}`;
-
-            e.setAttribute("aria-activedescendant", id);
-
-            input.value = String(items[index].dataset.value);
+            input.value = String(item.dataset.value);
 
             this.customEvent(e, input.value);
 
