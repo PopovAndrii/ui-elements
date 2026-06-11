@@ -72,23 +72,33 @@ ArrowDown open-check also uses `optionsList.hidden` now — the old
 `aria-expanded === "false"` check failed on a never-opened select where the attribute
 was unset, leaving the list closed while navigating. Covered by 4 regression tests.
 
-## 🟠 Playground switch.html: duplicate ids
+## ✅ 🟠 Playground switch.html: duplicate ids — FIXED
 
-`ch1`–`ch4` and `label-ch0`–`label-ch2` each appear twice. Invalid HTML; `<label for>`
-binds only to the first match and `Switch.setValue("ch3", …)` toggles more than one
-switch.
+The color-variant rows reused `ch0`–`ch4` and `label-ch0`–`label-ch2` up to seven
+times each. Invalid HTML; `<label for>` binds only to the first match and
+`Switch.setValue("ch3", …)` toggled more than one switch.
 
-## 🟠 Playground select.html: options hidden from assistive tech
+**Fixed:** rows 2–7 renumbered with per-row prefixes (`r2-ch0` … `r7-ch4`,
+`r2-label-ch0` …); every id on the page is unique now (verified with `uniq -d`).
+Row 1 and the `firstId` demo hook are unchanged.
 
-The wrapper `<li class="UIselect-options__items" aria-hidden="true">` contains every
+## ✅ 🟠 Playground select.html: options hidden from assistive tech — FIXED
+
+The wrapper `<li class="UIselect-options__items" aria-hidden="true">` contained every
 `role="option"`; `aria-hidden` on an ancestor removes them from the accessibility
 tree, contradicting the `role="listbox"` + `aria-activedescendant` pattern.
 
-## 🟡 Select: closeAll() crashes on a malformed select
+**Fixed:** the wrapper is `role="presentation"` now (structural, not hidden) in
+`playground/components/select.html`, `docs/select/README.md` and the test markup.
+Decorative `.divider` items keep `aria-hidden="true"` — that usage is correct.
 
-`closeAll` non-null-asserts `optionsList` for every `.UIselect` in the document on
-every outside click; a single select without `.UIselect-options` throws a `TypeError`
-for the whole page.
+## ✅ 🟡 Select: closeAll() crashes on a malformed select — FIXED
+
+`closeAll` non-null-asserted `optionsList` for every `.UIselect` in the document on
+every outside click (and every `toggle`); a single select without
+`.UIselect-options` threw a `TypeError` for the whole page.
+
+**Fixed:** a missing options list is skipped. Covered by a regression test.
 
 ## 🟡 Switch: no Space/Enter keyboard toggle
 
@@ -106,11 +116,18 @@ declared ~30 lines later (works only because handlers run after `scan()` complet
 The click handler always calls `preventDefault()` for `A` tags, yet `setValue()`
 writes `href`, implying navigation should work.
 
-## 🟡 Playground buttongroup.html: wrong/missing radiogroup role
+## ✅ 🟡 Playground buttongroup.html: wrong/missing radiogroup role — FIXED
 
-One group uses invalid `role="radio-group"` (correct token: `radiogroup`), the rest
-use `role="group"` — while the TS assigns `role="radio"` to the buttons, which
+One group used invalid `role="radio-group"` (correct token: `radiogroup`), the rest
+used `role="group"` — while the TS assigns `role="radio"` to the buttons, which
 requires a `radiogroup` ancestor.
+
+**Fixed:** all six demo containers (and the example in
+`docs/button-group-radio/README.md`) use `role="radiogroup"` with non-empty
+`aria-label`s. Also fixed two radio `name` collisions found along the way: the
+success and warning groups shared `name="btnradio5"` (selecting in one natively
+deselected the other), and `btncheck16` had a typo `name="btnradio16"` isolating it
+from its own group.
 
 ## 🟡 Playground ComponentManager: init/destroy listeners stack on every re-init
 

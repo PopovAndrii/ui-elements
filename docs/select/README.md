@@ -143,7 +143,7 @@ Add `data-disabled` to permanently disable an element (survives reinitialize):
     <li class="UIselect-options__search" role="search">
       <input type="text" value="" aria-label="Search options">
     </li>
-    <li class="UIselect-options__items" aria-hidden="true">
+    <li class="UIselect-options__items" role="presentation">
       <ul role="group">
         <li role="option" data-value="1">Option 1</li>
         <li role="option" data-value="2">Option 2</li>
@@ -165,7 +165,7 @@ Add `data-disabled` to permanently disable an element (survives reinitialize):
   <span class="UIselect-selected">Select</span>
   <input type="hidden" name="">
   <ul class="UIselect-options" hidden>
-    <li class="UIselect-options__items" aria-hidden="true">
+    <li class="UIselect-options__items" role="presentation">
       <ul role="group">
         <li role="option" data-value="1">Option 1</li>
         <li role="option" data-value="2">Option 2</li>

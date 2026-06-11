@@ -128,7 +128,7 @@ Individual radio items can be disabled via the `disabled` attribute on the input
 #### Example
 
 ```html
-<div class="UIbg danger lg border" id="myButtonGroup" role="group" aria-label="Large radio group">
+<div class="UIbg danger lg border" id="myButtonGroup" role="radiogroup" aria-label="Large radio group">
   <input type="radio" class="UIbg-input" name="btnradio1" id="btncheck1" value="btncheck1">
   <label class="UIbg-btn" for="btncheck1">Radio 1</label>
 
