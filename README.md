@@ -415,10 +415,15 @@ npm publish --access public
 npm info @popovandrii/ui-elements@latest
 ```
 
+`npm publish` runs the `prepublishOnly` script (`node build.js`) automatically, so a
+fresh `dist/` is always built before the tarball is packed — no manual build step
+needed. (`npm pack` does **not** run it; build manually if you pack by hand.)
+
 ### Releasing
 
-`dist/` is git-ignored, so always build before packing or publishing. Tags use the
-`vX.Y.Z` scheme and point at the merge commit on `main`.
+`dist/` is git-ignored and never committed — it is generated at publish time by
+`prepublishOnly`. Tags use the `vX.Y.Z` scheme and point at the merge commit on
+`main`.
 
 ```sh
 # 1. Bump the version on dev (no auto-tag — we tag on main after the merge)
@@ -433,7 +438,7 @@ git fetch origin
 git tag -a v0.2.0 origin/main -m "Release 0.2.0"
 git push origin v0.2.0
 
-# 4. Build and publish to npm — see "Publishing" above
+# 4. Publish to npm (dist/ is built automatically) — see "Publishing" above
 ```
 
 On GitLab, create the release from **Deploy → Releases → New release**, pick the
