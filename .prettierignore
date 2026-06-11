@@ -1,0 +1,3 @@
+# SCSS is hand-formatted (kept readable and in sync with browser devtools style).
+# Prettier's CSS output is unwanted here — do not remove this ignore.
+*.scss
