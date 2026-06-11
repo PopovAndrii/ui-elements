@@ -194,6 +194,79 @@ describe("SpinBox decimals / events / lifecycle", () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
+  it("stays positive-only by default: the '-' key is blocked and held values bounce off zero", () => {
+    fixture(`data-step="0" data-min="-10"`, "0");
+    sp = new SpinBox();
+
+    const minus = new KeyboardEvent("keydown", {
+      key: "-",
+      cancelable: true,
+    });
+    input().dispatchEvent(minus);
+    expect(minus.defaultPrevented).toBe(true);
+
+    // Without data-negative, adjust() runs through Math.abs: 0 → -1, then
+    // abs(-1)=1 → 0 — the value cannot walk below zero.
+    btns()[0].click(); // down
+    expect(input().value).toBe("-1");
+    btns()[0].click(); // down again: abs flips it back
+    expect(input().value).toBe("0");
+  });
+
+  it("data-negative opts in: '-' allowed at the start, buttons walk down to a negative min", () => {
+    fixture(`data-step="0" data-min="-10" data-negative`, "0");
+    sp = new SpinBox();
+
+    const minusAtStart = new KeyboardEvent("keydown", {
+      key: "-",
+      cancelable: true,
+    });
+    input().setSelectionRange(0, 0);
+    input().dispatchEvent(minusAtStart);
+    expect(minusAtStart.defaultPrevented).toBe(false);
+
+    btns()[0].click(); // 0 → -1
+    btns()[0].click(); // -1 → -2
+    expect(input().value).toBe("-2");
+
+    const el = document.querySelector<HTMLElement>(".UIsp")!;
+    sp.setValue(el, -99, { flash: false }); // below min → clamped
+    expect(input().value).toBe("-10");
+    expect(btns()[0].disabled).toBe(true); // down disabled at min
+  });
+
+  it("data-negative still rejects a second '-' or one typed mid-value", () => {
+    fixture(`data-step="0" data-min="-10" data-negative`, "-5");
+    sp = new SpinBox();
+
+    // caret not at the start
+    const midMinus = new KeyboardEvent("keydown", {
+      key: "-",
+      cancelable: true,
+    });
+    input().setSelectionRange(2, 2);
+    input().dispatchEvent(midMinus);
+    expect(midMinus.defaultPrevented).toBe(true);
+
+    // caret at the start, but the value already has a minus
+    const secondMinus = new KeyboardEvent("keydown", {
+      key: "-",
+      cancelable: true,
+    });
+    input().setSelectionRange(0, 0);
+    input().dispatchEvent(secondMinus);
+    expect(secondMinus.defaultPrevented).toBe(true);
+  });
+
+  it("a lone '-' left in the input falls back to min on change", () => {
+    fixture(`data-step="0" data-min="-10" data-negative`, "0");
+    sp = new SpinBox();
+
+    input().value = "-";
+    input().dispatchEvent(new Event("change"));
+    expect(input().value).toBe("-10");
+  });
+
   it("destroy() unbinds and scan() re-binds", () => {
     fixture(`data-step="0" data-min="0"`);
     sp = new SpinBox();

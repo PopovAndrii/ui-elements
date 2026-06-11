@@ -267,6 +267,12 @@ export class SpinBox {
       const min = this.getValidDataNumber(e, "min");
       const max = this.getValidDataNumber(e, "max");
 
+      // Explicit opt-in for negative values (`data-negative`). Without it the
+      // component stays positive-only by design: held values are forced through
+      // Math.abs and the "-" key is blocked. Use together with a negative
+      // `data-min` (min defaults to 0, which clamps negatives away anyway).
+      const allowNegative = e.hasAttribute("data-negative");
+
       // HTML-defined disabled (data-disabled attribute), like Switch checkbox.disabled
       if (e.hasAttribute("data-disabled")) {
         if (Number(input.value) <= min) input.value = min.toFixed(step);
@@ -296,6 +302,7 @@ export class SpinBox {
       // +/- buttons and aria. Emits the change event only when not silent.
       const applyValue = (raw: string | number, silent: boolean) => {
         let val = Number(raw);
+        if (Number.isNaN(val)) val = min; // e.g. a lone "-" left in the input
         if (val < min) val = min;
         if (max !== 0 && val > max) val = max;
         input.value = val.toFixed(step);
@@ -322,7 +329,9 @@ export class SpinBox {
       let timerId: number | null = null;
 
       const adjust = (direction: 1 | -1, speed: number = 1) => {
-        input.value = String(Math.abs(Number(input.value)));
+        if (!allowNegative) {
+          input.value = String(Math.abs(Number(input.value)));
+        }
         let val = parseFloat(input.value) || 0;
         val += (direction * speed) / Math.pow(10, step);
         if (direction === 1 && max !== 0 && val > max) val = max;
@@ -441,8 +450,23 @@ export class SpinBox {
             return;
           }
 
-          if (["e", "+", "-"].includes(key)) {
+          if (["e", "+"].includes(key)) {
             e.preventDefault();
+            return;
+          }
+
+          if (key === "-") {
+            // Allowed only with the data-negative opt-in, typed at the start
+            // of the value, and at most one (unless the selection replaces it).
+            const caretAtStart = input.selectionStart === 0;
+            const selectionReplaces = (input.selectionEnd ?? 0) > 0;
+            if (
+              !allowNegative ||
+              !caretAtStart ||
+              (input.value.includes("-") && !selectionReplaces)
+            ) {
+              e.preventDefault();
+            }
             return;
           }
 

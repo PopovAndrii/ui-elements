@@ -47,6 +47,7 @@ The optional third argument `options`:
 | `data-step="2"` | Legacy alias for `data-decimals` (kept for backward compatibility) |
 | `data-min="0"` | Minimum allowed value |
 | `data-max="100"` | Maximum allowed value |
+| `data-negative` | Opt-in for negative values. Use together with a negative `data-min` (min defaults to `0`, which clamps negatives away). Allows typing a leading `-`; without this attribute the component is positive-only by design |
 | `data-disabled` | Permanently disable the element (survives reinitialize) |
 
 #### Events
