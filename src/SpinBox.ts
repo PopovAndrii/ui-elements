@@ -343,87 +343,106 @@ export class SpinBox {
         return input.value;
       };
 
+      // Set on every repeat tick. Ticks adjust silently; the accumulated
+      // change is emitted exactly once when the hold stops, and the trailing
+      // click uses this flag to know the hold already applied the change
+      // (no extra step, no second event).
+      let holdTicked = false;
+
       const startTimer = (action: () => void, ms: number = 150) => {
         if (timerId !== null) return;
+        holdTicked = false;
         timerId = window.setInterval(action, ms);
       };
 
       const stopTimer = () => {
-        if (timerId !== null) {
-          clearInterval(timerId);
-          timerId = null;
+        if (timerId === null) return;
+        clearInterval(timerId);
+        timerId = null;
+        if (holdTicked) this.customEvent(input, input.value);
+      };
+
+      const holdTick = (
+        direction: 1 | -1,
+        speed: number,
+        btn: HTMLButtonElement,
+      ) => {
+        holdTicked = true;
+        adjust(direction, speed);
+        // adjust() -> state() may have just disabled the held button (value
+        // reached min/max). A disabled button receives no mouseup/mouseleave/
+        // click, so nothing else can stop the timer or emit the change —
+        // do both here.
+        if (btn.disabled) {
+          stopTimer();
+          holdTicked = false; // no click will follow from a disabled button
         }
       };
 
-      // hold
-      btnUp.addEventListener(
-        "mousedown",
-        (e) => {
-          const speed: number = e.shiftKey ? 3 : 1;
-          startTimer(() => adjust(1, speed));
-        },
-        { signal },
-      );
-      btnUp.addEventListener("touchstart", () => startTimer(() => adjust(1)), {
-        signal,
-      });
+      const bindButton = (
+        btn: HTMLButtonElement,
+        direction: 1 | -1,
+        ms: number,
+      ) => {
+        // hold
+        btn.addEventListener(
+          "mousedown",
+          (e) => {
+            const speed: number = e.shiftKey ? 3 : 1;
+            startTimer(() => holdTick(direction, speed, btn), ms);
+          },
+          { signal },
+        );
 
-      // lost
-      ["mouseup", "mouseleave", "mouseout", "touchend", "touchcancel"].forEach(
-        (event) => {
-          btnUp.addEventListener(event, stopTimer, { signal });
-        },
-      );
+        btn.addEventListener(
+          "touchstart",
+          () => startTimer(() => holdTick(direction, 1, btn), ms),
+          { signal },
+        );
 
-      // once click
-      btnUp.addEventListener(
-        "click",
-        (e) => {
-          const speed: number = e.shiftKey ? 3 : 1;
+        // released on the button: stop (emits); the click that follows
+        // consumes holdTicked
+        ["mouseup", "touchend"].forEach((event) => {
+          btn.addEventListener(event, stopTimer, { signal });
+        });
 
-          // block when holding
-          if (timerId === null) {
-            result = adjust(1, speed);
-            this.ripple(btnUp);
+        // pointer lost: stop (emits) and clear the flag — no click will
+        // follow, so the next real click must not be swallowed
+        ["mouseleave", "touchcancel"].forEach((event) => {
+          btn.addEventListener(
+            event,
+            () => {
+              stopTimer();
+              holdTicked = false;
+            },
+            { signal },
+          );
+        });
+
+        // once click
+        btn.addEventListener(
+          "click",
+          (e) => {
+            if (holdTicked) {
+              // the hold already applied and emitted this change
+              holdTicked = false;
+              return;
+            }
+            if (timerId !== null) return; // still repeating
+
+            const speed: number = e.shiftKey ? 3 : 1;
+            result = adjust(direction, speed);
+            this.ripple(btn);
             this.customEvent(input, result);
-          }
-        },
-        { signal },
-      );
+          },
+          { signal },
+        );
+      };
 
-      btnDown.addEventListener(
-        "click",
-        (e) => {
-          const speed: number = e.shiftKey ? 3 : 1;
-          if (timerId === null) {
-            result = adjust(-1, speed);
-            this.ripple(btnDown);
-            this.customEvent(input, result);
-          }
-        },
-        { signal },
-      );
-
-      btnDown.addEventListener(
-        "mousedown",
-        (e) => {
-          const speed: number = e.shiftKey ? 3 : 1;
-          startTimer(() => adjust(-1, speed), 100);
-        },
-        { signal },
-      );
-
-      btnDown.addEventListener(
-        "touchstart",
-        () => startTimer(() => adjust(-1), 100),
-        { signal },
-      );
-
-      ["mouseup", "mouseleave", "mouseout", "touchend", "touchcancel"].forEach(
-        (event) => {
-          btnDown.addEventListener(event, stopTimer, { signal });
-        },
-      );
+      // Intentionally different cadences: "+" is coarse (can overshoot),
+      // "−" repeats faster for precise repositioning afterwards.
+      bindButton(btnUp, 1, 150);
+      bindButton(btnDown, -1, 100);
 
       input.addEventListener(
         "keydown",

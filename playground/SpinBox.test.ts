@@ -278,3 +278,111 @@ describe("SpinBox decimals / events / lifecycle", () => {
     expect(el.dataset.uispBound).toBe("1");
   });
 });
+
+describe("SpinBox hold-to-repeat", () => {
+  const fixture = (attrs: string, value: string) => {
+    document.body.innerHTML = `
+      <div class="UIsp" ${attrs} role="spinbutton" tabindex="0" aria-label="Numeric input">
+        <button class="UIsp__btn" type="button" aria-label="Decrease value"></button>
+        <input class="UIsp__input" id="qty" type="text" value="${value}" inputmode="decimal">
+        <button class="UIsp__btn" type="button" aria-label="Increase value"></button>
+      </div>
+    `;
+  };
+
+  let sp: SpinBox;
+
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    sp?.destroy();
+    vi.useRealTimers();
+  });
+
+  const input = () => document.querySelector<HTMLInputElement>(".UIsp__input")!;
+  const btns = () => document.querySelectorAll<HTMLButtonElement>(".UIsp__btn");
+  const mouse = (el: HTMLElement, type: string) =>
+    el.dispatchEvent(new MouseEvent(type, { bubbles: true }));
+
+  // Regression: when a hold reached min, state() disabled the button and the
+  // browser stopped dispatching events on it — the final click never came, so
+  // ui-spinbox-change was never emitted and the interval kept running.
+  it("hold reaching min: emits once, stops the timer on the disabled button", () => {
+    fixture(`data-step="0" data-min="1"`, "3");
+    sp = new SpinBox();
+    const handler = vi.fn();
+    input().addEventListener("ui-spinbox-change", handler);
+    const down = btns()[0];
+
+    mouse(down, "mousedown");
+    vi.advanceTimersByTime(250); // ticks at 100/200 ms: 3 → 2 → 1 (min)
+
+    expect(input().value).toBe("1");
+    expect(down.disabled).toBe(true);
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler.mock.calls[0][0].detail.value).toBe("1");
+
+    // no mouseup/mouseleave/click will arrive on a disabled button — the
+    // timer must already be stopped (no runaway interval)
+    vi.advanceTimersByTime(1000);
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(input().value).toBe("1");
+  });
+
+  // Regression: mouseup ran stopTimer before the browser click, whose
+  // `timerId === null` guard then passed — the release added an extra step.
+  it("releasing a hold does not apply an extra step and emits exactly once", () => {
+    fixture(`data-step="0" data-min="1"`, "9");
+    sp = new SpinBox();
+    const handler = vi.fn();
+    input().addEventListener("ui-spinbox-change", handler);
+    const down = btns()[0];
+
+    mouse(down, "mousedown");
+    vi.advanceTimersByTime(300); // 3 ticks: 9 → 8 → 7 → 6
+    mouse(down, "mouseup");
+    mouse(down, "click"); // the browser fires click after mouseup
+
+    expect(input().value).toBe("6"); // not 5: the trailing click is consumed
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler.mock.calls[0][0].detail.value).toBe("6");
+
+    // a later standalone click works normally again
+    mouse(down, "click");
+    expect(input().value).toBe("5");
+    expect(handler).toHaveBeenCalledTimes(2);
+  });
+
+  // Regression: dragging off the button stopped the timer silently — the
+  // value had changed but ui-spinbox-change was never emitted.
+  it("dragging off the button mid-hold still emits the change", () => {
+    fixture(`data-step="0" data-min="1"`, "9");
+    sp = new SpinBox();
+    const handler = vi.fn();
+    input().addEventListener("ui-spinbox-change", handler);
+    const down = btns()[0];
+
+    mouse(down, "mousedown");
+    vi.advanceTimersByTime(150); // 1 tick: 9 → 8
+    mouse(down, "mouseleave");
+
+    expect(input().value).toBe("8");
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler.mock.calls[0][0].detail.value).toBe("8");
+  });
+
+  it("a quick press below one repeat interval stays a single click", () => {
+    fixture(`data-step="0" data-min="1"`, "5");
+    sp = new SpinBox();
+    const handler = vi.fn();
+    input().addEventListener("ui-spinbox-change", handler);
+    const up = btns()[1];
+
+    mouse(up, "mousedown");
+    vi.advanceTimersByTime(50); // released before the first 150 ms tick
+    mouse(up, "mouseup");
+    mouse(up, "click");
+
+    expect(input().value).toBe("6");
+    expect(handler).toHaveBeenCalledTimes(1);
+  });
+});

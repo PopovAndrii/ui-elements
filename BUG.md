@@ -17,12 +17,30 @@ back to `min` on change. Must be combined with a negative `data-min` (min defaul
 > — after overshooting with the faster "+" (especially with Shift), the "−" cadence is
 > tuned for precise repositioning. Not a defect.
 
-## 🟠 SpinBox: hold-to-repeat adds one extra step on release / loses the event on drag-off
+## ✅ 🟠 SpinBox: hold-to-repeat event/step bugs (release, drag-off, min/max) — FIXED
 
-`mouseup` runs `stopTimer()` (sets `timerId = null`) before the browser fires `click`,
-whose `if (timerId === null)` guard then passes — releasing a hold applies one extra
-increment. Ending a hold with `mouseleave` (drag off the button) emits **no**
-`ui-spinbox-change` at all even though the value changed during the hold.
+Three related defects, all rooted in the change event being emitted only by the final
+`click`:
+
+1. **Extra step on release** — `mouseup` ran `stopTimer()` (sets `timerId = null`)
+   before the browser fired `click`, whose `if (timerId === null)` guard then passed:
+   releasing a hold applied one extra increment.
+2. **Lost event on drag-off** — ending a hold with `mouseleave` stopped the timer
+   silently: the value had changed but `ui-spinbox-change` was never emitted.
+3. **Reaching min/max mid-hold** — when a tick hit the boundary, `state()` disabled
+   the held button; the browser dispatches **no** events on a disabled button
+   (no `click` → no event, and no `mouseup`/`mouseleave` either → `stopTimer()` never
+   ran and the interval kept ticking until the next press of the other button).
+
+**Fixed:** the hold path now owns its event. Each tick sets a `holdTicked` flag;
+`stopTimer()` emits `ui-spinbox-change` once if the hold changed the value; the
+trailing `click` consumes the flag instead of applying an extra step; and the tick
+itself calls `stopTimer()` when it sees the held button became disabled (boundary
+reached), so the timer cannot run away. Both buttons are wired through one
+`bindButton()` helper (cadences stay intentionally different: "+" 150 ms, "−"
+100 ms). `mouseout` was dropped from the stop-listeners — it fired when the pointer
+crossed onto the button's own `<svg>` icon, cancelling the hold mid-press;
+`mouseleave` covers actually leaving the button. Covered by 4 fake-timer tests.
 
 ## 🟠 ButtonGroup: clicking a disabled option marks it checked
 
