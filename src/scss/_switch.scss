@@ -11,10 +11,14 @@
   display: inline-flex;
   align-items: center;
   gap: 1.5rem;
+  flex-shrink: 0; // a control must not be squeezed below its size in a flex row
 
   &-label {
     cursor: pointer;
     user-select: none;
+    // Keep the label (and its `?` help icon) on one line — wrapping grows the
+    // switch and uncovers the on/off text positioned behind the slider.
+    white-space: nowrap;
 
     &:hover {
       color: var(--sw-700);

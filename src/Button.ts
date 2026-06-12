@@ -195,7 +195,7 @@ export class Button {
 
   private customEvent(e: HTMLElement, val: string) {
     if (!val || val === "undefined" || val.trim() === "") {
-      console.warn(`Button data-value="" Not set!`);
+      if (this.debug) console.warn(`Button data-value="" Not set!`);
       return;
     }
 

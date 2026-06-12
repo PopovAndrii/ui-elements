@@ -9,6 +9,7 @@
   --bg-950: #{$c-g-950};
 
   display: grid;
+  flex-shrink: 0; // a control must not be squeezed below its size in a flex row
   gap: 0.5rem;
   grid-auto-flow: column;
   grid-auto-columns: minmax(min-content, 1fr);

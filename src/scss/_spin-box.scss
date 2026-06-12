@@ -14,6 +14,7 @@
   align-self: end;
 
   width: 13rem;
+  flex-shrink: 0; // keep the 13rem so the input never collapses in a flex row
 
   &.UIsp--flash {
 

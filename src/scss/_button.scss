@@ -8,10 +8,7 @@
   --b-700: #{$c-g-700};
   --b-950: #{$c-g-950};
 
-  display: grid;
   gap: 0.5rem;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(min-content);
 
   position: relative;
   overflow: hidden;
@@ -19,6 +16,7 @@
   height: $h-base;
   padding: 0.125rem 0.75rem;
   display: flex;
+  flex-shrink: 0; // a control must not be squeezed below its size in a flex row
   justify-content: center;
   align-items: center;
   border-radius: $border-radius;

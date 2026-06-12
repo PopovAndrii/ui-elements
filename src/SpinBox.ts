@@ -230,22 +230,30 @@ export class SpinBox {
         `.${this.selectors.btn}`,
       );
 
-      const input = e.querySelector(
+      const input = e.querySelector<HTMLInputElement>(
         `.${this.selectors.input}`,
-      ) as HTMLInputElement;
-
-      if (this.debug) {
-        if (!btns) {
-          console.log(`Buttons (${this.selectors.btn}) not found in container`);
-        }
-
-        if (!input) {
-          console.log(`Input (${this.selectors.input}) not found in container`);
-        }
-      }
+      );
 
       const btnDown = btns[0];
       const btnUp = btns[1];
+
+      // Malformed markup: bail out instead of dereferencing a missing input or
+      // the +/- buttons (which would throw a TypeError below).
+      if (!input || !btnDown || !btnUp) {
+        if (this.debug) {
+          if (btns.length < 2) {
+            console.log(
+              `Buttons (${this.selectors.btn}) not found in container`,
+            );
+          }
+          if (!input) {
+            console.log(
+              `Input (${this.selectors.input}) not found in container`,
+            );
+          }
+        }
+        return;
+      }
 
       // Re-enable after destroy()
       input.disabled = false;
@@ -293,9 +301,13 @@ export class SpinBox {
         return;
       }
 
+      // Optional unit appended to the screen-reader text (e.g. `data-unit="items"`
+      // → "5 items"). Without it `aria-valuetext` is just the value — no
+      // hardcoded English word.
+      const unit = e.getAttribute("data-unit")?.trim();
       const updateAria = (val: string) => {
         e.setAttribute("aria-valuenow", String(val));
-        e.setAttribute("aria-valuetext", `${val} items`);
+        e.setAttribute("aria-valuetext", unit ? `${val} ${unit}` : String(val));
       };
 
       // Single source of truth for "write a value": clamp, format, sync the
