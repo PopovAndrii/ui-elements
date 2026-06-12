@@ -1,0 +1,42 @@
+# CI for @popovandrii/ui-elements.
+# Same Node image as the dev container (compose.yml) for parity.
+image: node:24.13-alpine
+
+stages:
+  - verify
+
+# Cache npm's store keyed on the lockfile so reruns skip re-downloading deps.
+cache:
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - .npm/
+
+default:
+  before_script:
+    - npm ci --cache .npm --prefer-offline
+
+lint:
+  stage: verify
+  script:
+    - npm run lint
+
+typecheck:
+  stage: verify
+  script:
+    - npm run typecheck
+
+test:
+  stage: verify
+  script:
+    - npm run test -- --run
+
+build:
+  stage: verify
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week

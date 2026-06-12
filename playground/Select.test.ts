@@ -17,7 +17,7 @@ describe("Select", () => {
         <li class="UIselect-options__search" role="search">
           <input type="text" value="">
         </li>
-        <li class="UIselect-options__items" aria-hidden="true">
+        <li class="UIselect-options__items" role="presentation">
           <ul>
             <li role="option" data-value="1">Apple</li>
             <li role="option" data-value="2">Banana</li>
@@ -142,6 +142,83 @@ describe("Select", () => {
     expect(focusSpy).not.toHaveBeenCalled(); // focus not yanked into search
   });
 
+  const key = (root: HTMLElement, k: string) =>
+    root.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
+
+  // Regression: the arrow index was a persistent counter starting at -1, so
+  // navigation always restarted from the first option instead of continuing
+  // from the current selection (set by click, markup default or setValue).
+  it("arrow navigation continues from the current selection", () => {
+    const { root, selected, items } = refs();
+
+    const banana = items.find((li) => li.dataset.value === "2")!;
+    banana.click(); // select "Banana" (closes the list)
+
+    key(root, "ArrowDown"); // reopens and moves from Banana
+
+    expect(selected.textContent).toBe("Cherry");
+    expect(
+      items
+        .find((li) => li.dataset.value === "3")!
+        .getAttribute("aria-selected"),
+    ).toBe("true");
+  });
+
+  // Regression: items hidden by the search filter still participated in
+  // ArrowUp/ArrowDown cycling — invisible options got "selected".
+  it("arrow navigation skips items hidden by the search filter", () => {
+    const { root, selected, search } = refs();
+
+    selected.click(); // open
+    search.value = "ban";
+    search.dispatchEvent(new Event("input")); // only "Banana" stays visible
+
+    key(root, "ArrowDown");
+
+    expect(selected.textContent).toBe("Banana");
+  });
+
+  it("Enter commits the arrow-highlighted option and closes the list", () => {
+    const { root, options } = refs();
+    const handler = vi.fn();
+    root.addEventListener("ui-select-change", handler);
+
+    key(root, "ArrowDown"); // opens, moves Cherry → Apple
+    key(root, "Enter");
+
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler.mock.calls[0][0].detail.value).toBe("1");
+    expect(options.hidden).toBe(true);
+  });
+
+  it("Enter on a closed select opens the list without re-emitting", () => {
+    const { root, options } = refs();
+    const handler = vi.fn();
+    root.addEventListener("ui-select-change", handler);
+
+    key(root, "Enter");
+
+    expect(options.hidden).toBe(false);
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  // Regression: closeAll() non-null-asserted the options list for every
+  // .UIselect in the document — one malformed select made every outside
+  // click (and every toggle) throw a TypeError.
+  it("closeAll() skips a malformed select without an options list (regression)", () => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      '<div class="UIselect" id="broken"></div>',
+    );
+
+    const { selected, options } = refs();
+    expect(() => selected.click()).not.toThrow(); // toggle runs closeAll too
+    expect(options.hidden).toBe(false);
+
+    expect(() => document.body.click()).not.toThrow();
+    expect(options.hidden).toBe(true);
+  });
+
   it("setValue() updates the selected label and hidden input", () => {
     const { root } = refs();
     const input = root.querySelector(
@@ -151,8 +228,8 @@ describe("Select", () => {
     sel.setValue(root, "1");
 
     expect(input.value).toBe("1");
-    expect((root.querySelector(".UIselect-selected") as HTMLElement).textContent).toBe(
-      "Apple",
-    );
+    expect(
+      (root.querySelector(".UIselect-selected") as HTMLElement).textContent,
+    ).toBe("Apple");
   });
 });

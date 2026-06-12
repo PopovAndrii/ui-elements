@@ -100,12 +100,17 @@ The first call configures the manager (same arguments as the constructor); later
 
 #### setValue
 
-Triggers a flash animation on the element.
+`setValue(el, value, options?)` — shared signature across all components. Options:
+`silent` (skip the `ui-select-change` event) and `flash` (default `true`; set `false`
+to skip the highlight animation).
 
 ```javascript
 const sl = new Select();
 const el = document.getElementById("mySelect");
 sl.setValue(el, "name"); // string or number matching data-value
+
+// quiet bulk fill — no event, no flash
+sl.setValue(el, "name", { silent: true, flash: false });
 ```
 
 #### Animations
@@ -143,7 +148,7 @@ Add `data-disabled` to permanently disable an element (survives reinitialize):
     <li class="UIselect-options__search" role="search">
       <input type="text" value="" aria-label="Search options">
     </li>
-    <li class="UIselect-options__items" aria-hidden="true">
+    <li class="UIselect-options__items" role="presentation">
       <ul role="group">
         <li role="option" data-value="1">Option 1</li>
         <li role="option" data-value="2">Option 2</li>
@@ -165,7 +170,7 @@ Add `data-disabled` to permanently disable an element (survives reinitialize):
   <span class="UIselect-selected">Select</span>
   <input type="hidden" name="">
   <ul class="UIselect-options" hidden>
-    <li class="UIselect-options__items" aria-hidden="true">
+    <li class="UIselect-options__items" role="presentation">
       <ul role="group">
         <li role="option" data-value="1">Option 1</li>
         <li role="option" data-value="2">Option 2</li>

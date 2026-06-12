@@ -17,8 +17,8 @@ import { ButtonGroup } from "./ButtonGroup";
  * Return one shared manager per type for the whole page, so consumers don't
  * have to hold their own single instance. The first call configures the
  * manager (selectors / debug / options); later calls return the same instance
- * and ignore their arguments. Call `destroy()` then `resetManagers()` to
- * rebuild with different options.
+ * and ignore their arguments. Call `resetManagers()` to tear the singletons
+ * down and rebuild with different options on the next getXManager().
  */
 let _button: Button | null = null;
 let _select: Select | null = null;
@@ -56,8 +56,19 @@ export function getSwitchManager(
   return (_switch ??= new Switch(...args));
 }
 
-/** Drop the cached singletons so the next getXManager() builds a fresh one. */
+/**
+ * Tear down the cached singletons and drop them so the next getXManager()
+ * builds a fresh one. Each teardown is idempotent, so this is safe even if the
+ * consumer already called destroy() on a manager. Select gets the full
+ * dispose() (its lifetime-scoped outside-click listener too); the rest only
+ * own scan-scoped listeners, which destroy() releases.
+ */
 export function resetManagers(): void {
+  _button?.destroy();
+  _buttonGroup?.destroy();
+  _select?.dispose();
+  _spinBox?.destroy();
+  _switch?.destroy();
   _button = null;
   _select = null;
   _spinBox = null;

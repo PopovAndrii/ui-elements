@@ -7,6 +7,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         style: path.resolve(__dirname, 'src/scss/style.scss'),
+        base: path.resolve(__dirname, 'src/scss/base.scss'),
         'theme-light': path.resolve(__dirname, 'src/scss/theme-light.scss'),
         'theme-dark': path.resolve(__dirname, 'src/scss/theme-dark.scss'),
         'theme-light-neon': path.resolve(__dirname, 'src/scss/theme-light-neon.scss'),

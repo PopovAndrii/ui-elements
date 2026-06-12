@@ -2,6 +2,208 @@
 
 Tracked defects found during code analysis. Severity: 🔴 critical · 🟠 major · 🟡 minor · 🟢 cosmetic.
 
+## ✅ SpinBox: negative values require an explicit opt-in — BY DESIGN, option added
+
+Positive-only behavior is intentional: `adjust()` forces `Math.abs` and the keydown
+filter blocks the `-` key so values cannot accidentally walk below zero.
+
+**Added:** a `data-negative` attribute as the explicit opt-in. With it, `Math.abs` is
+skipped, a single leading `-` can be typed, and a lone `-` left in the input falls
+back to `min` on change. Must be combined with a negative `data-min` (min defaults to
+`0`, which clamps negatives away). Covered by tests and documented in
+`docs/spinBox/README.md`.
+
+> Note: the different hold-repeat intervals ("+" 150 ms, "−" 100 ms) are **intentional**
+> — after overshooting with the faster "+" (especially with Shift), the "−" cadence is
+> tuned for precise repositioning. Not a defect.
+
+## ✅ 🟠 SpinBox: hold-to-repeat event/step bugs (release, drag-off, min/max) — FIXED
+
+Three related defects, all rooted in the change event being emitted only by the final
+`click`:
+
+1. **Extra step on release** — `mouseup` ran `stopTimer()` (sets `timerId = null`)
+   before the browser fired `click`, whose `if (timerId === null)` guard then passed:
+   releasing a hold applied one extra increment.
+2. **Lost event on drag-off** — ending a hold with `mouseleave` stopped the timer
+   silently: the value had changed but `ui-spinbox-change` was never emitted.
+3. **Reaching min/max mid-hold** — when a tick hit the boundary, `state()` disabled
+   the held button; the browser dispatches **no** events on a disabled button
+   (no `click` → no event, and no `mouseup`/`mouseleave` either → `stopTimer()` never
+   ran and the interval kept ticking until the next press of the other button).
+
+**Fixed:** the hold path now owns its event. Each tick sets a `holdTicked` flag;
+`stopTimer()` emits `ui-spinbox-change` once if the hold changed the value; the
+trailing `click` consumes the flag instead of applying an extra step; and the tick
+itself calls `stopTimer()` when it sees the held button became disabled (boundary
+reached), so the timer cannot run away. Both buttons are wired through one
+`bindButton()` helper (cadences stay intentionally different: "+" 150 ms, "−"
+100 ms). `mouseout` was dropped from the stop-listeners — it fired when the pointer
+crossed onto the button's own `<svg>` icon, cancelling the hold mid-press;
+`mouseleave` covers actually leaving the button. Covered by 4 fake-timer tests.
+
+## ✅ 🟠 ButtonGroup: clicking a disabled option marks it checked — FIXED
+
+The label (`.UIbg-btn`) click handler unconditionally set `aria-checked="true"` and
+focused the button; the disabled `<input>` never fires, so the visual/ARIA state
+desynced from the real value. CSS shows `cursor: not-allowed` on
+`:disabled + .UIbg-btn` but does not block pointer events.
+
+**Fixed:** the label click handler now resolves its paired input by index and bails
+out when it is disabled (or missing) — no aria/tabindex/focus/ripple changes, the
+current selection stays intact. The `inputs` NodeList is also declared before the
+button handlers now (it used to be declared ~30 lines below the closures that read
+it). Covered by 2 regression tests.
+
+## ✅ 🟠 Select: keyboard navigation ignores search filtering and current selection — FIXED
+
+`itemArrow`'s `index` was a persistent counter starting at `-1`, so navigation always
+restarted from the first option instead of the current selection (set by click,
+markup default or `setValue`), and the navigated list was filtered only by
+`excludedItems` — items hidden by the search box (`li.hidden`) still participated in
+ArrowUp/ArrowDown cycling.
+
+**Fixed:** the position is now derived on every keydown from the `aria-selected` item
+within the *visible* list (excluded + search-hidden items are skipped), so arrows
+continue from the actual selection and survive clicks/`setValue`/filter changes.
+Enter semantics keyed on the real `optionsList.hidden` state: closed → open the list
+(never re-commits the old value), open → commit the highlighted option. The
+ArrowDown open-check also uses `optionsList.hidden` now — the old
+`aria-expanded === "false"` check failed on a never-opened select where the attribute
+was unset, leaving the list closed while navigating. Covered by 4 regression tests.
+
+## ✅ 🟠 Playground switch.html: duplicate ids — FIXED
+
+The color-variant rows reused `ch0`–`ch4` and `label-ch0`–`label-ch2` up to seven
+times each. Invalid HTML; `<label for>` binds only to the first match and
+`Switch.setValue("ch3", …)` toggled more than one switch.
+
+**Fixed:** rows 2–7 renumbered with per-row prefixes (`r2-ch0` … `r7-ch4`,
+`r2-label-ch0` …); every id on the page is unique now (verified with `uniq -d`).
+Row 1 and the `firstId` demo hook are unchanged.
+
+## ✅ 🟠 Playground select.html: options hidden from assistive tech — FIXED
+
+The wrapper `<li class="UIselect-options__items" aria-hidden="true">` contained every
+`role="option"`; `aria-hidden` on an ancestor removes them from the accessibility
+tree, contradicting the `role="listbox"` + `aria-activedescendant` pattern.
+
+**Fixed:** the wrapper is `role="presentation"` now (structural, not hidden) in
+`playground/components/select.html`, `docs/select/README.md` and the test markup.
+Decorative `.divider` items keep `aria-hidden="true"` — that usage is correct.
+
+## ✅ 🟡 Select: closeAll() crashes on a malformed select — FIXED
+
+`closeAll` non-null-asserted `optionsList` for every `.UIselect` in the document on
+every outside click (and every `toggle`); a single select without
+`.UIselect-options` threw a `TypeError` for the whole page.
+
+**Fixed:** a missing options list is skipped. Covered by a regression test.
+
+## ✅ 🟡 Switch: no Space/Enter keyboard toggle — FIXED
+
+Only ArrowLeft/ArrowRight were handled; the WAI-ARIA switch pattern requires Space (and
+usually Enter) to toggle.
+
+**Fixed:** the `keydown` handler now also toggles on Space and Enter (`newState =
+!checkbox.checked`), reusing the same change/ripple path as the arrow keys and the
+click handler — disabled switches are still ignored. Covered by regression tests
+(`toggles on " "/Enter`, `Space is ignored on a disabled switch`).
+
+## ✅ 🟡 ButtonGroup: keyboard does not follow the ARIA radio pattern — FIXED
+
+Space did not select, arrow keys moved focus without selecting, and disabled inputs
+were not skipped during navigation. (The `keydown` closure's forward reference to
+`inputs` was already resolved — `inputs` is declared at the top of `scan()`.)
+
+**Fixed:** a shared `selectAt(index)` helper now drives the keyboard path — it checks
+the input, syncs every button's `aria-checked`/`tabindex`, focuses + ripples the
+target and emits the change event. ArrowRight/ArrowDown and ArrowLeft/ArrowUp step to
+the next *enabled* option (wrapping, skipping disabled) and select it; Space and Enter
+select the focused option. The pointer path is unchanged (a label click still triggers
+the paired input's own handler, which owns the value + event — no double fire). Covered
+by 4 regression tests.
+
+## ✅ 🟡 Button: `<a>` elements can never navigate — FIXED
+
+The click handler always called `preventDefault()` for `A` tags, yet `setValue()`
+writes `href`, implying navigation should work.
+
+**Fixed:** for an anchor, the default is now suppressed only when `href` is a
+placeholder (`#` or empty) — a real URL navigates normally. Disabled anchors are still
+blocked by the earlier `isDisabled` guard. Covered by 2 regression tests.
+
+## ✅ 🟡 Inconsistent `setValue` API across components — FIXED
+
+`SpinBox.setValue` took `(el, value, { silent, flash })`, but the others diverged:
+`Select`/`ButtonGroup` were `(el, value)`, `Button` was `(el, value, label?)`, and
+`Switch` took a string input **id** instead of an element.
+
+**Fixed:** every component now shares one signature — `setValue(el, value, options?)`
+with `options` = `{ silent?, flash? }` (`silent` suppresses the change event, `flash`
+defaults `true`). `Switch` takes the `.UIsw` element like the rest; `Button` moves its
+optional `label` into the options object (`{ label }`) and accepts `silent` for parity
+even though it emits no event. Playground, tests, README and per-component docs updated.
+
+## ✅ 🟡 Playground buttongroup.html: wrong/missing radiogroup role — FIXED
+
+One group used invalid `role="radio-group"` (correct token: `radiogroup`), the rest
+used `role="group"` — while the TS assigns `role="radio"` to the buttons, which
+requires a `radiogroup` ancestor.
+
+**Fixed:** all six demo containers (and the example in
+`docs/button-group-radio/README.md`) use `role="radiogroup"` with non-empty
+`aria-label`s. Also fixed two radio `name` collisions found along the way: the
+success and warning groups shared `name="btnradio5"` (selecting in one natively
+deselected the other), and `btncheck16` had a typo `name="btnradio16"` isolating it
+from its own group.
+
+## 🟡 Playground ComponentManager: init/destroy listeners stack on every re-init
+
+Each `initializeDemo()` call runs `bindEvents()` again, adding another `click`
+listener to the same buttons; after N destroy/init cycles one click triggers
+`initializeDemo()` N times.
+
+## ✅ 🟡 SCSS: neon palettes desynced — FIXED
+
+`themes/_light-neon.scss` and `themes/_dark-neon.scss` carried identical raw palettes
+except the Success hue: `hsl(124, …)` vs `hsl(125, …)` — copy-paste drift.
+
+**Fixed:** `_dark-neon.scss` is a verbatim copy of `_light-neon.scss`'s raw palette
+(only the semantic `--c-*` layer is inverted), so light-neon is the source of truth and
+the lone `125` in the copy was the fat-finger typo. Aligned dark-neon's Success hue to
+`124` (the 1° difference is visually imperceptible; the point was to kill the drift). The
+real cure is the palette-map + generator-mixin refactor (see TODO) that makes such drift
+structurally impossible.
+
+## ✅ 🟡 SCSS: dead color tokens — FIXED
+
+`--sw-500` (`_switch.scss`) was defined but never used and not overridden by color
+modifiers; `--ql-border` (`_question-label.scss`) had its only consumer commented out;
+`.UIFlash` (`style.scss`) was referenced by no TS/HTML/docs — every component uses its
+own `UIx--flash` class.
+
+**Fixed:** removed all three (the `--sw-500` declaration, the `--ql-border` token plus
+its commented-out `border` line, and the entire `.UIFlash` block). The shared
+`@keyframes ui-flash` is kept — every component's `*--flash` class animates with it and
+supplies its own `--flash-*` values.
+
+## 🟢 Button: missing data-value warning is not gated by debug
+
+`customEvent` always `console.warn`s when `data-value` is absent — noisy for
+intentionally value-less buttons.
+
+## 🟢 SpinBox: unsafe casts and dead debug check in scan()
+
+`input` is cast `as HTMLInputElement` without a null check (TypeError on malformed
+markup) and the debug branch tests `!btns`, which is never true for a `NodeList`.
+`aria-valuetext` hardcodes the English word "items".
+
+## 🟢 SCSS: dead grid block in _button.scss
+
+`.UIb` sets `display: grid` + grid properties, overridden by `display: flex` a few
+lines later.
+
 ## ✅ 🔴 Theme CSS imports were broken by the `exports` allowlist — FIXED
 
 `package.json` `exports` only declared `"./style.css"`. When `exports` is present it acts

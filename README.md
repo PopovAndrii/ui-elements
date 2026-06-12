@@ -74,6 +74,13 @@ Theming has two layers:
 - **`theme-*.css`** — optional. Each provides one palette scoped under a higher-specificity
   `html[data-theme="..."]` selector, so it overrides the `:root` default whenever the matching
   `data-theme` is set — regardless of CSS import order.
+- **`base.css`** — optional, opt-in. A small page normalize/reset (body, headings, links, form
+  controls, tables…). It is **not** bundled into `style.css` so importing the components never
+  restyles your page; import it only if you want the reset, alongside `style.css`/a theme.
+
+When no `data-theme` is set, `style.css` also follows the OS via
+`@media (prefers-color-scheme: dark)`, so the dark palette applies automatically in dark mode.
+Any explicit `data-theme` always wins over this fallback.
 
 Zero-config (light theme, no `data-theme` needed):
 
@@ -86,6 +93,7 @@ Add theme files only when you need other palettes or runtime switching:
 ```js
 import "@popovandrii/ui-elements/style.css"; // required base (also = light default)
 
+// import "@popovandrii/ui-elements/base.css"; // optional opt-in page normalize/reset
 // import "@popovandrii/ui-elements/theme-dark.css";
 // import "@popovandrii/ui-elements/theme-light-neon.css";
 // import "@popovandrii/ui-elements/theme-dark-neon.css";
@@ -192,6 +200,11 @@ document.addEventListener("ui-select-change", (e) => {
 
 ## Programmatic `setValue`
 
+Every component shares one signature: `setValue(el, value, options?)`, where `el`
+is the component's root element and `options` is `{ silent?, flash? }` — `silent: true`
+suppresses the change event, `flash: false` skips the flash animation (both default off /
+on respectively). Button additionally accepts `{ label }`.
+
 ```js
 const sp = new SpinBox();
 sp.setValue(document.getElementById("mySpinbox"), 3.1415);
@@ -200,13 +213,16 @@ const sl = new Select();
 sl.setValue(document.getElementById("mySelect"), "name"); // matches data-value
 
 const sw = new Switch();
-sw.setValue("idSwitchElement", true); // (inputId, boolean)
+sw.setValue(document.getElementById("mySwitch"), true); // (el, boolean)
 
 const bg = new ButtonGroup();
 bg.setValue(document.getElementById("myGroup"), "btncheck2"); // matches input[value]
 
 const btn = new Button();
-btn.setValue(document.getElementById("myButton"), "/api/users/42", "Edit profile"); // value + optional label
+btn.setValue(document.getElementById("myButton"), "/api/users/42", { label: "Edit profile" });
+
+// Quiet bulk fill — write the value without emitting or flashing:
+sl.setValue(document.getElementById("mySelect"), "name", { silent: true, flash: false });
 ```
 
 ## Lifecycle (SPA-friendly)
@@ -415,10 +431,15 @@ npm publish --access public
 npm info @popovandrii/ui-elements@latest
 ```
 
+`npm publish` runs the `prepublishOnly` script (`node build.js`) automatically, so a
+fresh `dist/` is always built before the tarball is packed — no manual build step
+needed. (`npm pack` does **not** run it; build manually if you pack by hand.)
+
 ### Releasing
 
-`dist/` is git-ignored, so always build before packing or publishing. Tags use the
-`vX.Y.Z` scheme and point at the merge commit on `main`.
+`dist/` is git-ignored and never committed — it is generated at publish time by
+`prepublishOnly`. Tags use the `vX.Y.Z` scheme and point at the merge commit on
+`main`.
 
 ```sh
 # 1. Bump the version on dev (no auto-tag — we tag on main after the merge)
@@ -433,7 +454,7 @@ git fetch origin
 git tag -a v0.2.0 origin/main -m "Release 0.2.0"
 git push origin v0.2.0
 
-# 4. Build and publish to npm — see "Publishing" above
+# 4. Publish to npm (dist/ is built automatically) — see "Publishing" above
 ```
 
 On GitLab, create the release from **Deploy → Releases → New release**, pick the

@@ -4,7 +4,6 @@
   --sw-50: #{$c-g-50};
   --sw-100: #{$c-g-100};
   --sw-300: #{$c-g-300};
-  --sw-500: #{$c-g-500};
   --sw-700: #{$c-g-700};
   --sw-950: #{$c-g-950};
 
@@ -12,10 +11,14 @@
   display: inline-flex;
   align-items: center;
   gap: 1.5rem;
+  flex-shrink: 0; // a control must not be squeezed below its size in a flex row
 
   &-label {
     cursor: pointer;
     user-select: none;
+    // Keep the label (and its `?` help icon) on one line — wrapping grows the
+    // switch and uncovers the on/off text positioned behind the slider.
+    white-space: nowrap;
 
     &:hover {
       color: var(--sw-700);
@@ -251,20 +254,20 @@
 
   &.r-0 {
     &>.UIsw-slider {
-      border-radius: 0;
+      border-radius: $radius-0;
 
       &::before {
-        border-radius: 0;
+        border-radius: $radius-0;
       }
     }
   }
 
   &.r-1 {
     &>.UIsw-slider {
-      border-radius: $border-radius;
+      border-radius: $radius-1;
 
       &::before {
-        border-radius: $border-radius;
+        border-radius: $radius-1;
       }
     }
   }

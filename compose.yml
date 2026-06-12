@@ -1,6 +1,6 @@
 services:
   vite-dev:
-    image: node:24-alpine
+    image: node:24.13-alpine # pinned minor for reproducible installs
     container_name: vite-dev
     user: ${UID-1000}:${GID-1000}
     environment:
@@ -11,14 +11,4 @@ services:
     working_dir: /app
     ports:
       - 5173:5173
-    command: sh -c "npm install && tail -f /dev/null" # update package-lick.json && do not stop the container
-    networks:
-      devnet:
-        ipv4_address: 172.30.0.5
-
-networks:
-  devnet:
-    driver: bridge
-    ipam:
-      config:
-        - subnet: 172.30.0.0/16
+    command: sh -c "npm install && tail -f /dev/null" # refresh package-lock.json && keep the container alive

@@ -14,6 +14,9 @@ export class ComponentManager<T extends DestroyableComponent> {
   private containerSelector: string;
   private options: object;
   private selectors: Partial<SelectorMap> = {};
+  // Tears down the previous button listeners before each re-bind so repeated
+  // init/destroy cycles don't stack handlers (one click → N initializeDemo()).
+  private bindAbort: AbortController | undefined;
 
   private includeFunction: (
     selector: string,
@@ -62,6 +65,11 @@ export class ComponentManager<T extends DestroyableComponent> {
   }
 
   private bindEvents(): void {
+    // Drop any listeners bound on a previous cycle, then bind fresh ones.
+    this.bindAbort?.abort();
+    this.bindAbort = new AbortController();
+    const signal = this.bindAbort.signal;
+
     // We look for buttons (assuming they are inside the loaded HTML)
     const destroyBtn = document.querySelector<HTMLButtonElement>(
       `${this.selectors.btnDestroySelector}`,
@@ -72,11 +80,15 @@ export class ComponentManager<T extends DestroyableComponent> {
     );
 
     if (destroyBtn) {
-      destroyBtn.addEventListener("click", () => this.destroyComponent());
+      destroyBtn.addEventListener("click", () => this.destroyComponent(), {
+        signal,
+      });
     }
 
     if (initBtn) {
-      initBtn.addEventListener("click", () => this.initializeDemo()); // Calling initializeDemo again
+      initBtn.addEventListener("click", () => this.initializeDemo(), {
+        signal,
+      }); // Calling initializeDemo again
     }
   }
 

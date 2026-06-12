@@ -45,9 +45,33 @@ describe("Button", () => {
   });
 
   it("setValue() updates data-value and label", () => {
-    btnManager.setValue(b1(), "ETH/USDT", "Sell");
+    btnManager.setValue(b1(), "ETH/USDT", { label: "Sell" });
     expect(b1().dataset.value).toBe("ETH/USDT");
     expect(b1().textContent).toBe("Sell");
+  });
+
+  // Anchor buttons: a real href should navigate (default not prevented),
+  // while a placeholder href (`#`/empty) behaves as an in-page button.
+  it("does not preventDefault on an anchor with a real href", () => {
+    document.body.innerHTML = `<a class="UIb" id="lnk" href="/page/1" data-value="/page/1">Go</a>`;
+    btnManager.destroy();
+    btnManager.scan();
+
+    const ev = new MouseEvent("click", { bubbles: true, cancelable: true });
+    document.querySelector<HTMLElement>("#lnk")!.dispatchEvent(ev);
+
+    expect(ev.defaultPrevented).toBe(false);
+  });
+
+  it("preventDefaults an anchor with a placeholder href", () => {
+    document.body.innerHTML = `<a class="UIb" id="lnk" href="#" data-value="x">Go</a>`;
+    btnManager.destroy();
+    btnManager.scan();
+
+    const ev = new MouseEvent("click", { bubbles: true, cancelable: true });
+    document.querySelector<HTMLElement>("#lnk")!.dispatchEvent(ev);
+
+    expect(ev.defaultPrevented).toBe(true);
   });
 
   it("destroy() unbinds and scan() re-binds", () => {

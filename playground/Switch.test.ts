@@ -26,10 +26,8 @@ describe("Switch", () => {
     sw.destroy();
   });
 
-  const enabled = () =>
-    document.querySelectorAll<HTMLElement>(".UIsw")[0];
-  const disabled = () =>
-    document.querySelectorAll<HTMLElement>(".UIsw")[1];
+  const enabled = () => document.querySelectorAll<HTMLElement>(".UIsw")[0];
+  const disabled = () => document.querySelectorAll<HTMLElement>(".UIsw")[1];
 
   it("reflects the initial checked state in aria-checked", () => {
     expect(enabled().getAttribute("aria-checked")).toBe("false");
@@ -94,6 +92,57 @@ describe("Switch", () => {
       new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }),
     );
     expect(customHandler).not.toHaveBeenCalled();
+  });
+
+  // WAI-ARIA switch pattern: Space (and Enter) toggle the switch.
+  it.each([" ", "Enter"])("toggles on %s key", (key) => {
+    const el = enabled();
+    const checkbox = el.querySelector<HTMLInputElement>("input")!;
+    const handler = vi.fn();
+    el.addEventListener("ui-switch-change", handler);
+
+    el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+    expect(checkbox.checked).toBe(true);
+
+    el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+    expect(checkbox.checked).toBe(false);
+
+    expect(handler).toHaveBeenCalledTimes(2);
+  });
+
+  it("Space is ignored on a disabled switch", () => {
+    const el = disabled();
+    const checkbox = el.querySelector<HTMLInputElement>("input")!;
+
+    el.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
+
+    expect(checkbox.checked).toBe(false);
+  });
+
+  it("setValue(el, value) updates state and emits", () => {
+    const el = enabled();
+    const checkbox = el.querySelector<HTMLInputElement>("input")!;
+    const handler = vi.fn();
+    el.addEventListener("ui-switch-change", handler);
+
+    sw.setValue(el, true);
+
+    expect(checkbox.checked).toBe(true);
+    expect(el.getAttribute("aria-checked")).toBe("true");
+    expect(handler).toHaveBeenCalledTimes(1);
+  });
+
+  it("setValue(el, value, { silent: true }) does not emit", () => {
+    const el = enabled();
+    const checkbox = el.querySelector<HTMLInputElement>("input")!;
+    const handler = vi.fn();
+    el.addEventListener("ui-switch-change", handler);
+
+    sw.setValue(el, true, { silent: true });
+
+    expect(checkbox.checked).toBe(true);
+    expect(el.getAttribute("aria-checked")).toBe("true");
+    expect(handler).not.toHaveBeenCalled();
   });
 
   it("destroy() unbinds and scan() re-binds", () => {

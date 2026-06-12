@@ -1,0 +1,92 @@
+@use "sass:list";
+@use "sass:map";
+
+// Theme palette generator.
+//
+// Replaces four hand-duplicated theme files (~440 lines) with one data map and
+// one mixin. Each theme is `palette family` + `invert?`; the compiled CSS is
+// byte-identical to the old hand-written blocks.
+
+// ── Palette families ─────────────────────────────────────────────────────────
+// hue → (hue-degrees, saturation). Six hues: Gray, Danger, Info, Primary,
+// Success, Warning. `lightness` is the shared per-stop ramp for the family.
+$palettes: (
+  standard: (
+    hues: (g: (0, 0%), d: (350, 100%), i: (195, 90%), p: (240, 50%), s: (150, 70%), w: (45, 75%)),
+    lightness: (50: 95%, 100: 90%, 300: 70%, 500: 50%, 700: 30%, 900: 10%, 950: 5%),
+  ),
+  neon: (
+    hues: (g: (0, 0%), d: (20, 80%), i: (160, 80%), p: (200, 80%), s: (124, 80%), w: (40, 80%)),
+    lightness: (50: 80%, 100: 75%, 300: 65%, 500: 50%, 700: 35%, 900: 25%, 950: 10%),
+    // Gray's lightest stop is one notch lighter than the coloured hues (90% vs
+    // 80%) in the hand-written originals. Preserved verbatim; revisit whether
+    // this asymmetry is intentional or a latent typo (would normalise to 80%).
+    overrides: (g: (50: 90%)),
+  ),
+);
+
+// theme name → palette family + whether the semantic --c-* layer is inverted
+// (the trick that gives dark mode for free).
+$themes: (
+  light:      (palette: standard, invert: false),
+  dark:       (palette: standard, invert: true),
+  light-neon: (palette: neon,     invert: false),
+  dark-neon:  (palette: neon,     invert: true),
+);
+
+// Shared stop list — intentionally no 200/400/600/800.
+$stops: (50, 100, 300, 500, 700, 900, 950);
+
+// Raw vars are emitted g,d,i,p,s,w; the semantic --c-* layer d,i,p,s,g,w
+// (Gray/"Secondary" sits fifth) — matching the original files so the output
+// order is preserved.
+$raw-order: (g, d, i, p, s, w);
+$semantic-order: (d, i, p, s, g, w);
+
+// In an inverted (dark) theme each semantic stop points at its mirror raw stop:
+// 50↔950, 100↔900, 300↔700, 500 fixed.
+@function source-stop($stop, $invert) {
+  @if not $invert {
+    @return $stop;
+  }
+  $i: list.index($stops, $stop);
+  @return list.nth($stops, list.length($stops) + 1 - $i);
+}
+
+// Emit the raw palette + semantic tokens for one theme. Selector-less, so it can
+// be applied at :root (zero-config default) or html[data-theme="…"].
+@mixin vars($theme) {
+  $def: map.get($themes, $theme);
+  $palette: map.get($palettes, map.get($def, palette));
+  $invert: map.get($def, invert);
+  $hues: map.get($palette, hues);
+  $lightness: map.get($palette, lightness);
+  $overrides: map.get($palette, overrides);
+
+  // Dark themes are exactly the inverted ones; tell the UA so native scrollbars,
+  // form controls and the search input render with dark chrome.
+  @if $invert {
+    color-scheme: dark;
+  }
+
+  @each $hue in $raw-order {
+    $hs: map.get($hues, $hue);
+    $hue-overrides: null;
+    @if $overrides {
+      $hue-overrides: map.get($overrides, $hue);
+    }
+    @each $stop in $stops {
+      $l: map.get($lightness, $stop);
+      @if $hue-overrides and map.has-key($hue-overrides, $stop) {
+        $l: map.get($hue-overrides, $stop);
+      }
+      --#{$hue}-#{$stop}: #{hsl(list.nth($hs, 1), list.nth($hs, 2), $l)};
+    }
+  }
+
+  @each $hue in $semantic-order {
+    @each $stop in $stops {
+      --c-#{$hue}-#{$stop}: var(--#{$hue}-#{source-stop($stop, $invert)});
+    }
+  }
+}

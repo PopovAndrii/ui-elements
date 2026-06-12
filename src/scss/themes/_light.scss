@@ -1,5 +1,5 @@
-@use "light-vars";
+@use "palette";
 
 html[data-theme="light"] {
-  @include light-vars.vars;
+  @include palette.vars("light");
 }

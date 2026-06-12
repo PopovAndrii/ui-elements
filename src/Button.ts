@@ -50,12 +50,30 @@ export class Button {
     this.observer.observe(target as Node, { childList: true, subtree: true });
   }
 
-  public setValue(el: HTMLElement, value: string, label?: string): void {
+  /**
+   * Sets the button's value (and, for an anchor, its `href`).
+   *
+   * Unified `setValue(el, value, options)` signature shared across components.
+   * Button emits no change event, so `silent` is accepted for signature
+   * parity but has no effect here.
+   * @param el The `.UIb` element to update.
+   * @param value New `data-value` (and `href` when `el` is an `<a>`).
+   * @param flash When `false`, the flash animation is skipped (default `true`).
+   * @param label Optional new text content for the button.
+   */
+  public setValue(
+    el: HTMLElement,
+    value: string,
+    {
+      flash = true,
+      label,
+    }: { silent?: boolean; flash?: boolean; label?: string } = {},
+  ): void {
     el.dataset.value = value;
     if (el.tagName === "A") (el as HTMLAnchorElement).href = value;
     if (label !== undefined) el.textContent = label;
 
-    if (el.closest(".ui-no-flash")) return;
+    if (!flash || el.closest(".ui-no-flash")) return;
     el.classList.remove("UIb--flash");
     void el.offsetWidth;
     el.classList.add("UIb--flash");
@@ -146,7 +164,15 @@ export class Button {
             ev.stopImmediatePropagation();
             return;
           }
-          if (btn.tagName === "A") ev.preventDefault();
+          // For an anchor, let the browser navigate when there is a real
+          // destination. Only suppress the default for a placeholder href
+          // (`#` or empty) so it behaves as an in-page button instead of
+          // jumping to the top — `setValue()` writes a real href to enable
+          // navigation.
+          if (btn.tagName === "A") {
+            const href = (btn as HTMLAnchorElement).getAttribute("href");
+            if (!href || href === "#") ev.preventDefault();
+          }
           this.ripple(btn);
           this.customEvent(btn, String(btn.dataset.value));
         },
@@ -169,7 +195,7 @@ export class Button {
 
   private customEvent(e: HTMLElement, val: string) {
     if (!val || val === "undefined" || val.trim() === "") {
-      console.warn(`Button data-value="" Not set!`);
+      if (this.debug) console.warn(`Button data-value="" Not set!`);
       return;
     }
 

@@ -230,22 +230,30 @@ export class SpinBox {
         `.${this.selectors.btn}`,
       );
 
-      const input = e.querySelector(
+      const input = e.querySelector<HTMLInputElement>(
         `.${this.selectors.input}`,
-      ) as HTMLInputElement;
-
-      if (this.debug) {
-        if (!btns) {
-          console.log(`Buttons (${this.selectors.btn}) not found in container`);
-        }
-
-        if (!input) {
-          console.log(`Input (${this.selectors.input}) not found in container`);
-        }
-      }
+      );
 
       const btnDown = btns[0];
       const btnUp = btns[1];
+
+      // Malformed markup: bail out instead of dereferencing a missing input or
+      // the +/- buttons (which would throw a TypeError below).
+      if (!input || !btnDown || !btnUp) {
+        if (this.debug) {
+          if (btns.length < 2) {
+            console.log(
+              `Buttons (${this.selectors.btn}) not found in container`,
+            );
+          }
+          if (!input) {
+            console.log(
+              `Input (${this.selectors.input}) not found in container`,
+            );
+          }
+        }
+        return;
+      }
 
       // Re-enable after destroy()
       input.disabled = false;
@@ -267,6 +275,12 @@ export class SpinBox {
       const min = this.getValidDataNumber(e, "min");
       const max = this.getValidDataNumber(e, "max");
 
+      // Explicit opt-in for negative values (`data-negative`). Without it the
+      // component stays positive-only by design: held values are forced through
+      // Math.abs and the "-" key is blocked. Use together with a negative
+      // `data-min` (min defaults to 0, which clamps negatives away anyway).
+      const allowNegative = e.hasAttribute("data-negative");
+
       // HTML-defined disabled (data-disabled attribute), like Switch checkbox.disabled
       if (e.hasAttribute("data-disabled")) {
         if (Number(input.value) <= min) input.value = min.toFixed(step);
@@ -287,15 +301,20 @@ export class SpinBox {
         return;
       }
 
+      // Optional unit appended to the screen-reader text (e.g. `data-unit="items"`
+      // → "5 items"). Without it `aria-valuetext` is just the value — no
+      // hardcoded English word.
+      const unit = e.getAttribute("data-unit")?.trim();
       const updateAria = (val: string) => {
         e.setAttribute("aria-valuenow", String(val));
-        e.setAttribute("aria-valuetext", `${val} items`);
+        e.setAttribute("aria-valuetext", unit ? `${val} ${unit}` : String(val));
       };
 
       // Single source of truth for "write a value": clamp, format, sync the
       // +/- buttons and aria. Emits the change event only when not silent.
       const applyValue = (raw: string | number, silent: boolean) => {
         let val = Number(raw);
+        if (Number.isNaN(val)) val = min; // e.g. a lone "-" left in the input
         if (val < min) val = min;
         if (max !== 0 && val > max) val = max;
         input.value = val.toFixed(step);
@@ -322,7 +341,9 @@ export class SpinBox {
       let timerId: number | null = null;
 
       const adjust = (direction: 1 | -1, speed: number = 1) => {
-        input.value = String(Math.abs(Number(input.value)));
+        if (!allowNegative) {
+          input.value = String(Math.abs(Number(input.value)));
+        }
         let val = parseFloat(input.value) || 0;
         val += (direction * speed) / Math.pow(10, step);
         if (direction === 1 && max !== 0 && val > max) val = max;
@@ -334,87 +355,106 @@ export class SpinBox {
         return input.value;
       };
 
+      // Set on every repeat tick. Ticks adjust silently; the accumulated
+      // change is emitted exactly once when the hold stops, and the trailing
+      // click uses this flag to know the hold already applied the change
+      // (no extra step, no second event).
+      let holdTicked = false;
+
       const startTimer = (action: () => void, ms: number = 150) => {
         if (timerId !== null) return;
+        holdTicked = false;
         timerId = window.setInterval(action, ms);
       };
 
       const stopTimer = () => {
-        if (timerId !== null) {
-          clearInterval(timerId);
-          timerId = null;
+        if (timerId === null) return;
+        clearInterval(timerId);
+        timerId = null;
+        if (holdTicked) this.customEvent(input, input.value);
+      };
+
+      const holdTick = (
+        direction: 1 | -1,
+        speed: number,
+        btn: HTMLButtonElement,
+      ) => {
+        holdTicked = true;
+        adjust(direction, speed);
+        // adjust() -> state() may have just disabled the held button (value
+        // reached min/max). A disabled button receives no mouseup/mouseleave/
+        // click, so nothing else can stop the timer or emit the change —
+        // do both here.
+        if (btn.disabled) {
+          stopTimer();
+          holdTicked = false; // no click will follow from a disabled button
         }
       };
 
-      // hold
-      btnUp.addEventListener(
-        "mousedown",
-        (e) => {
-          const speed: number = e.shiftKey ? 3 : 1;
-          startTimer(() => adjust(1, speed));
-        },
-        { signal },
-      );
-      btnUp.addEventListener("touchstart", () => startTimer(() => adjust(1)), {
-        signal,
-      });
+      const bindButton = (
+        btn: HTMLButtonElement,
+        direction: 1 | -1,
+        ms: number,
+      ) => {
+        // hold
+        btn.addEventListener(
+          "mousedown",
+          (e) => {
+            const speed: number = e.shiftKey ? 3 : 1;
+            startTimer(() => holdTick(direction, speed, btn), ms);
+          },
+          { signal },
+        );
 
-      // lost
-      ["mouseup", "mouseleave", "mouseout", "touchend", "touchcancel"].forEach(
-        (event) => {
-          btnUp.addEventListener(event, stopTimer, { signal });
-        },
-      );
+        btn.addEventListener(
+          "touchstart",
+          () => startTimer(() => holdTick(direction, 1, btn), ms),
+          { signal },
+        );
 
-      // once click
-      btnUp.addEventListener(
-        "click",
-        (e) => {
-          const speed: number = e.shiftKey ? 3 : 1;
+        // released on the button: stop (emits); the click that follows
+        // consumes holdTicked
+        ["mouseup", "touchend"].forEach((event) => {
+          btn.addEventListener(event, stopTimer, { signal });
+        });
 
-          // block when holding
-          if (timerId === null) {
-            result = adjust(1, speed);
-            this.ripple(btnUp);
+        // pointer lost: stop (emits) and clear the flag — no click will
+        // follow, so the next real click must not be swallowed
+        ["mouseleave", "touchcancel"].forEach((event) => {
+          btn.addEventListener(
+            event,
+            () => {
+              stopTimer();
+              holdTicked = false;
+            },
+            { signal },
+          );
+        });
+
+        // once click
+        btn.addEventListener(
+          "click",
+          (e) => {
+            if (holdTicked) {
+              // the hold already applied and emitted this change
+              holdTicked = false;
+              return;
+            }
+            if (timerId !== null) return; // still repeating
+
+            const speed: number = e.shiftKey ? 3 : 1;
+            result = adjust(direction, speed);
+            this.ripple(btn);
             this.customEvent(input, result);
-          }
-        },
-        { signal },
-      );
+          },
+          { signal },
+        );
+      };
 
-      btnDown.addEventListener(
-        "click",
-        (e) => {
-          const speed: number = e.shiftKey ? 3 : 1;
-          if (timerId === null) {
-            result = adjust(-1, speed);
-            this.ripple(btnDown);
-            this.customEvent(input, result);
-          }
-        },
-        { signal },
-      );
-
-      btnDown.addEventListener(
-        "mousedown",
-        (e) => {
-          const speed: number = e.shiftKey ? 3 : 1;
-          startTimer(() => adjust(-1, speed), 100);
-        },
-        { signal },
-      );
-
-      btnDown.addEventListener(
-        "touchstart",
-        () => startTimer(() => adjust(-1), 100),
-        { signal },
-      );
-
-      ["mouseup", "mouseleave", "mouseout", "touchend", "touchcancel"].forEach(
-        (event) => {
-          btnDown.addEventListener(event, stopTimer, { signal });
-        },
-      );
+      // Intentionally different cadences: "+" is coarse (can overshoot),
+      // "−" repeats faster for precise repositioning afterwards.
+      bindButton(btnUp, 1, 150);
+      bindButton(btnDown, -1, 100);
 
       input.addEventListener(
         "keydown",
@@ -441,8 +481,23 @@ export class SpinBox {
             return;
           }
 
-          if (["e", "+", "-"].includes(key)) {
+          if (["e", "+"].includes(key)) {
             e.preventDefault();
+            return;
+          }
+
+          if (key === "-") {
+            // Allowed only with the data-negative opt-in, typed at the start
+            // of the value, and at most one (unless the selection replaces it).
+            const caretAtStart = input.selectionStart === 0;
+            const selectionReplaces = (input.selectionEnd ?? 0) > 0;
+            if (
+              !allowNegative ||
+              !caretAtStart ||
+              (input.value.includes("-") && !selectionReplaces)
+            ) {
+              e.preventDefault();
+            }
             return;
           }
 

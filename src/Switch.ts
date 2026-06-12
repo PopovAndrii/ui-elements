@@ -156,6 +156,9 @@ export class Switch {
             let newState: boolean | null = null;
             if (el.key === "ArrowRight") newState = true;
             else if (el.key === "ArrowLeft") newState = false;
+            // WAI-ARIA switch pattern: Space (and, by convention, Enter) toggles.
+            else if (el.key === " " || el.key === "Enter")
+              newState = !checkbox.checked;
 
             if (newState === null) return;
             el.preventDefault();
@@ -177,34 +180,46 @@ export class Switch {
     });
   }
   /**
-   * Sets the state of a specific switch by its ID.
-   * @param id ID of the internal input element
-   * @param checked State (true/false)
+   * Sets the state of a switch element.
+   *
+   * Unified `setValue(el, value, options)` signature shared across components.
+   * @param el The `.UIsw` element to update.
+   * @param value New checked state (true/false).
+   * @param silent When `true`, the `ui-switch-change` event is not emitted.
+   * @param flash When `false`, the flash animation is skipped (default `true`).
    */
-  public setValue(id: string, value: boolean) {
-    this.main?.forEach((e) => {
-      const checkbox = e.querySelector<HTMLInputElement>(`input#${id}`);
-      if (checkbox) {
-        checkbox.checked = value;
+  public setValue(
+    el: HTMLElement,
+    value: boolean,
+    {
+      silent = false,
+      flash = true,
+    }: { silent?: boolean; flash?: boolean } = {},
+  ): void {
+    const checkbox = el.querySelector<HTMLInputElement>("input");
+    if (!checkbox) {
+      if (this.debug) console.warn("UISwitch: input not found");
+      return;
+    }
 
-        if (this.debug) console.log("SetValue:", checkbox.checked);
+    checkbox.checked = value;
 
-        e.setAttribute("aria-checked", String(value));
-        this.customEvent(checkbox, String(value));
+    if (this.debug) console.log("SetValue:", checkbox.checked);
 
-        const slider = e.querySelector<HTMLElement>(".UIsw-slider");
-        if (slider && !e.closest(".ui-no-flash")) {
-          e.classList.remove("UIsw--flash");
-          void e.offsetWidth;
-          e.classList.add("UIsw--flash");
-          slider.addEventListener(
-            "animationend",
-            () => e.classList.remove("UIsw--flash"),
-            { once: true },
-          );
-        }
-      }
-    });
+    el.setAttribute("aria-checked", String(value));
+    if (!silent) this.customEvent(checkbox, String(value));
+
+    const slider = el.querySelector<HTMLElement>(".UIsw-slider");
+    if (flash && slider && !el.closest(".ui-no-flash")) {
+      el.classList.remove("UIsw--flash");
+      void el.offsetWidth;
+      el.classList.add("UIsw--flash");
+      slider.addEventListener(
+        "animationend",
+        () => el.classList.remove("UIsw--flash"),
+        { once: true },
+      );
+    }
   }
 
   private ripple(el: HTMLElement): void {
