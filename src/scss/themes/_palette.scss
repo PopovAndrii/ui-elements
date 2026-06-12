@@ -71,7 +71,10 @@ $semantic-order: (d, i, p, s, g, w);
 
   @each $hue in $raw-order {
     $hs: map.get($hues, $hue);
-    $hue-overrides: if($overrides, map.get($overrides, $hue), null);
+    $hue-overrides: null;
+    @if $overrides {
+      $hue-overrides: map.get($overrides, $hue);
+    }
     @each $stop in $stops {
       $l: map.get($lightness, $stop);
       @if $hue-overrides and map.has-key($hue-overrides, $stop) {
