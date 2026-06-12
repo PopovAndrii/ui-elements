@@ -103,15 +103,15 @@
 
   &.r-round {
     & > .UIbg-btn {
-      border-radius: $border-radius + 2;
+      border-radius: $radius-round;
     }
 
     &.g-0 > .UIbg-btn:first-of-type {
-      border-radius: $border-radius + 2 0 0 $border-radius + 2;
+      border-radius: $radius-round 0 0 $radius-round;
     }
 
     &.g-0 > .UIbg-btn:last-of-type {
-      border-radius: 0 $border-radius + 2 $border-radius + 2 0;
+      border-radius: 0 $radius-round $radius-round 0;
     }
   }
 
@@ -158,11 +158,11 @@
     }
 
     &.r-0 {
-      border-radius: 0;
+      border-radius: $radius-0;
     }
 
     &.r-round {
-      border-radius: $b-r-round + 1;
+      border-radius: $radius-round;
     }
   }
 

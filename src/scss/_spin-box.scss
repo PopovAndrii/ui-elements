@@ -147,11 +147,11 @@
 
   &.r-round {
     &>.UIsp__btn:first-of-type {
-      border-radius: $b-r-round 0 0 $b-r-round;
+      border-radius: $radius-round 0 0 $radius-round;
     }
 
     &>.UIsp__btn:last-of-type {
-      border-radius: 0 $b-r-round $b-r-round 0;
+      border-radius: 0 $radius-round $radius-round 0;
     }
   }
 

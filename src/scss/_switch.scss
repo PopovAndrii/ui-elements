@@ -250,20 +250,20 @@
 
   &.r-0 {
     &>.UIsw-slider {
-      border-radius: 0;
+      border-radius: $radius-0;
 
       &::before {
-        border-radius: 0;
+        border-radius: $radius-0;
       }
     }
   }
 
   &.r-1 {
     &>.UIsw-slider {
-      border-radius: $border-radius;
+      border-radius: $radius-1;
 
       &::before {
-        border-radius: $border-radius;
+        border-radius: $radius-1;
       }
     }
   }

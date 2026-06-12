@@ -190,15 +190,15 @@
     }
   }
 
-  &.r-1 {
-    border-radius: $b-r-round;
+  &.r-round {
+    border-radius: $radius-round;
 
     & > .UIselect-selected {
-      border-radius: $b-r-round;
+      border-radius: $radius-round;
     }
 
     & > .UIselect-arrow {
-      border-radius: $b-r-round;
+      border-radius: $radius-round;
     }
   }
 

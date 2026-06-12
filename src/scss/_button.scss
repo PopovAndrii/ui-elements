@@ -84,11 +84,11 @@
   }
 
   &.r-0 {
-    border-radius: 0;
+    border-radius: $radius-0;
   }
 
   &.r-round {
-    border-radius: $border-radius + 2;
+    border-radius: $radius-round;
   }
 
   &.g-0 {

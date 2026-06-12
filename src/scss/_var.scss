@@ -2,6 +2,12 @@ $font-size-base: 1rem;
 $border-radius: 0.5rem;
 $b-r-round: 1.5rem;
 
+// Unified radius scale for the .r-* modifier classes (same name = same value in
+// every component): square, base, and a true height-independent pill.
+$radius-0: 0;
+$radius-1: $border-radius; // 0.5rem — base
+$radius-round: 999px; // clamps to half the shorter side → stadium/pill
+
 $h-xsm: 1rem;
 $h-sm: 2rem;
 $h-base: 2.5rem;
