@@ -3,6 +3,7 @@ import "../src/scss/theme-dark.scss";
 import "../src/scss/theme-dark-neon.scss";
 import "../src/scss/theme-light-neon.scss";
 import "../src/scss/style.scss";
+import "../src/scss/base.scss"; // opt-in page normalize (this demo is the host page)
 
 import { ButtonGroup } from "../src/ButtonGroup.ts";
 import { Button } from "../src/Button.ts";

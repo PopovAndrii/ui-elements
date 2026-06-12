@@ -26,10 +26,8 @@ describe("Switch", () => {
     sw.destroy();
   });
 
-  const enabled = () =>
-    document.querySelectorAll<HTMLElement>(".UIsw")[0];
-  const disabled = () =>
-    document.querySelectorAll<HTMLElement>(".UIsw")[1];
+  const enabled = () => document.querySelectorAll<HTMLElement>(".UIsw")[0];
+  const disabled = () => document.querySelectorAll<HTMLElement>(".UIsw")[1];
 
   it("reflects the initial checked state in aria-checked", () => {
     expect(enabled().getAttribute("aria-checked")).toBe("false");

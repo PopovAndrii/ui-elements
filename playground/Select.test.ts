@@ -158,9 +158,9 @@ describe("Select", () => {
 
     expect(selected.textContent).toBe("Cherry");
     expect(
-      items.find((li) => li.dataset.value === "3")!.getAttribute(
-        "aria-selected",
-      ),
+      items
+        .find((li) => li.dataset.value === "3")!
+        .getAttribute("aria-selected"),
     ).toBe("true");
   });
 
@@ -228,8 +228,8 @@ describe("Select", () => {
     sel.setValue(root, "1");
 
     expect(input.value).toBe("1");
-    expect((root.querySelector(".UIselect-selected") as HTMLElement).textContent).toBe(
-      "Apple",
-    );
+    expect(
+      (root.querySelector(".UIselect-selected") as HTMLElement).textContent,
+    ).toBe("Apple");
   });
 });

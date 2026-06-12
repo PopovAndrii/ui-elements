@@ -74,6 +74,13 @@ Theming has two layers:
 - **`theme-*.css`** — optional. Each provides one palette scoped under a higher-specificity
   `html[data-theme="..."]` selector, so it overrides the `:root` default whenever the matching
   `data-theme` is set — regardless of CSS import order.
+- **`base.css`** — optional, opt-in. A small page normalize/reset (body, headings, links, form
+  controls, tables…). It is **not** bundled into `style.css` so importing the components never
+  restyles your page; import it only if you want the reset, alongside `style.css`/a theme.
+
+When no `data-theme` is set, `style.css` also follows the OS via
+`@media (prefers-color-scheme: dark)`, so the dark palette applies automatically in dark mode.
+Any explicit `data-theme` always wins over this fallback.
 
 Zero-config (light theme, no `data-theme` needed):
 
@@ -86,6 +93,7 @@ Add theme files only when you need other palettes or runtime switching:
 ```js
 import "@popovandrii/ui-elements/style.css"; // required base (also = light default)
 
+// import "@popovandrii/ui-elements/base.css"; // optional opt-in page normalize/reset
 // import "@popovandrii/ui-elements/theme-dark.css";
 // import "@popovandrii/ui-elements/theme-light-neon.css";
 // import "@popovandrii/ui-elements/theme-dark-neon.css";

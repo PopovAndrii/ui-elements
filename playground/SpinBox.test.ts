@@ -66,10 +66,8 @@ describe("SpinBox decimals / events / lifecycle", () => {
   let sp: SpinBox;
   afterEach(() => sp?.destroy());
 
-  const input = () =>
-    document.querySelector<HTMLInputElement>(".UIsp__input")!;
-  const btns = () =>
-    document.querySelectorAll<HTMLButtonElement>(".UIsp__btn");
+  const input = () => document.querySelector<HTMLInputElement>(".UIsp__input")!;
+  const btns = () => document.querySelectorAll<HTMLButtonElement>(".UIsp__btn");
 
   it("formats with data-decimals (no max → reformats the value)", () => {
     fixture(`data-decimals="2" data-min="0"`);

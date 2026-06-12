@@ -86,7 +86,9 @@ export class ComponentManager<T extends DestroyableComponent> {
     }
 
     if (initBtn) {
-      initBtn.addEventListener("click", () => this.initializeDemo(), { signal }); // Calling initializeDemo again
+      initBtn.addEventListener("click", () => this.initializeDemo(), {
+        signal,
+      }); // Calling initializeDemo again
     }
   }
 

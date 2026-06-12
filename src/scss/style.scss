@@ -14,107 +14,18 @@
   @include palette.vars("light");
 }
 
-body {
-  padding: 0px;
-  background-color: $c-g-50;
-  color: $c-g-950;
-  transition: background 0.4s ease;
+// OS-driven default: when the page hasn't picked an explicit theme, follow the
+// system dark preference. Guarded by :not([data-theme]) so any explicit
+// html[data-theme="…"] still wins.
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    @include palette.vars("dark");
+  }
 }
 
-html {
-  line-height: 1.15;
-  -webkit-text-size-adjust: 100%;
-}
-
-body {
-  margin: 0;
-}
-
-main {
-  display: block;
-}
-
-h1 {
-  font-size: 2em;
-  margin: 0.67em 0;
-}
-
-hr {
-  box-sizing: content-box;
-  height: 0;
-  overflow: visible;
-}
-
-pre {
-  font-family: monospace, monospace;
-  font-size: 1em;
-}
-
-a {
-  background-color: transparent;
-  text-decoration: none;
-  color: inherit;
-}
-
-img {
-  border-style: none;
-}
-
-button,
-input,
-optgroup,
-select,
-textarea {
-  font-family: inherit;
-  font-size: 100%;
-  margin: 0;
-}
-
-button,
-input {
-  overflow: visible;
-}
-
-button,
-select {
-  text-transform: none;
-}
-
-button,
-[type="button"],
-[type="reset"],
-[type="submit"] {
-  -webkit-appearance: button;
-}
-
-fieldset {
-  padding: 0.35em 0.75em 0.625em;
-  margin: 0;
-  border: 1px solid #c0c0c0;
-}
-
-legend {
-  padding: 0;
-}
-
-progress {
-  vertical-align: baseline;
-}
-
-textarea {
-  overflow: auto;
-}
-
-[type="checkbox"],
-[type="radio"] {
-  box-sizing: border-box;
-  padding: 0;
-}
-
-table {
-  border-collapse: collapse;
-  border-spacing: 0;
-}
+// NOTE: the global page normalize/reset (body, headings, links, form controls,
+// tables…) lives in the opt-in `base.css` entry, not here — importing the
+// component styles must never restyle a consumer's page.
 
 @keyframes ui-ripple {
   0% {

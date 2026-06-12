@@ -34,6 +34,7 @@
   --ql-fg: #{themed(700, $c-g-700)};
   --ql-tip-bg: #{themed(700, $c-g-700)};
   --ql-tip-fg: #{themed(50, $c-g-50)};
+  --ql-tip-shadow: rgba(0, 0, 0, 0.5);
 
   position: relative;
   display: inline-flex;
@@ -95,7 +96,7 @@
 
     background-color: var(--ql-tip-bg);
     color: var(--ql-tip-fg);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 2px 8px var(--ql-tip-shadow);
 
     font-size: $font-size-base - 0.15;
     font-weight: normal;

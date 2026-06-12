@@ -1,0 +1,13 @@
+{
+  // Type-checks the playground/demo + test sources, which the root tsconfig
+  // (rootDir: src) deliberately excludes from the shipped build. Check-only:
+  // noEmit, and .ts-extension imports (used across the demo) are allowed.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "..",
+    "allowImportingTsExtensions": true,
+    "types": ["vitest/globals", "vite/client"]
+  },
+  "include": ["."]
+}
