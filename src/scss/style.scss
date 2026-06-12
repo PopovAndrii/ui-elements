@@ -1,5 +1,5 @@
 @use "var" as *;
-@use "themes/light-vars";
+@use "themes/palette";
 @use "button-group";
 @use "button";
 @use "spin-box";
@@ -11,7 +11,7 @@
 // correctly with only style.css loaded and no data-theme set. Explicit themes
 // (html[data-theme="..."]) have higher specificity and always override this.
 :root {
-  @include light-vars.vars;
+  @include palette.vars("light");
 }
 
 body {
