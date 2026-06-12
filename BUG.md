@@ -164,11 +164,17 @@ Each `initializeDemo()` call runs `bindEvents()` again, adding another `click`
 listener to the same buttons; after N destroy/init cycles one click triggers
 `initializeDemo()` N times.
 
-## 🟡 SCSS: neon palettes desynced
+## ✅ 🟡 SCSS: neon palettes desynced — FIXED
 
-`themes/_light-neon.scss` and `themes/_dark-neon.scss` carry identical raw palettes
-except the Success hue: `hsl(124, …)` vs `hsl(125, …)` — copy-paste drift, one of them
-is a typo.
+`themes/_light-neon.scss` and `themes/_dark-neon.scss` carried identical raw palettes
+except the Success hue: `hsl(124, …)` vs `hsl(125, …)` — copy-paste drift.
+
+**Fixed:** `_dark-neon.scss` is a verbatim copy of `_light-neon.scss`'s raw palette
+(only the semantic `--c-*` layer is inverted), so light-neon is the source of truth and
+the lone `125` in the copy was the fat-finger typo. Aligned dark-neon's Success hue to
+`124` (the 1° difference is visually imperceptible; the point was to kill the drift). The
+real cure is the palette-map + generator-mixin refactor (see TODO) that makes such drift
+structurally impossible.
 
 ## 🟡 SCSS: dead color tokens
 
