@@ -115,7 +115,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if ((e.target as HTMLElement).id === "switchSetFalseBtn") {
       const instance = selectManager.getInstance();
       // console.log(instance);
-      instance?.setValue("firstId", false);
+      const switchEl = document
+        .getElementById("firstId")
+        ?.closest<HTMLElement>(".UIsw");
+      if (switchEl) instance?.setValue(switchEl, false);
     }
   });
 });
@@ -186,7 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if ((e.target as HTMLElement).id === "buttonSetValueBtn") {
       const instance = buttonManager.getInstance();
       const buttonEl = document.getElementById("myButton") as HTMLElement;
-      instance?.setValue(buttonEl, "/api/users/42", "Edit profile");
+      instance?.setValue(buttonEl, "/api/users/42", { label: "Edit profile" });
     }
   });
 });

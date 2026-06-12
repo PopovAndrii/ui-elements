@@ -100,21 +100,50 @@ every outside click (and every `toggle`); a single select without
 
 **Fixed:** a missing options list is skipped. Covered by a regression test.
 
-## 🟡 Switch: no Space/Enter keyboard toggle
+## ✅ 🟡 Switch: no Space/Enter keyboard toggle — FIXED
 
-Only ArrowLeft/ArrowRight are handled; the WAI-ARIA switch pattern requires Space (and
+Only ArrowLeft/ArrowRight were handled; the WAI-ARIA switch pattern requires Space (and
 usually Enter) to toggle.
 
-## 🟡 ButtonGroup: keyboard does not follow the ARIA radio pattern
+**Fixed:** the `keydown` handler now also toggles on Space and Enter (`newState =
+!checkbox.checked`), reusing the same change/ripple path as the arrow keys and the
+click handler — disabled switches are still ignored. Covered by regression tests
+(`toggles on " "/Enter`, `Space is ignored on a disabled switch`).
 
-Space does not select, arrow keys move focus without selecting, and disabled inputs
-are not skipped during navigation. The `keydown` closure also references `inputs`
-declared ~30 lines later (works only because handlers run after `scan()` completes).
+## ✅ 🟡 ButtonGroup: keyboard does not follow the ARIA radio pattern — FIXED
 
-## 🟡 Button: `<a>` elements can never navigate
+Space did not select, arrow keys moved focus without selecting, and disabled inputs
+were not skipped during navigation. (The `keydown` closure's forward reference to
+`inputs` was already resolved — `inputs` is declared at the top of `scan()`.)
 
-The click handler always calls `preventDefault()` for `A` tags, yet `setValue()`
+**Fixed:** a shared `selectAt(index)` helper now drives the keyboard path — it checks
+the input, syncs every button's `aria-checked`/`tabindex`, focuses + ripples the
+target and emits the change event. ArrowRight/ArrowDown and ArrowLeft/ArrowUp step to
+the next *enabled* option (wrapping, skipping disabled) and select it; Space and Enter
+select the focused option. The pointer path is unchanged (a label click still triggers
+the paired input's own handler, which owns the value + event — no double fire). Covered
+by 4 regression tests.
+
+## ✅ 🟡 Button: `<a>` elements can never navigate — FIXED
+
+The click handler always called `preventDefault()` for `A` tags, yet `setValue()`
 writes `href`, implying navigation should work.
+
+**Fixed:** for an anchor, the default is now suppressed only when `href` is a
+placeholder (`#` or empty) — a real URL navigates normally. Disabled anchors are still
+blocked by the earlier `isDisabled` guard. Covered by 2 regression tests.
+
+## ✅ 🟡 Inconsistent `setValue` API across components — FIXED
+
+`SpinBox.setValue` took `(el, value, { silent, flash })`, but the others diverged:
+`Select`/`ButtonGroup` were `(el, value)`, `Button` was `(el, value, label?)`, and
+`Switch` took a string input **id** instead of an element.
+
+**Fixed:** every component now shares one signature — `setValue(el, value, options?)`
+with `options` = `{ silent?, flash? }` (`silent` suppresses the change event, `flash`
+defaults `true`). `Switch` takes the `.UIsw` element like the rest; `Button` moves its
+optional `label` into the options object (`{ label }`) and accepts `silent` for parity
+even though it emits no event. Playground, tests, README and per-component docs updated.
 
 ## ✅ 🟡 Playground buttongroup.html: wrong/missing radiogroup role — FIXED
 

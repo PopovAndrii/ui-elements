@@ -132,12 +132,22 @@ export class Select {
   }
 
   /**
+   * Selects the option whose `data-value` matches.
    *
-   * @param el ID elements
-   * @param value string or number
-   * @returns
+   * Unified `setValue(el, value, options)` signature shared across components.
+   * @param el The `.UIselect` element.
+   * @param value Value of the option to select.
+   * @param silent When `true`, the `ui-select-change` event is not emitted.
+   * @param flash When `false`, the flash animation is skipped (default `true`).
    */
-  public setValue(el: HTMLElement, value: string | number): void {
+  public setValue(
+    el: HTMLElement,
+    value: string | number,
+    {
+      silent = false,
+      flash = true,
+    }: { silent?: boolean; flash?: boolean } = {},
+  ): void {
     const refs = this.selectMap.get(el);
     if (!refs) {
       if (this.debug) console.warn("UISelect: element not registered");
@@ -181,9 +191,9 @@ export class Select {
       target.id || `${this.selectors.idPrefix}${itemsClean.indexOf(target)}`,
     );
 
-    this.customEvent(el, String(value));
+    if (!silent) this.customEvent(el, String(value));
 
-    if (!el.closest(".ui-no-flash")) {
+    if (flash && !el.closest(".ui-no-flash")) {
       el.classList.remove(this.selectors.flash);
       void el.offsetWidth;
       el.classList.add(this.selectors.flash);

@@ -100,12 +100,17 @@ The first call configures the manager (same arguments as the constructor); later
 
 #### setValue
 
-Triggers a flash animation on the element.
+`setValue(el, value, options?)` — shared signature across all components. Options:
+`silent` (skip the `ui-select-change` event) and `flash` (default `true`; set `false`
+to skip the highlight animation).
 
 ```javascript
 const sl = new Select();
 const el = document.getElementById("mySelect");
 sl.setValue(el, "name"); // string or number matching data-value
+
+// quiet bulk fill — no event, no flash
+sl.setValue(el, "name", { silent: true, flash: false });
 ```
 
 #### Animations

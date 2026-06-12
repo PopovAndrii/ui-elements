@@ -5,7 +5,7 @@ A styled button with custom event dispatch. Works with both `<button>` and `<a>`
 - `setValue` method for programmatic value and label update
 - Click ripple animation
 - Flash animation on `setValue`
-- `<a>` tag support — dispatches event instead of navigating
+- `<a>` tag support — dispatches the event and navigates when `href` is a real URL (a `#`/empty `href` stays an in-page button)
 - Accessible (`ARIA` / `A11Y`)
 - Destroy / reinitialize lifecycle
 
@@ -89,14 +89,18 @@ The first call configures the manager (same arguments as the constructor); later
 
 #### setValue
 
-Updates `data-value` and optionally the visible label. Triggers a flash animation on the element.
+`setValue(el, value, options?)` — shared signature across all components. Updates
+`data-value` and, optionally, the visible label via `options.label`. `options.flash`
+(default `true`) toggles the flash animation. (Button emits no change event, so the
+shared `silent` option has no effect here.)
 
 ```javascript
 const btn = new Button();
 const el = document.getElementById("myButton");
 
-btn.setValue(el, "/api/users/42");                    // value only
-btn.setValue(el, "/api/users/42", "Edit profile");    // value + label
+btn.setValue(el, "/api/users/42");                       // value only
+btn.setValue(el, "/api/users/42", { label: "Edit profile" }); // value + label
+btn.setValue(el, "/api/users/42", { flash: false });     // no flash
 ```
 
 For `<a>` elements, `href` is also updated automatically.

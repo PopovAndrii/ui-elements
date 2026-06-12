@@ -5,7 +5,7 @@ Radio buttons styled as standard buttons. Includes:
 - `setValue` method for programmatic selection
 - Click ripple animation on buttons
 - Flash animation on the selected button when `setValue` is called
-- Keyboard navigation (arrow keys, Enter)
+- Keyboard navigation (ARIA radio pattern: arrow keys select & skip disabled, Space / Enter select)
 - Per-item disabled support
 - Accessible (`ARIA` / `A11Y`)
 - Destroy / reinitialize lifecycle
@@ -39,7 +39,7 @@ The optional third argument `options`:
 
 #### Events
 
-- **Trigger:** click or Enter key
+- **Trigger:** click, arrow keys (move & select, skipping disabled), or Space / Enter
 - **Event name:** `ui-button-group-change`
 - **Return:** `{ id: "btncheck2", value: "btncheck2" }`
 
@@ -91,12 +91,17 @@ The first call configures the manager (same arguments as the constructor); later
 
 #### setValue
 
-Triggers a flash animation on the selected button only.
+`setValue(el, value, options?)` — shared signature across all components. Options:
+`silent` (skip the `ui-button-group-change` event) and `flash` (default `true`; set
+`false` to skip the highlight on the selected button).
 
 ```javascript
 const bg = new ButtonGroup();
 const el = document.getElementById("myButtonGroup");
 bg.setValue(el, "btncheck2"); // value must match input[value]
+
+// quiet update — no event, no flash
+bg.setValue(el, "btncheck2", { silent: true, flash: false });
 ```
 
 #### Animations

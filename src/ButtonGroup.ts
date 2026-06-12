@@ -67,7 +67,23 @@ export class ButtonGroup {
     this.abortController = new AbortController(); // reusable for re-scan
   }
 
-  public setValue(el: HTMLElement, value: string): void {
+  /**
+   * Selects the option whose input `value` matches.
+   *
+   * Unified `setValue(el, value, options)` signature shared across components.
+   * @param el The `.UIbg` group element.
+   * @param value Value of the option to select.
+   * @param silent When `true`, the `ui-button-group-change` event is not emitted.
+   * @param flash When `false`, the flash animation is skipped (default `true`).
+   */
+  public setValue(
+    el: HTMLElement,
+    value: string,
+    {
+      silent = false,
+      flash = true,
+    }: { silent?: boolean; flash?: boolean } = {},
+  ): void {
     const inputs = el.querySelectorAll<HTMLInputElement>(
       `.${this.selectors.input}`,
     );
@@ -96,10 +112,10 @@ export class ButtonGroup {
       btn.setAttribute("tabindex", i === targetIndex ? "0" : "-1");
     });
 
-    this.customEvent(inputs[targetIndex]);
+    if (!silent) this.customEvent(inputs[targetIndex]);
 
     const targetBtn = btns[targetIndex];
-    if (targetBtn && !el.closest(".ui-no-flash")) {
+    if (flash && targetBtn && !el.closest(".ui-no-flash")) {
       targetBtn.classList.remove("UIbg--flash");
       void targetBtn.offsetWidth;
       targetBtn.classList.add("UIbg--flash");
@@ -153,6 +169,34 @@ export class ButtonGroup {
         `.${this.selectors.btn}`,
       );
 
+      // Keyboard selection (ARIA radio pattern): check the input, sync every
+      // button's aria-checked/tabindex, focus + ripple the target and emit.
+      // The pointer path doesn't use this — a label click natively triggers
+      // the paired input's own click handler, which owns the value + event.
+      const selectAt = (index: number): void => {
+        const input = inputs[index];
+        const btn = btns[index];
+        if (!input || input.disabled || !btn) return;
+
+        inputs.forEach((inp) => {
+          inp.checked = false;
+          inp.removeAttribute("checked");
+        });
+        input.checked = true;
+        input.setAttribute("checked", "");
+
+        btns.forEach((b) => {
+          b.setAttribute("aria-checked", "false");
+          b.setAttribute("tabindex", "-1");
+        });
+        btn.setAttribute("aria-checked", "true");
+        btn.setAttribute("tabindex", "0");
+        btn.focus();
+        this.ripple(btn);
+
+        this.customEvent(input);
+      };
+
       btns.forEach((btn, btnIndex) => {
         btn.addEventListener(
           "click",
@@ -178,36 +222,35 @@ export class ButtonGroup {
         btn.addEventListener(
           "keydown",
           (e) => {
-            let index = Array.from(btns).indexOf(btn);
-            if (e.key === "ArrowRight") index++;
-            if (e.key === "ArrowLeft") index--;
+            const current = Array.from(btns).indexOf(btn);
 
-            if (index < 0) index = btns.length - 1;
-            if (index >= btns.length) index = 0;
-
-            if (e.key === "Enter") {
-              const input = inputs[index];
-              if (input && !input.disabled) {
-                inputs.forEach((inp) => {
-                  inp.checked = false;
-                  inp.removeAttribute("checked");
-                });
-                input.checked = true;
-                input.setAttribute("checked", "");
-
-                this.customEvent(input);
-              }
-
+            // Space / Enter select the currently focused option.
+            if (e.key === " " || e.key === "Enter") {
               e.preventDefault();
+              selectAt(current);
               return;
             }
 
-            const next = btns[index];
-            if (!next) return;
+            let dir = 0;
+            if (e.key === "ArrowRight" || e.key === "ArrowDown") dir = 1;
+            else if (e.key === "ArrowLeft" || e.key === "ArrowUp") dir = -1;
+            else return;
 
-            btns.forEach((b) => b.setAttribute("tabindex", "-1"));
-            next.setAttribute("tabindex", "0");
-            next.focus();
+            e.preventDefault();
+
+            // Step to the next *enabled* option in the given direction,
+            // wrapping around and skipping disabled inputs.
+            let index = current;
+            for (let i = 0; i < btns.length; i++) {
+              index += dir;
+              if (index < 0) index = btns.length - 1;
+              if (index >= btns.length) index = 0;
+              if (inputs[index] && !inputs[index].disabled) break;
+            }
+            if (index === current) return; // no other enabled option
+
+            // ARIA radio pattern: moving focus also selects.
+            selectAt(index);
           },
           { signal },
         );

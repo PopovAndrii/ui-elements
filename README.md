@@ -192,6 +192,11 @@ document.addEventListener("ui-select-change", (e) => {
 
 ## Programmatic `setValue`
 
+Every component shares one signature: `setValue(el, value, options?)`, where `el`
+is the component's root element and `options` is `{ silent?, flash? }` — `silent: true`
+suppresses the change event, `flash: false` skips the flash animation (both default off /
+on respectively). Button additionally accepts `{ label }`.
+
 ```js
 const sp = new SpinBox();
 sp.setValue(document.getElementById("mySpinbox"), 3.1415);
@@ -200,13 +205,16 @@ const sl = new Select();
 sl.setValue(document.getElementById("mySelect"), "name"); // matches data-value
 
 const sw = new Switch();
-sw.setValue("idSwitchElement", true); // (inputId, boolean)
+sw.setValue(document.getElementById("mySwitch"), true); // (el, boolean)
 
 const bg = new ButtonGroup();
 bg.setValue(document.getElementById("myGroup"), "btncheck2"); // matches input[value]
 
 const btn = new Button();
-btn.setValue(document.getElementById("myButton"), "/api/users/42", "Edit profile"); // value + optional label
+btn.setValue(document.getElementById("myButton"), "/api/users/42", { label: "Edit profile" });
+
+// Quiet bulk fill — write the value without emitting or flashing:
+sl.setValue(document.getElementById("mySelect"), "name", { silent: true, flash: false });
 ```
 
 ## Lifecycle (SPA-friendly)

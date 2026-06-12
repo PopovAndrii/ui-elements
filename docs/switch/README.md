@@ -38,7 +38,7 @@ The optional third argument `options`:
 
 #### Events
 
-- **Trigger:** click or left / right arrow keys
+- **Trigger:** click, Space / Enter (toggle), or left / right arrow keys
 - **Event name:** `ui-switch-change`
 - **Return:** `{ id: "idSwitchElement", value: "false" }`
 
@@ -88,14 +88,21 @@ The first call configures the manager (same arguments as the constructor); later
 
 #### setValue
 
-Triggers a flash animation on the slider.
+`setValue(el, value, options?)` — shared signature across all components. `el` is the
+`.UIsw` element, `value` is the boolean state. Options: `silent` (skip the
+`ui-switch-change` event) and `flash` (default `true`; set `false` to skip the slider
+flash). Triggers a flash animation on the slider by default.
 
 ```javascript
 const sw = new Switch();
+const el = document.querySelector(".UIsw");
 
-sw.setValue("idSwitchElement", true);
+sw.setValue(el, true);
 // or
-sw.setValue("idSwitchElement", false);
+sw.setValue(el, false);
+
+// quiet update — no event, no flash
+sw.setValue(el, true, { silent: true, flash: false });
 ```
 
 #### Animations
