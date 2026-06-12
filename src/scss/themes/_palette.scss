@@ -63,6 +63,12 @@ $semantic-order: (d, i, p, s, g, w);
   $lightness: map.get($palette, lightness);
   $overrides: map.get($palette, overrides);
 
+  // Dark themes are exactly the inverted ones; tell the UA so native scrollbars,
+  // form controls and the search input render with dark chrome.
+  @if $invert {
+    color-scheme: dark;
+  }
+
   @each $hue in $raw-order {
     $hs: map.get($hues, $hue);
     $hue-overrides: if($overrides, map.get($overrides, $hue), null);
