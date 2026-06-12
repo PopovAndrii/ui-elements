@@ -176,12 +176,17 @@ the lone `125` in the copy was the fat-finger typo. Aligned dark-neon's Success 
 real cure is the palette-map + generator-mixin refactor (see TODO) that makes such drift
 structurally impossible.
 
-## 🟡 SCSS: dead color tokens
+## ✅ 🟡 SCSS: dead color tokens — FIXED
 
-`--sw-500` (`_switch.scss`) is defined but never used and not overridden by color
-modifiers; `--ql-border` (`_question-label.scss`) has its only consumer commented out;
-`.UIFlash` (`style.scss`) is referenced by no TS/HTML/docs — every component uses its
+`--sw-500` (`_switch.scss`) was defined but never used and not overridden by color
+modifiers; `--ql-border` (`_question-label.scss`) had its only consumer commented out;
+`.UIFlash` (`style.scss`) was referenced by no TS/HTML/docs — every component uses its
 own `UIx--flash` class.
+
+**Fixed:** removed all three (the `--sw-500` declaration, the `--ql-border` token plus
+its commented-out `border` line, and the entire `.UIFlash` block). The shared
+`@keyframes ui-flash` is kept — every component's `*--flash` class animates with it and
+supplies its own `--flash-*` values.
 
 ## 🟢 Button: missing data-value warning is not gated by debug
 

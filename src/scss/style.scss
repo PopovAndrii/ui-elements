@@ -142,9 +142,3 @@ table {
   }
 }
 
-.UIFlash {
-  --flash-start: #{$c-g-50};
-  --flash-mid: #{$c-g-700};
-  --flash-end: #{$c-g-950};
-  animation: ui-flash 0.4s ease-out;
-}

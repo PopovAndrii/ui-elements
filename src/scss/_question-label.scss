@@ -32,7 +32,6 @@
   // otherwise the grey palette — override `--ql-*` to retheme standalone.
   --ql-bg: #{themed(100, $c-g-100)};
   --ql-fg: #{themed(700, $c-g-700)};
-  --ql-border: #{themed(300, $c-g-300)};
   --ql-tip-bg: #{themed(700, $c-g-700)};
   --ql-tip-fg: #{themed(50, $c-g-50)};
 
@@ -46,7 +45,6 @@
   margin-left: 0.35em;
   top: -0.2rem; // lift the icon slightly above the label baseline
 
-  // border: 1px solid var(--ql-border);
   border-radius: 50%;
   background-color: var(--ql-bg);
   color: var(--ql-fg);
