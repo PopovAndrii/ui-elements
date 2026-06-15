@@ -13,6 +13,13 @@ $h-sm: 2rem;
 $h-base: 2.5rem;
 $h-lg: 3rem;
 
+// Responsive breakpoints (min-width, mobile-first). Use via the `up()` mixin in
+// `_breakpoints.scss`: styles outside a query target small screens, queries add
+// on top for larger ones.
+$bp-sm: 480px; // large phone
+$bp-md: 768px; // tablet
+$bp-lg: 1024px; // desktop
+
 /* color Danger */
 $c-d-50: var(--c-d-50);
 $c-d-100: var(--c-d-100);

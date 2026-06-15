@@ -3,6 +3,7 @@
 
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>UI</title>
   <style>
     #rescan-demo {
@@ -58,6 +59,28 @@
       font-size: 12px;
       white-space: pre-wrap;
       margin: 0;
+    }
+
+    /* ---- mobile layout guards (this page is the demo host) ---- */
+
+    /* Breathing room so headings/controls don't touch the screen edges.
+       `html body` (0,0,2) outweighs base.css's `body { padding: 0 }` (0,0,1)
+       regardless of stylesheet order. */
+    html body {
+      padding-inline: 12px;
+    }
+
+    /* The component fragments lay their rows out with inline `display:flex`.
+       flex-wrap is NOT set inline, so this reaches them: on a narrow screen the
+       controls stack instead of overflowing sideways. */
+    [style*="display:flex"] {
+      flex-wrap: wrap;
+    }
+
+    /* Long-labelled JS-demo buttons must not push past the viewport. */
+    .jsdemo-btn {
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
   </style>
 </head>
