@@ -1,4 +1,5 @@
 @use "var" as *;
+@use "breakpoints" as *;
 
 // Opt-in page normalize / reset.
 //
@@ -18,6 +19,15 @@ body {
 html {
   line-height: 1.15;
   -webkit-text-size-adjust: 100%;
+  // The whole component system is rem-based, so the root font-size is the master
+  // dial for "everything feels too small on phones". Mobile-first: bump it on
+  // small screens, drop back to the browser default from tablet up. Percentages
+  // (not px) keep the user's own font-size preference intact.
+  font-size: 112.5%; // ~18px on a 16px default
+
+  @include up($bp-md) {
+    font-size: 100%; // ~16px
+  }
 }
 
 body {

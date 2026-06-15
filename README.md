@@ -56,6 +56,20 @@ Add the matching markup (see each component's docs for full examples):
 </div>
 ```
 
+### Mobile / viewport
+
+For the components to size correctly on phones, your host page must declare a viewport — this
+is the page's responsibility and is **not** shipped with the package (importing CSS/JS can't
+edit your HTML). Add this once to your `<head>`:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+```
+
+Without it, mobile browsers render at a ~980px layout width and scale the page down, so
+everything looks tiny — most noticeably in portrait. The most common "still looks wrong on
+mobile after updating" cause is a missing viewport tag.
+
 ### Debug mode
 
 Pass `true` as the second constructor argument to log selector/value warnings:
@@ -77,6 +91,9 @@ Theming has two layers:
 - **`base.css`** — optional, opt-in. A small page normalize/reset (body, headings, links, form
   controls, tables…). It is **not** bundled into `style.css` so importing the components never
   restyles your page; import it only if you want the reset, alongside `style.css`/a theme.
+  It also bumps the root `font-size` on small screens (the components are rem-based, so this
+  scales the whole system up on phones). If you don't import `base.css` but want that scaling,
+  set a responsive `font-size` on `:root`/`html` yourself.
 
 When no `data-theme` is set, `style.css` also follows the OS via
 `@media (prefers-color-scheme: dark)`, so the dark palette applies automatically in dark mode.
