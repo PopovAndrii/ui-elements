@@ -1,0 +1,197 @@
+@use "./var" as *;
+
+// Lazily-created stacking container. `position: fixed` pins it to a viewport
+// corner/edge; it never intercepts pointer events itself — only the toasts do.
+.UItoast-container {
+  --t-from: -0.75rem; // enter/exit offset; bottom variants flip the sign
+
+  position: fixed;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  max-width: min(100%, 24rem);
+  pointer-events: none;
+
+  &--top-right {
+    top: 0;
+    right: 0;
+    align-items: flex-end;
+  }
+
+  &--top-left {
+    top: 0;
+    left: 0;
+    align-items: flex-start;
+  }
+
+  &--top-center {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    align-items: center;
+  }
+
+  // Bottom stacks grow upward: column-reverse keeps the newest nearest the
+  // edge, and the offset flips so toasts slide in from below.
+  &--bottom-right {
+    bottom: 0;
+    right: 0;
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    --t-from: 0.75rem;
+  }
+
+  &--bottom-left {
+    bottom: 0;
+    left: 0;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    --t-from: 0.75rem;
+  }
+
+  &--bottom-center {
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    flex-direction: column-reverse;
+    align-items: center;
+    --t-from: 0.75rem;
+  }
+}
+
+.UItoast {
+  --t-50: #{$c-g-50};
+  --t-100: #{$c-g-100};
+  --t-300: #{$c-g-300};
+  --t-500: #{$c-g-500};
+  --t-700: #{$c-g-700};
+  --t-950: #{$c-g-950};
+
+  pointer-events: auto;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: $border-radius;
+  background-color: var(--t-100);
+  border: 1px solid var(--t-500);
+  color: var(--t-950);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  font-size: $font-size-base;
+
+  // Hidden by default; `--show` transitions it in, `--hide` back out.
+  opacity: 0;
+  transform: translateY(var(--t-from)) scale(0.98);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+
+  &--show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  &--hide {
+    opacity: 0;
+    transform: translateY(var(--t-from)) scale(0.98);
+  }
+
+  &__content {
+    flex: 1 1 auto;
+    overflow-wrap: anywhere;
+  }
+
+  &__time {
+    flex: 0 0 auto;
+    font-size: $font-size-base - 0.2;
+    opacity: 0.7;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__close {
+    flex: 0 0 auto;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 1.25rem;
+    line-height: 1;
+    padding: 0 0.25rem;
+    border-radius: $radius-round;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
+
+    &:hover {
+      color: var(--t-50);
+      background-color: var(--t-950);
+    }
+  }
+
+  &:hover {
+    color: var(--t-50);
+    background-color: var(--t-700);
+  }
+
+  &.danger {
+    --t-50: #{$c-d-50};
+    --t-100: #{$c-d-100};
+    --t-300: #{$c-d-300};
+    --t-500: #{$c-d-500};
+    --t-700: #{$c-d-700};
+    --t-950: #{$c-d-950};
+  }
+
+  &.info {
+    --t-50: #{$c-i-50};
+    --t-100: #{$c-i-100};
+    --t-300: #{$c-i-300};
+    --t-500: #{$c-i-500};
+    --t-700: #{$c-i-700};
+    --t-950: #{$c-i-950};
+  }
+
+  &.primary {
+    --t-50: #{$c-p-50};
+    --t-100: #{$c-p-100};
+    --t-300: #{$c-p-300};
+    --t-500: #{$c-p-500};
+    --t-700: #{$c-p-700};
+    --t-950: #{$c-p-950};
+  }
+
+  &.success {
+    --t-50: #{$c-s-50};
+    --t-100: #{$c-s-100};
+    --t-300: #{$c-s-300};
+    --t-500: #{$c-s-500};
+    --t-700: #{$c-s-700};
+    --t-950: #{$c-s-950};
+  }
+
+  &.warning {
+    --t-50: #{$c-w-50};
+    --t-100: #{$c-w-100};
+    --t-300: #{$c-w-300};
+    --t-500: #{$c-w-500};
+    --t-700: #{$c-w-700};
+    --t-950: #{$c-w-950};
+  }
+}
+
+// Respect reduced-motion: drop the slide/scale, keep a plain fade.
+@media (prefers-reduced-motion: reduce) {
+  .UItoast {
+    transform: none;
+    transition: opacity 0.2s ease;
+
+    &--show,
+    &--hide {
+      transform: none;
+    }
+  }
+}
