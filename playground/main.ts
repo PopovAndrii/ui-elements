@@ -10,6 +10,8 @@ import { Button } from "../src/Button.ts";
 import { SpinBox } from "../src/SpinBox.ts";
 import { Switch } from "../src/Switch.ts";
 import { Select } from "../src/Select.ts";
+import { Toast } from "../src/Toast.ts";
+import type { ToastPosition } from "../src/Toast.ts";
 
 import { initQuestionTooltips } from "../src/questionLabel.ts";
 
@@ -191,6 +193,115 @@ document.addEventListener("DOMContentLoaded", () => {
       const instance = buttonManager.getInstance();
       const buttonEl = document.getElementById("myButton") as HTMLElement;
       instance?.setValue(buttonEl, "/api/users/42", { label: "Edit profile" });
+    }
+  });
+});
+
+// Toast is imperative (no markup to scan), so it skips ComponentManager: we
+// inject its demo fragment directly and drive the manager from button clicks.
+document.addEventListener("DOMContentLoaded", async () => {
+  await include("#toast", "toast.html");
+
+  let toast: Toast | null = new Toast({
+    position: "top-right",
+    maxVisible: 5,
+    duration: 5000,
+  });
+
+  const setBtnDisabled = (selector: string, disabled: boolean) => {
+    const btn = document.querySelector<HTMLButtonElement>(selector);
+    if (btn) btn.disabled = disabled;
+  };
+
+  // One manager per corner/edge — each owns its own container, so toasts can
+  // pop in several positions at once. Built lazily on first use.
+  const byPosition = new Map<ToastPosition, Toast>();
+  const positionManager = (position: ToastPosition): Toast => {
+    let mgr = byPosition.get(position);
+    if (!mgr) {
+      mgr = new Toast({ position, maxVisible: 5, duration: 5000 });
+      byPosition.set(position, mgr);
+    }
+    return mgr;
+  };
+
+  document.addEventListener("click", (e) => {
+    const positionBtn = (e.target as HTMLElement).closest<HTMLElement>(
+      "[data-toast-position]",
+    );
+    if (positionBtn) {
+      const position = positionBtn.dataset.toastPosition as ToastPosition;
+      positionManager(position).info(`Toast at ${position}`);
+      return;
+    }
+
+    const id = (e.target as HTMLElement).id;
+    if (!id.startsWith("toast")) return;
+
+    switch (id) {
+      case "toastDefaultBtn":
+        toast?.show("Default notification");
+        break;
+      case "toastSuccessBtn":
+        toast?.success("Saved successfully");
+        break;
+      case "toastDangerBtn":
+        toast?.danger("Something went wrong");
+        break;
+      case "toastInfoBtn":
+        toast?.info("Heads up — new update available");
+        break;
+      case "toastWarningBtn":
+        toast?.warning("Your session expires soon");
+        break;
+      case "toastPrimaryBtn":
+        toast?.primary("Welcome back!");
+        break;
+      case "toastStickyBtn":
+        toast?.show("Sticky message — close it manually", { duration: false });
+        break;
+      case "toastManualBtn":
+        // Sticky, but no timestamp — pure manual-close.
+        toast?.show("Manual close only — no timer, no timestamp", {
+          duration: false,
+          timestamp: false,
+        });
+        break;
+      case "toastHtmlBtn":
+        toast?.show(
+          "<strong>Bold</strong> and <em>italic</em> via opt-in. /n Long long long text <br><div>Test div block</div>",
+          {
+            html: true,
+            type: "info",
+          },
+        );
+        break;
+      case "toastUpdateBtn":
+        // Same id → updates the live toast in place instead of stacking.
+        toast?.show(`Updated at ${new Date().toLocaleTimeString()}`, {
+          id: "demo-update",
+          type: "primary",
+          duration: false,
+        });
+        break;
+      case "toastClearBtn":
+        toast?.clear();
+        break;
+      case "toastDestroyBtn":
+        toast?.destroy();
+        toast = null;
+        setBtnDisabled("#toastDestroyBtn", true);
+        setBtnDisabled("#toastInitBtn", false);
+        break;
+      case "toastInitBtn":
+        toast = new Toast({
+          position: "top-right",
+          maxVisible: 5,
+          duration: 5000,
+        });
+        setBtnDisabled("#toastInitBtn", true);
+        setBtnDisabled("#toastDestroyBtn", false);
+        break;
     }
   });
 });

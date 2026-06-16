@@ -1,7 +1,7 @@
 # @popovandrii/ui-elements
 
 Lightweight TypeScript UI component library — **SpinBox**, **Select** (with search),
-**Switch**, **ButtonGroup** (radio), **Button**.
+**Switch**, **ButtonGroup** (radio), **Button**, **Toast**.
 
 - Zero runtime dependencies
 - Vanilla TypeScript — works with any framework or none
@@ -22,6 +22,7 @@ Lightweight TypeScript UI component library — **SpinBox**, **Select** (with se
 | Switch | `UIsw` | `ui-switch-change` | [Switch](docs/switch/README.md) |
 | ButtonGroup | `UIbg` | `ui-button-group-change` | [ButtonGroup (radio)](docs/button-group-radio/README.md) |
 | Button | `UIb` | `ui-button-change` | [Button](docs/button/README.md) |
+| Toast | `UItoast` | `ui-toast-show` / `ui-toast-dismiss` | [Toast](docs/toast/README.md) |
 
 ## Installation
 
@@ -55,6 +56,19 @@ Add the matching markup (see each component's docs for full examples):
   <button class="UIsp__btn" type="button" aria-label="Increase value">+</button>
 </div>
 ```
+
+**Toast** is the exception — it's imperative, so there's nothing to scan or mark up. Create a
+manager and call it from your code:
+
+```js
+import { Toast } from "@popovandrii/ui-elements";
+
+const toast = new Toast();          // defaults: top-right, 4000ms auto-dismiss
+toast.success("Saved");             // pop a toast
+toast.show("Stays until closed", { duration: false }); // sticky / manual close
+```
+
+See the [Toast docs](docs/toast/README.md) for positions, sticky/pause-on-hover, HTML opt-in and events.
 
 ### Mobile / viewport
 
@@ -205,6 +219,13 @@ el.addEventListener("ui-spinbox-change", (e) => {
 | ButtonGroup | `ui-button-group-change` | selected `input[value]` |
 | Button | `ui-button-change` | element's `data-value` |
 
+Toast is imperative and dispatches `ui-toast-show` / `ui-toast-dismiss` instead, whose
+`detail` is `{ id }` (no `value`). See the [Toast docs](docs/toast/README.md).
+
+| Component | Event name | `detail` |
+|---|---|---|
+| Toast | `ui-toast-show` / `ui-toast-dismiss` | `{ id }` |
+
 ### TypeScript typing
 
 ```ts
@@ -295,10 +316,12 @@ import {
   getSpinBoxManager,
   getSwitchManager,
   getButtonGroupManager,
+  getToastManager,
   resetManagers,
 } from "@popovandrii/ui-elements";
 
 getButtonManager({}, false, { observe: true }).scan(); // first call configures, then reused
+getToastManager({ position: "bottom-center" });        // imperative — no scan()
 resetManagers();                                        // drop all cached singletons
 ```
 
