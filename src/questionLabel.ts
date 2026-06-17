@@ -7,7 +7,8 @@
  * wiring. Just before a tooltip opens (pointer over / keyboard focus) its
  * bubble is measured and, if it would run past the left/right viewport edge,
  * the `.UIql--right` / `.UIql--left` alignment modifier is toggled so it opens
- * inward instead.
+ * inward instead. The same check runs vertically: if there isn't room above,
+ * `.UIql--down` flips the bubble below the icon.
  *
  * The CSS modifiers still work on their own; this just sets them automatically.
  *
@@ -43,6 +44,7 @@ export function initQuestionTooltips(
     const iconR = icon.getBoundingClientRect();
     const center = iconR.left + iconR.width / 2;
     const vw = document.documentElement.clientWidth; // excludes the scrollbar
+    const vh = document.documentElement.clientHeight;
     const max = designMax();
     const spaceLeft = center - PAD;
     const spaceRight = vw - center - PAD;
@@ -59,13 +61,57 @@ export function initQuestionTooltips(
       icon.classList.add("UIql--left");
       tip.style.maxWidth = `${Math.min(max, spaceLeft)}px`;
     }
+
+    // Vertical flip. The bubble defaults to opening above the icon; measure its
+    // height (laid out even while hidden) plus the 0.5em gap and, if that does
+    // not clear the room above, drop it below when there's more room there. Done
+    // after the width above is settled, since width can change the height.
+    icon.classList.remove("UIql--down");
+    const gap = 0.5 * (parseFloat(getComputedStyle(tip).fontSize) || 16);
+    const needed = tip.offsetHeight + gap;
+    const spaceAbove = iconR.top - PAD;
+    const spaceBelow = vh - iconR.bottom - PAD;
+    if (needed > spaceAbove && spaceBelow > spaceAbove) {
+      icon.classList.add("UIql--down");
+    }
   };
 
   // pointerover / focusin bubble, so one listener on the root covers them all.
   const onActivate = (e: Event) => {
     const target = e.target as HTMLElement | null;
     const icon = target?.closest?.<HTMLElement>(".UIql");
-    if (icon) place(icon);
+    if (!icon) return;
+    // The hint may contain author HTML, including links. Open those in a new
+    // tab (and harden the rel) so following one never unloads the host page.
+    // Idempotent and cheap; respects an author's explicit `target`.
+    icon
+      .querySelectorAll<HTMLAnchorElement>(".UIql__text a[href]")
+      .forEach((a) => {
+        if (!a.target) a.target = "_blank";
+        if (a.target === "_blank" && !a.rel) a.rel = "noopener noreferrer";
+      });
+    place(icon);
+  };
+
+  // The `?` has no click action (the tooltip opens on hover/focus), so a click
+  // on a non-interactive `.UIql` should do nothing. Two things otherwise react
+  // to it: a native `<label>` ancestor activates its control (preventDefault
+  // cancels that), and a component like Switch toggles from its own click
+  // listener on the surrounding container (a JS assignment preventDefault can't
+  // undo). To stop both we listen in the *capture* phase on `root` — which runs
+  // top-down, before any inner container handler — and swallow the event there.
+  const onClick = (e: Event) => {
+    const target = e.target as HTMLElement | null;
+    if (!target?.closest?.(".UIql")) return;
+    // A click on the hint's own content (e.g. a link) should work normally —
+    // only keep it from bubbling out to a surrounding control. Don't
+    // preventDefault here, or the link wouldn't navigate.
+    if (target.closest(".UIql__text")) {
+      e.stopPropagation();
+      return;
+    }
+    e.preventDefault(); // cancel a native <label> toggle
+    e.stopPropagation(); // keep it from reaching inner click handlers (Switch)
   };
 
   // Re-place whatever is currently open when the viewport changes, so an open
@@ -78,6 +124,7 @@ export function initQuestionTooltips(
 
   root.addEventListener("pointerover", onActivate, { signal: ac.signal });
   root.addEventListener("focusin", onActivate, { signal: ac.signal });
+  root.addEventListener("click", onClick, { capture: true, signal: ac.signal });
   window.addEventListener("resize", reflow, { signal: ac.signal });
 
   return () => ac.abort();

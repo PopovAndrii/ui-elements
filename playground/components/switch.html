@@ -15,6 +15,19 @@
       <span class="UIsw-slider__off">off</span>
     </div>
 
+    <!-- Rich tooltip: inline HTML + a link that opens in a new tab. Clicking
+         the ? (or the link) must NOT toggle this switch. -->
+    <div class="UIsw lg r-0" role="switch" tabindex="0">
+      <div class="UIsw-label">HTML hint<span class="UIql" tabindex="0" aria-label="Help"><span class="UIql__text"
+            role="tooltip">You can use <strong>bold</strong>, <em>italics</em> and a
+            <a href="https://example.com">link that opens in a new tab</a>. Clicking it
+            won't toggle the switch.</span></span></div>
+      <input type="checkbox" id="htmlHintId" name="btn3" hidden>
+      <span class="UIsw-slider"></span>
+      <span class="UIsw-slider__on">on</span>
+      <span class="UIsw-slider__off">off</span>
+    </div>
+
     <div class="UIsw r-0 label-top" role="switch" tabindex="0">
       <label class="UIsw-label" for="ch1" id="label-ch1">Label</label>
       <input type="checkbox" id="ch1" name="btn3" checked hidden>
