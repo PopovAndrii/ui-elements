@@ -68,6 +68,20 @@ export function initQuestionTooltips(
     if (icon) place(icon);
   };
 
+  // The `?` has no click action (the tooltip opens on hover/focus), so a click
+  // on a non-interactive `.UIql` should do nothing. Two things otherwise react
+  // to it: a native `<label>` ancestor activates its control (preventDefault
+  // cancels that), and a component like Switch toggles from its own click
+  // listener on the surrounding container (a JS assignment preventDefault can't
+  // undo). To stop both we listen in the *capture* phase on `root` — which runs
+  // top-down, before any inner container handler — and swallow the event there.
+  const onClick = (e: Event) => {
+    const target = e.target as HTMLElement | null;
+    if (!target?.closest?.(".UIql")) return;
+    e.preventDefault(); // cancel a native <label> toggle
+    e.stopPropagation(); // keep it from reaching inner click handlers (Switch)
+  };
+
   // Re-place whatever is currently open when the viewport changes, so an open
   // (clicked / focused) tooltip stays adaptive without needing a re-hover.
   const reflow = () => {
@@ -78,6 +92,7 @@ export function initQuestionTooltips(
 
   root.addEventListener("pointerover", onActivate, { signal: ac.signal });
   root.addEventListener("focusin", onActivate, { signal: ac.signal });
+  root.addEventListener("click", onClick, { capture: true, signal: ac.signal });
   window.addEventListener("resize", reflow, { signal: ac.signal });
 
   return () => ac.abort();
