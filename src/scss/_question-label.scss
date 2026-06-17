@@ -84,6 +84,13 @@
     // sits above and slides up into place; the `--down` flip makes it negative
     // so a bubble opening below slides down instead.
     --ql-shift-y: 0.25em;
+    // Where the bubble grows from — kept at the icon side so it unfurls out of
+    // the `?`. The alignment modifiers retarget this to wherever the arrow meets
+    // the icon (bottom-center by default).
+    --ql-origin-x: 50%;
+    --ql-origin-y: 100%;
+    // Closed-state scale for the grow morph (0 = a point at the icon, 1 = full).
+    --ql-scale: 0.4;
     // Distance from the bubble's side to the arrow when edge-aligned. Kept past
     // the corner radius so the arrow base sits on the straight edge (no gap).
     --ql-arrow-inset: 0.9rem;
@@ -119,13 +126,17 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: translate(var(--ql-shift-x), var(--ql-shift-y));
+    transform-origin: var(--ql-origin-x) var(--ql-origin-y);
+    transform: translate(var(--ql-shift-x), var(--ql-shift-y)) scale(var(--ql-scale));
+    // Springy ease so the bubble pops out of the icon like a forming drop;
+    // opacity fades a touch quicker so it's never a faint oversized ghost.
     transition:
-      opacity 0.18s ease,
-      transform 0.18s ease,
-      visibility 0s linear 0.18s;
+      opacity 0.14s ease,
+      transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1),
+      visibility 0s linear 0.26s;
 
-    // Arrow pointing down at the icon (centered by default).
+    // Arrow pointing down at the icon (centered by default). It scales with the
+    // bubble (the grow origin sits at its base), so it unfurls out of the icon.
     &::after {
       content: "";
       position: absolute;
@@ -164,9 +175,10 @@
 
   // Icon near the LEFT edge → open the bubble to the right. Its left edge pins
   // to the icon (never overshoots the viewport); the arrow is inset past the
-  // corner radius so there is no gap, and still points under the icon.
+  // corner radius so there is no gap, and the grow origin follows it.
   &.UIql--right>.UIql__text {
     --ql-shift-x: 0;
+    --ql-origin-x: var(--ql-arrow-inset);
     left: 0;
     right: auto;
 
@@ -181,6 +193,7 @@
   // left (CSS fallback below, refined by `initQuestionTooltips`).
   &.UIql--left>.UIql__text {
     --ql-shift-x: 0;
+    --ql-origin-x: calc(100% - var(--ql-arrow-inset));
     left: auto;
     right: 0;
 
@@ -193,10 +206,11 @@
   }
 
   // Icon near the TOP edge → open the bubble below it instead of above. The
-  // arrow flips to the bubble's top and points up at the icon. Composes with
-  // `--left` / `--right` (those only touch the arrow's horizontal position).
+  // arrow flips to the bubble's top and the grow origin to its top edge.
+  // Composes with `--left` / `--right` (those only touch the horizontal axis).
   &.UIql--down>.UIql__text {
     --ql-shift-y: -0.25em;
+    --ql-origin-y: 0%;
     top: calc(100% + 0.5em);
     bottom: auto;
 
@@ -218,13 +232,14 @@
   // until the user clicks away.
   &:hover>.UIql__text,
   &:focus>.UIql__text {
+    --ql-scale: 1;
     opacity: 1;
     visibility: visible;
     pointer-events: auto; // let the hint's links/content be clicked
-    transform: translate(var(--ql-shift-x), 0);
+    transform: translate(var(--ql-shift-x), 0) scale(var(--ql-scale));
     transition:
-      opacity 0.18s ease,
-      transform 0.18s ease,
+      opacity 0.14s ease,
+      transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1),
       visibility 0s;
   }
 }
