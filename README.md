@@ -345,8 +345,9 @@ Opt out per element or for any ancestor container:
 ## Label tooltip (`.UIql`)
 
 A small question-mark icon with a hover/focus tooltip you can drop into any
-component label. It's pure CSS — the visible hint text lives in the inner
-`<span>`:
+component label. The base look and animation are pure CSS; the optional
+`initQuestionTooltips()` helper (below) adds viewport-aware flipping and link
+handling. The visible hint text lives in the inner `<span>`:
 
 ```html
 <div class="UIsp-label">
@@ -362,19 +363,42 @@ component label. It's pure CSS — the visible hint text lives in the inner
   standalone they fall back to grey. Override the `--ql-*` custom properties
   (`--ql-bg`, `--ql-fg`, `--ql-border`, `--ql-tip-bg`, `--ql-tip-fg`) to retheme.
 - **Opens on hover and keyboard focus**, and a mouse click keeps it open until
-  you click away (`tabindex="0"` is required for the focus/click behavior).
+  you click away (`tabindex="0"` is required for the focus/click behavior). The
+  bubble grows out of the icon with a small springy morph.
 - **Stays on screen** — the bubble is capped to the viewport width. Near a
-  viewport edge, add `.UIql--right` (opens right, for icons near the left edge)
-  or `.UIql--left` (opens left, for icons near the right edge).
+  viewport edge, add `.UIql--right` (opens right, for icons near the left edge),
+  `.UIql--left` (opens left, for icons near the right edge), or `.UIql--down`
+  (opens below, for icons near the top edge).
+- **Rich hint content** — the inner `<span>` accepts inline HTML:
+
+  ```html
+  <span class="UIql__text" role="tooltip">
+    Use <strong>bold</strong>, <em>italics</em> and a
+    <a href="https://example.com">link</a>. See the
+    <a href="/docs">docs</a> for more.
+  </span>
+  ```
+
+  Links are clickable — the bubble stays open while the pointer travels onto it,
+  and `initQuestionTooltips()` (below) sets `target="_blank"` + a safe `rel` so
+  following one opens in a new tab instead of unloading the host page. Neither
+  the icon nor an in-hint link toggles the surrounding control.
+- **Selectable** — the hint text can be selected and copied.
 
 ### Auto-flip the tooltip (optional)
 
 To place those edge modifiers automatically, call `initQuestionTooltips()`
-**once**. It attaches one delegated listener pair to a root (`document` by
+**once**. It attaches a few delegated listeners to a root (`document` by
 default), so every `.UIql` — including ones added to the DOM later — is handled
-with no per-element wiring. Before a tooltip opens it measures the room on each
-side, flips the bubble inward if needed, and caps its width to the available
-space (re-adapting on resize):
+with no per-element wiring. It:
+
+- before a tooltip opens, measures the room on each side, **flips the bubble
+  inward** (`--right`/`--left`/`--down`) if needed, and caps its width to the
+  available space (re-adapting on resize);
+- **opens hint links in a new tab** — sets `target="_blank"` and a hardened
+  `rel` on `a[href]` inside a hint (an author's explicit `target` is kept);
+- **stops a click on the `?`** (or on an in-hint link) from toggling a
+  surrounding control, e.g. a switch whose label hosts the icon.
 
 ```js
 import { initQuestionTooltips } from "@popovandrii/ui-elements";
@@ -384,9 +408,10 @@ const teardown = initQuestionTooltips(); // whole page
 // teardown();                           // remove the listeners
 ```
 
-It's optional — the CSS works on its own; the helper just sets the modifiers for
-you (pure CSS can't detect the viewport edge across all browsers). With the UMD
-build it's `UiElements.initQuestionTooltips()`.
+The base tooltip works without it, but the helper is recommended whenever hints
+sit near a viewport edge or contain links (pure CSS can't detect the edge across
+all browsers, nor harden links). It returns a teardown that removes the
+listeners. With the UMD build it's `UiElements.initQuestionTooltips()`.
 
 ## Usage without a bundler (NodeJS + Express, UMD)
 
@@ -433,9 +458,6 @@ The shared [label tooltip (`.UIql`)](#label-tooltip-uiql) works with any of them
 
 <p align="center">
   <img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/button-group-UI.png" alt="ButtonGroup Preview" width="700">
-</p>
-<p align="center">
-  <img src="https://gitlab.com/AndreyPopov/ui-elements/-/raw/main/docs/images/select-UI.png" alt="Select Preview" width="700">
 </p>
 
 ## Development
