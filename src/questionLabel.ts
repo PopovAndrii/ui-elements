@@ -80,7 +80,17 @@ export function initQuestionTooltips(
   const onActivate = (e: Event) => {
     const target = e.target as HTMLElement | null;
     const icon = target?.closest?.<HTMLElement>(".UIql");
-    if (icon) place(icon);
+    if (!icon) return;
+    // The hint may contain author HTML, including links. Open those in a new
+    // tab (and harden the rel) so following one never unloads the host page.
+    // Idempotent and cheap; respects an author's explicit `target`.
+    icon
+      .querySelectorAll<HTMLAnchorElement>(".UIql__text a[href]")
+      .forEach((a) => {
+        if (!a.target) a.target = "_blank";
+        if (a.target === "_blank" && !a.rel) a.rel = "noopener noreferrer";
+      });
+    place(icon);
   };
 
   // The `?` has no click action (the tooltip opens on hover/focus), so a click
@@ -93,6 +103,13 @@ export function initQuestionTooltips(
   const onClick = (e: Event) => {
     const target = e.target as HTMLElement | null;
     if (!target?.closest?.(".UIql")) return;
+    // A click on the hint's own content (e.g. a link) should work normally —
+    // only keep it from bubbling out to a surrounding control. Don't
+    // preventDefault here, or the link wouldn't navigate.
+    if (target.closest(".UIql__text")) {
+      e.stopPropagation();
+      return;
+    }
     e.preventDefault(); // cancel a native <label> toggle
     e.stopPropagation(); // keep it from reaching inner click handlers (Switch)
   };

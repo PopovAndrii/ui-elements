@@ -8,6 +8,11 @@
 //     <span class="UIql__text" role="tooltip">Your hint goes here.</span>
 //   </span>
 //
+// The hint accepts inline HTML, e.g. <strong>important</strong> or a link
+// <a href="/docs">the docs</a>. Links are clickable (the bubble stays open
+// while the pointer is on it) and `initQuestionTooltips` opens them in a new
+// tab, so following one never navigates away from the host page.
+//
 // Drop it inside any component label and the circle inherits that component's
 // theme; outside a themed host it falls back to the neutral grey palette, so it
 // works anywhere.
@@ -18,13 +23,9 @@
 // only on its own root, so an undefined one falls through to the next; grey is
 // the final standalone default.
 @function themed($tone, $fallback) {
-  @return var(
-    --sp-#{$tone},
-    var(
-      --sw-#{$tone},
-      var(--sl-#{$tone}, var(--b-#{$tone}, var(--bg-#{$tone}, #{$fallback})))
-    )
-  );
+  @return var(--sp-#{$tone},
+    var(--sw-#{$tone},
+      var(--sl-#{$tone}, var(--b-#{$tone}, var(--bg-#{$tone}, #{$fallback})))));
 }
 
 .UIql {
@@ -77,7 +78,7 @@
   // `--ql-shift-x` so the alignment modifiers below can retarget it while the
   // open/close animation keeps using the same `transform`. Width is capped to
   // the viewport so the bubble never gets wider than the screen.
-  & > .UIql__text {
+  &>.UIql__text {
     --ql-shift-x: -50%;
     // Closed-state vertical nudge for the open/close slide. Positive = bubble
     // sits above and slides up into place; the `--down` flip makes it negative
@@ -108,6 +109,13 @@
     text-align: left;
     white-space: normal;
 
+    // The icon sets `user-select: none`; let the hint text be selected/copied
+    // (the I-beam cursor signals it). Works in the open state, which already
+    // enables `pointer-events`.
+    cursor: text;
+    user-select: text;
+    -webkit-user-select: text;
+
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -127,6 +135,27 @@
       border: 0.35rem solid transparent;
       border-top-color: var(--ql-tip-bg);
     }
+
+    // Invisible bridge spanning the gap down to the icon, so the pointer can
+    // travel from the `?` onto the bubble (to click a link) without crossing
+    // empty space and closing the tooltip mid-transit. Inherits the open
+    // state's `pointer-events: auto`, so it's inert while the bubble is closed.
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      height: 0.6em;
+    }
+
+    // Inline HTML is allowed in the hint. Style links so they stand out against
+    // the dark bubble (they inherit the light tip foreground).
+    a {
+      color: inherit;
+      font-weight: 600;
+      text-decoration: underline;
+    }
   }
 
   // Edge-of-viewport helpers. Apply on the `.UIql` to keep the bubble on
@@ -136,7 +165,7 @@
   // Icon near the LEFT edge → open the bubble to the right. Its left edge pins
   // to the icon (never overshoots the viewport); the arrow is inset past the
   // corner radius so there is no gap, and still points under the icon.
-  &.UIql--right > .UIql__text {
+  &.UIql--right>.UIql__text {
     --ql-shift-x: 0;
     left: 0;
     right: auto;
@@ -150,7 +179,7 @@
   // Icon near the RIGHT edge → open the bubble to the left. Right edge pins to
   // the icon (stays inside the viewport); width is capped to the room on the
   // left (CSS fallback below, refined by `initQuestionTooltips`).
-  &.UIql--left > .UIql__text {
+  &.UIql--left>.UIql__text {
     --ql-shift-x: 0;
     left: auto;
     right: 0;
@@ -166,7 +195,7 @@
   // Icon near the TOP edge → open the bubble below it instead of above. The
   // arrow flips to the bubble's top and points up at the icon. Composes with
   // `--left` / `--right` (those only touch the arrow's horizontal position).
-  &.UIql--down > .UIql__text {
+  &.UIql--down>.UIql__text {
     --ql-shift-y: -0.25em;
     top: calc(100% + 0.5em);
     bottom: auto;
@@ -177,14 +206,21 @@
       border-top-color: transparent;
       border-bottom-color: var(--ql-tip-bg);
     }
+
+    // Bridge flips to the bubble's top edge (the gap is now above it).
+    &::before {
+      top: auto;
+      bottom: 100%;
+    }
   }
 
   // `:focus` (not `:focus-visible`) so a mouse click keeps the tooltip open
   // until the user clicks away.
-  &:hover > .UIql__text,
-  &:focus > .UIql__text {
+  &:hover>.UIql__text,
+  &:focus>.UIql__text {
     opacity: 1;
     visibility: visible;
+    pointer-events: auto; // let the hint's links/content be clicked
     transform: translate(var(--ql-shift-x), 0);
     transition:
       opacity 0.18s ease,
