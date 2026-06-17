@@ -79,6 +79,10 @@
   // the viewport so the bubble never gets wider than the screen.
   & > .UIql__text {
     --ql-shift-x: -50%;
+    // Closed-state vertical nudge for the open/close slide. Positive = bubble
+    // sits above and slides up into place; the `--down` flip makes it negative
+    // so a bubble opening below slides down instead.
+    --ql-shift-y: 0.25em;
     // Distance from the bubble's side to the arrow when edge-aligned. Kept past
     // the corner radius so the arrow base sits on the straight edge (no gap).
     --ql-arrow-inset: 0.9rem;
@@ -107,7 +111,7 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: translate(var(--ql-shift-x), 0.25em);
+    transform: translate(var(--ql-shift-x), var(--ql-shift-y));
     transition:
       opacity 0.18s ease,
       transform 0.18s ease,
@@ -156,6 +160,22 @@
       right: var(--ql-arrow-inset);
       margin-left: 0;
       margin-right: -0.35rem;
+    }
+  }
+
+  // Icon near the TOP edge → open the bubble below it instead of above. The
+  // arrow flips to the bubble's top and points up at the icon. Composes with
+  // `--left` / `--right` (those only touch the arrow's horizontal position).
+  &.UIql--down > .UIql__text {
+    --ql-shift-y: -0.25em;
+    top: calc(100% + 0.5em);
+    bottom: auto;
+
+    &::after {
+      top: auto;
+      bottom: 100%;
+      border-top-color: transparent;
+      border-bottom-color: var(--ql-tip-bg);
     }
   }
 

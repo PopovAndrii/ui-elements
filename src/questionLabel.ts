@@ -7,7 +7,8 @@
  * wiring. Just before a tooltip opens (pointer over / keyboard focus) its
  * bubble is measured and, if it would run past the left/right viewport edge,
  * the `.UIql--right` / `.UIql--left` alignment modifier is toggled so it opens
- * inward instead.
+ * inward instead. The same check runs vertically: if there isn't room above,
+ * `.UIql--down` flips the bubble below the icon.
  *
  * The CSS modifiers still work on their own; this just sets them automatically.
  *
@@ -43,6 +44,7 @@ export function initQuestionTooltips(
     const iconR = icon.getBoundingClientRect();
     const center = iconR.left + iconR.width / 2;
     const vw = document.documentElement.clientWidth; // excludes the scrollbar
+    const vh = document.documentElement.clientHeight;
     const max = designMax();
     const spaceLeft = center - PAD;
     const spaceRight = vw - center - PAD;
@@ -58,6 +60,19 @@ export function initQuestionTooltips(
     } else {
       icon.classList.add("UIql--left");
       tip.style.maxWidth = `${Math.min(max, spaceLeft)}px`;
+    }
+
+    // Vertical flip. The bubble defaults to opening above the icon; measure its
+    // height (laid out even while hidden) plus the 0.5em gap and, if that does
+    // not clear the room above, drop it below when there's more room there. Done
+    // after the width above is settled, since width can change the height.
+    icon.classList.remove("UIql--down");
+    const gap = 0.5 * (parseFloat(getComputedStyle(tip).fontSize) || 16);
+    const needed = tip.offsetHeight + gap;
+    const spaceAbove = iconR.top - PAD;
+    const spaceBelow = vh - iconR.bottom - PAD;
+    if (needed > spaceAbove && spaceBelow > spaceAbove) {
+      icon.classList.add("UIql--down");
     }
   };
 
