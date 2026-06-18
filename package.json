@@ -2,7 +2,7 @@
   "author": "Andrii Popov",
   "name": "@popovandrii/ui-elements",
   "description": "Lightweight TypeScript UI component library — SpinBox, Select with search, Switch, ButtonGroup (radio), Button. Zero dependencies, accessible (ARIA), themeable via CSS custom properties, supports destroy/reinitialize lifecycle.",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "license": "MIT",
   "keywords": [
     "ui",
@@ -61,7 +61,10 @@
     "lint": "eslint src playground",
     "typecheck": "tsc --noEmit && tsc --noEmit -p playground/tsconfig.json",
     "format": "prettier --write \"{src,playground}/**/*.{ts,tsx,js,jsx,json,css,scss,md}\"",
-    "test": "vitest"
+    "test": "vitest",
+    "docs:dev": "vitepress dev website --host 0.0.0.0 --port 5173",
+    "docs:build": "vitepress build website",
+    "docs:preview": "vitepress preview website --host 0.0.0.0 --port 5173"
   },
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "^8.59.2",
@@ -76,7 +79,9 @@
     "typescript": "~6.0.3",
     "vite": "^8.0.11",
     "vite-plugin-dts": "^5.0.0",
-    "vitest": "^4.1.5"
+    "vitepress": "^1.6.3",
+    "vitest": "^4.1.5",
+    "vue": "^3.5.13"
   },
   "browserslist": [
     ">0.2%",

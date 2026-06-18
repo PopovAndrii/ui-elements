@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# VitePress build output + cache, and the GitLab Pages artifact dir
+website/.vitepress/dist
+website/.vitepress/cache
+public
+
 # npm pack output
 *.tgz
 
@@ -29,3 +34,8 @@ dist-ssr
 # Local working notes - never commit
 ANALYSIS.md
 TODO.md
+
+# Local tooling - CodeGraph index, MCP config, Claude
+.mcp.json
+.claude
+.codegraph
