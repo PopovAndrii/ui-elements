@@ -54,12 +54,3 @@ The smallest working SpinBox — no color, no bounds, no label:
 | `data-negative`  | Opt in to negative values (positive-only without it).         |
 | `data-disabled`  | Render the control disabled.                                  |
 
-## Modifier classes
-
-Add to the `.UIsp` container (combine freely):
-
-| Group | Classes |
-| ----- | ------- |
-| Color | `primary` · `danger` · `info` · `success` · `warning` |
-| Size  | `sm` · `lg` |
-| Shape | `r-0` · `r-round` |

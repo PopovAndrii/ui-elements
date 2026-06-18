@@ -70,38 +70,81 @@ onBeforeUnmount(() => {
       </button>
     </div>
 
+    <p class="sb-caption">Color</p>
     <div class="sb-row">
-      <!-- Plain integer, no bounds -->
-      <div class="UIsp" role="spinbutton" tabindex="0" aria-label="Quantity">
-        <button class="UIsp__btn" type="button" aria-label="Decrease">
-          <svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg>
-        </button>
-        <input class="UIsp__input" id="qty" type="text" value="1" aria-label="Current value" inputmode="decimal" />
-        <button class="UIsp__btn" type="button" aria-label="Increase">
-          <svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg>
-        </button>
+      <div class="UIsp" data-min="0" data-max="20" role="spinbutton" tabindex="0" aria-label="default">
+        <div class="UIsp-label">default</div>
+        <button class="UIsp__btn" type="button" aria-label="Decrease"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg></button>
+        <input class="UIsp__input" id="sp-c1" type="text" value="3" aria-label="Current value" inputmode="decimal" />
+        <button class="UIsp__btn" type="button" aria-label="Increase"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg></button>
       </div>
-
-      <!-- Bounded 0–100, primary color -->
-      <div class="UIsp primary" data-min="0" data-max="100" role="spinbutton" tabindex="0" aria-label="Volume">
-        <button class="UIsp__btn" type="button" aria-label="Decrease">
-          <svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg>
-        </button>
-        <input class="UIsp__input" id="volume" type="text" value="50" aria-label="Current value" inputmode="decimal" />
-        <button class="UIsp__btn" type="button" aria-label="Increase">
-          <svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg>
-        </button>
+      <div class="UIsp danger" data-min="0" data-max="20" role="spinbutton" tabindex="0" aria-label="danger">
+        <div class="UIsp-label">danger</div>
+        <button class="UIsp__btn" type="button" aria-label="Decrease"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg></button>
+        <input class="UIsp__input" id="sp-c2" type="text" value="3" aria-label="Current value" inputmode="decimal" />
+        <button class="UIsp__btn" type="button" aria-label="Increase"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg></button>
       </div>
+      <div class="UIsp info" data-min="0" data-max="20" role="spinbutton" tabindex="0" aria-label="info">
+        <div class="UIsp-label">info</div>
+        <button class="UIsp__btn" type="button" aria-label="Decrease"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg></button>
+        <input class="UIsp__input" id="sp-c3" type="text" value="3" aria-label="Current value" inputmode="decimal" />
+        <button class="UIsp__btn" type="button" aria-label="Increase"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg></button>
+      </div>
+      <div class="UIsp primary" data-min="0" data-max="20" role="spinbutton" tabindex="0" aria-label="primary">
+        <div class="UIsp-label">primary</div>
+        <button class="UIsp__btn" type="button" aria-label="Decrease"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg></button>
+        <input class="UIsp__input" id="sp-c4" type="text" value="3" aria-label="Current value" inputmode="decimal" />
+        <button class="UIsp__btn" type="button" aria-label="Increase"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg></button>
+      </div>
+      <div class="UIsp success" data-min="0" data-max="20" role="spinbutton" tabindex="0" aria-label="success">
+        <div class="UIsp-label">success</div>
+        <button class="UIsp__btn" type="button" aria-label="Decrease"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg></button>
+        <input class="UIsp__input" id="sp-c5" type="text" value="3" aria-label="Current value" inputmode="decimal" />
+        <button class="UIsp__btn" type="button" aria-label="Increase"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg></button>
+      </div>
+      <div class="UIsp warning" data-min="0" data-max="20" role="spinbutton" tabindex="0" aria-label="warning">
+        <div class="UIsp-label">warning</div>
+        <button class="UIsp__btn" type="button" aria-label="Decrease"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg></button>
+        <input class="UIsp__input" id="sp-c6" type="text" value="3" aria-label="Current value" inputmode="decimal" />
+        <button class="UIsp__btn" type="button" aria-label="Increase"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg></button>
+      </div>
+    </div>
 
-      <!-- Two decimals, success color -->
-      <div class="UIsp success" data-decimals="2" data-min="0" data-max="10" data-unit="kg" role="spinbutton" tabindex="0" aria-label="Weight">
-        <button class="UIsp__btn" type="button" aria-label="Decrease">
-          <svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg>
-        </button>
-        <input class="UIsp__input" id="weight" type="text" value="2.50" aria-label="Current value" inputmode="decimal" />
-        <button class="UIsp__btn" type="button" aria-label="Increase">
-          <svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg>
-        </button>
+    <p class="sb-caption">Size — <code>sm</code> · default · <code>lg</code></p>
+    <div class="sb-row">
+      <div class="UIsp sm primary" data-min="0" data-max="20" role="spinbutton" tabindex="0" aria-label="sm">
+        <button class="UIsp__btn" type="button" aria-label="Decrease"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg></button>
+        <input class="UIsp__input" id="sp-s1" type="text" value="3" aria-label="Current value" inputmode="decimal" />
+        <button class="UIsp__btn" type="button" aria-label="Increase"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg></button>
+      </div>
+      <div class="UIsp primary" data-min="0" data-max="20" role="spinbutton" tabindex="0" aria-label="default">
+        <button class="UIsp__btn" type="button" aria-label="Decrease"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg></button>
+        <input class="UIsp__input" id="sp-s2" type="text" value="3" aria-label="Current value" inputmode="decimal" />
+        <button class="UIsp__btn" type="button" aria-label="Increase"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg></button>
+      </div>
+      <div class="UIsp lg primary" data-min="0" data-max="20" role="spinbutton" tabindex="0" aria-label="lg">
+        <button class="UIsp__btn" type="button" aria-label="Decrease"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg></button>
+        <input class="UIsp__input" id="sp-s3" type="text" value="3" aria-label="Current value" inputmode="decimal" />
+        <button class="UIsp__btn" type="button" aria-label="Increase"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg></button>
+      </div>
+    </div>
+
+    <p class="sb-caption">Shape (no color) — <code>r-0</code> · default · <code>r-round</code></p>
+    <div class="sb-row">
+      <div class="UIsp r-0" data-min="0" data-max="20" role="spinbutton" tabindex="0" aria-label="r-0">
+        <button class="UIsp__btn" type="button" aria-label="Decrease"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg></button>
+        <input class="UIsp__input" id="sp-h1" type="text" value="3" aria-label="Current value" inputmode="decimal" />
+        <button class="UIsp__btn" type="button" aria-label="Increase"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg></button>
+      </div>
+      <div class="UIsp" data-min="0" data-max="20" role="spinbutton" tabindex="0" aria-label="default">
+        <button class="UIsp__btn" type="button" aria-label="Decrease"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg></button>
+        <input class="UIsp__input" id="sp-h2" type="text" value="3" aria-label="Current value" inputmode="decimal" />
+        <button class="UIsp__btn" type="button" aria-label="Increase"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg></button>
+      </div>
+      <div class="UIsp r-round" data-min="0" data-max="20" role="spinbutton" tabindex="0" aria-label="r-round">
+        <button class="UIsp__btn" type="button" aria-label="Decrease"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg></button>
+        <input class="UIsp__input" id="sp-h3" type="text" value="3" aria-label="Current value" inputmode="decimal" />
+        <button class="UIsp__btn" type="button" aria-label="Increase"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg></button>
       </div>
     </div>
 

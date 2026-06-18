@@ -43,19 +43,6 @@ The smallest working group — no color, no border:
 </div>
 ```
 
-## Modifier classes
-
-Add these to the `.UIbg` container (combine freely, e.g.
-`class="UIbg success lg r-round border"`):
-
-| Group | Classes | Default |
-| ----- | ------- | ------- |
-| Color | `primary` · `danger` · `info` · `success` · `warning` | gray (none) |
-| Size  | `sm` · `lg` | base (none) |
-| Shape | `r-0` (square) · `r-round` (pill) | base radius |
-| Gap   | `g-0` (joined) · `g-1` (spaced) | base |
-| Layout | `vertical` · `border` | horizontal |
-
 ::: warning Each group needs its own `name` + unique `id`s
 Radio inputs that share a `name` form **one** group, and duplicate `id`s break
 the `label[for]` links. Give every ButtonGroup a distinct `name` and unique

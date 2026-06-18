@@ -38,13 +38,3 @@ The smallest working Switch — drop the label and the `on`/`off` text spans:
   <span class="UIsw-slider"></span>
 </div>
 ```
-
-## Modifier classes
-
-Add to the `.UIsw` container (combine freely):
-
-| Group | Classes |
-| ----- | ------- |
-| Color | `primary` · `danger` · `info` · `success` · `warning` |
-| Size  | `xsm` · `sm` · `lg` |
-| Shape | `r-0` · `r-1` |

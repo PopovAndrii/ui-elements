@@ -62,13 +62,3 @@ The smallest working Select — no search box, no arrow, no color:
 </div>
 ```
 
-## Modifier classes
-
-Add to the `.UIselect` container (combine freely):
-
-| Group | Classes |
-| ----- | ------- |
-| Color | `primary` · `danger` · `info` · `success` · `warning` |
-| Size  | `sm` · `lg` |
-| Shape | `r-0` · `r-round` |
-| Width | `expand` (fill the parent) |

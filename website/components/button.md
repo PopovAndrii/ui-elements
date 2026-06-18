@@ -36,14 +36,3 @@ The smallest working Button — no color, no `data-value`, no icon slots:
 <button class="UIb" type="button">Button</button>
 ```
 
-## Modifier classes
-
-Add to the `.UIb` element (combine freely):
-
-| Group | Classes |
-| ----- | ------- |
-| Color | `primary` · `danger` · `info` · `success` · `warning` |
-| Size  | `sm` · `lg` |
-| Shape | `r-0` · `r-round` |
-| Gap   | `g-0` · `g-1` (space between the text and `<span>` slots) |
-| Width | `expand` · `around` |

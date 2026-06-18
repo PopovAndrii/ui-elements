@@ -12,6 +12,25 @@ function onChange(e: Event) {
   last.value = `${d.id || '(no id)'} → ${d.value}`
 }
 
+const colors = [
+  { id: 'sel-c1', mod: '', label: 'default' },
+  { id: 'sel-c2', mod: 'danger', label: 'danger' },
+  { id: 'sel-c3', mod: 'info', label: 'info' },
+  { id: 'sel-c4', mod: 'primary', label: 'primary' },
+  { id: 'sel-c5', mod: 'success', label: 'success' },
+  { id: 'sel-c6', mod: 'warning', label: 'warning' },
+]
+const sizes = [
+  { id: 'sel-s1', mod: 'sm', label: 'sm' },
+  { id: 'sel-s2', mod: '', label: 'default' },
+  { id: 'sel-s3', mod: 'lg', label: 'lg' },
+]
+const shapes = [
+  { id: 'sel-h1', mod: 'r-0', label: 'r-0' },
+  { id: 'sel-h2', mod: '', label: 'default' },
+  { id: 'sel-h3', mod: 'r-round', label: 'r-round' },
+]
+
 onMounted(() => {
   m = new Select({}, false, { root: root.value!, observe: true })
   root.value!.addEventListener('ui-select-change', onChange)
@@ -26,101 +45,81 @@ onBeforeUnmount(() => {
 <template>
   <div class="ui-demo" ref="root">
     <ThemePicker />
+
+    <p class="ui-demo__caption">Color</p>
     <div class="ui-demo__row">
-      <div class="UIselect primary" id="sel-search" tabindex="0" role="listbox">
-        <span class="UIselect-selected">Pick a fruit</span>
+      <div v-for="c in colors" :key="c.id" :class="`UIselect ${c.mod}`" :id="c.id" tabindex="0" role="listbox">
+        <span class="UIselect-selected">{{ c.label }}</span>
         <span class="UIselect-arrow">
-          <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16">
-            <path d="M7 12 1.4 5.6c-.7-.8-.1-2 1-2h11.5a1.2 1.2 0 0 1 .9 2L9 12.2q-.9.8-1.8 0" />
-          </svg>
+          <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16"><path d="M7 12 1.4 5.6c-.7-.8-.1-2 1-2h11.5a1.2 1.2 0 0 1 .9 2L9 12.2q-.9.8-1.8 0" /></svg>
         </span>
-        <input type="hidden" name="fruit-search" />
+        <input type="hidden" :name="c.id" />
         <ul class="UIselect-options" hidden>
-          <li class="UIselect-options__search" role="search">
-            <input type="text" aria-label="Search options" />
-          </li>
           <li class="UIselect-options__items" role="presentation">
             <ul role="group">
-              <li role="option" data-value="apple">Apple</li>
-              <li role="option" data-value="banana">Banana</li>
-              <li role="option" data-value="cherry">Cherry</li>
-              <li role="presentation" class="divider" aria-hidden="true"></li>
-              <li role="option" data-value="mango" aria-selected="true">Mango</li>
-              <li role="option" data-value="orange">Orange</li>
-              <li role="option" data-value="peach">Peach</li>
+              <li role="option" data-value="1">Option 1</li>
+              <li role="option" data-value="2">Option 2</li>
+              <li role="option" data-value="3">Option 3</li>
             </ul>
           </li>
         </ul>
       </div>
-      <div class="UIselect warning r-0" id="sel-plain" tabindex="0" role="listbox">
-        <span class="UIselect-selected">Pick a fruit</span>
-        <input type="hidden" name="fruit-plain" />
+    </div>
+
+    <p class="ui-demo__caption">Size — <code>sm</code> · default · <code>lg</code></p>
+    <div class="ui-demo__row">
+      <div v-for="s in sizes" :key="s.id" :class="`UIselect primary ${s.mod}`" :id="s.id" tabindex="0" role="listbox">
+        <span class="UIselect-selected">{{ s.label }}</span>
+        <span class="UIselect-arrow">
+          <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16"><path d="M7 12 1.4 5.6c-.7-.8-.1-2 1-2h11.5a1.2 1.2 0 0 1 .9 2L9 12.2q-.9.8-1.8 0" /></svg>
+        </span>
+        <input type="hidden" :name="s.id" />
         <ul class="UIselect-options" hidden>
           <li class="UIselect-options__items" role="presentation">
             <ul role="group">
-              <li role="option" data-value="apple">Apple</li>
-              <li role="option" data-value="banana">Banana</li>
-              <li role="option" data-value="cherry">Cherry</li>
-              <li role="presentation" class="divider" aria-hidden="true"></li>
-              <li role="option" data-value="mango" aria-selected="true">Mango</li>
-              <li role="option" data-value="orange">Orange</li>
-              <li role="option" data-value="peach">Peach</li>
+              <li role="option" data-value="1">Option 1</li>
+              <li role="option" data-value="2">Option 2</li>
+              <li role="option" data-value="3">Option 3</li>
             </ul>
           </li>
         </ul>
       </div>
-      <div class="UIselect info r-round sm" id="sel-small" tabindex="0" role="listbox">
-        <span class="UIselect-selected">Pick a fruit</span>
+    </div>
+
+    <p class="ui-demo__caption">Shape (no color) — <code>r-0</code> · default · <code>r-round</code></p>
+    <div class="ui-demo__row">
+      <div v-for="h in shapes" :key="h.id" :class="`UIselect ${h.mod}`" :id="h.id" tabindex="0" role="listbox">
+        <span class="UIselect-selected">{{ h.label }}</span>
         <span class="UIselect-arrow">
-          <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16">
-            <path d="M7 12 1.4 5.6c-.7-.8-.1-2 1-2h11.5a1.2 1.2 0 0 1 .9 2L9 12.2q-.9.8-1.8 0" />
-          </svg>
+          <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16"><path d="M7 12 1.4 5.6c-.7-.8-.1-2 1-2h11.5a1.2 1.2 0 0 1 .9 2L9 12.2q-.9.8-1.8 0" /></svg>
         </span>
-        <input type="hidden" name="fruit-small" />
+        <input type="hidden" :name="h.id" />
         <ul class="UIselect-options" hidden>
-          <li class="UIselect-options__search" role="search">
-            <input type="text" aria-label="Search options" />
-          </li>
           <li class="UIselect-options__items" role="presentation">
             <ul role="group">
-              <li role="option" data-value="apple">Apple</li>
-              <li role="option" data-value="banana">Banana</li>
-              <li role="option" data-value="cherry">Cherry</li>
-              <li role="presentation" class="divider" aria-hidden="true"></li>
-              <li role="option" data-value="mango" aria-selected="true">Mango</li>
-              <li role="option" data-value="orange">Orange</li>
-              <li role="option" data-value="peach">Peach</li>
-              <li role="option" data-value="peach1">Peach1</li>
-              <li role="option" data-value="peach2">Peach2</li>
-              <li role="option" data-value="peach3">Peach3</li>
-              <li role="option" data-value="peach4">Peach4</li>
-              <li role="option" data-value="peach5">Peach5</li>
-              <li role="option" data-value="peach6">Peach6</li>
+              <li role="option" data-value="1">Option 1</li>
+              <li role="option" data-value="2">Option 2</li>
+              <li role="option" data-value="3">Option 3</li>
             </ul>
           </li>
         </ul>
       </div>
-      <div class="UIselect lg expand" id="expand" tabindex="0" role="listbox">
-        <span class="UIselect-selected">Expand</span>
+    </div>
+
+    <p class="ui-demo__caption">Width — <code>expand</code> (fills the parent)</p>
+    <div class="ui-demo__row">
+      <div class="UIselect primary expand" id="sel-expand" tabindex="0" role="listbox">
+        <span class="UIselect-selected">expand</span>
         <span class="UIselect-arrow">
-          <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16">
-            <path d="M7 12 1.4 5.6c-.7-.8-.1-2 1-2h11.5a1.2 1.2 0 0 1 .9 2L9 12.2q-.9.8-1.8 0" />
-          </svg>
+          <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16"><path d="M7 12 1.4 5.6c-.7-.8-.1-2 1-2h11.5a1.2 1.2 0 0 1 .9 2L9 12.2q-.9.8-1.8 0" /></svg>
         </span>
-        <input type="hidden" name="example-4" />
+        <input type="hidden" name="sel-expand" />
         <ul class="UIselect-options" hidden>
-          <li class="UIselect-options__search" role="search">
-            <input type="text" aria-label="Search options" />
-          </li>
           <li class="UIselect-options__items" role="presentation">
             <ul role="group">
-              <li role="option" data-value="apple">Apple</li>
-              <li role="option" data-value="banana">Banana</li>
-              <li role="option" data-value="cherry">Cherry</li>
-              <li role="presentation" class="divider" aria-hidden="true"></li>
-              <li role="option" data-value="mango" aria-selected="true">Mango</li>
-              <li role="option" data-value="orange">Orange</li>
-              <li role="option" data-value="peach">Peach</li>
+              <li role="option" data-value="1">Option 1</li>
+              <li role="option" data-value="2">Option 2</li>
+              <li role="option" data-value="3">Option 3</li>
             </ul>
           </li>
         </ul>
