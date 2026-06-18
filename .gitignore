@@ -34,3 +34,8 @@ public
 # Local working notes - never commit
 ANALYSIS.md
 TODO.md
+
+# Local tooling - CodeGraph index, MCP config, Claude
+.mcp.json
+.claude
+.codegraph
