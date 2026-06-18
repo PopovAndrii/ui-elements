@@ -1,0 +1,61 @@
+/*
+ * Shared styling for the live component demos. The box is painted with the
+ * library's own palette tokens (--c-g-50 … --c-g-950), which the active
+ * html[data-theme] redefines (and inverts for dark themes) — so every demo
+ * follows the theme picker exactly like a real page would.
+ */
+.ui-demo {
+  padding: 1.25rem;
+  margin: 16px 0;
+  border: 1px solid var(--c-g-300);
+  border-radius: 12px;
+  background: var(--c-g-50);
+  color: var(--c-g-950);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease;
+}
+.ui-demo__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: center;
+}
+.ui-demo__row + .ui-demo__row {
+  margin-top: 1.25rem;
+}
+.ui-demo__caption {
+  margin: 0 0 0.75rem;
+  font-size: 0.85em;
+  color: var(--c-g-700);
+}
+.ui-demo__caption:not(:first-child) {
+  margin-top: 1.5rem;
+}
+.ui-demo__readout {
+  margin: 1rem 0 0;
+  font-size: 0.85em;
+  color: var(--c-g-700);
+}
+.ui-demo__sep {
+  margin: 1.5rem 0;
+  border: none;
+  border-top: 1px solid var(--c-g-300);
+}
+
+/*
+ * VitePress styles prose lists (.vp-doc ul/ol/li → bullets, indentation, item
+ * spacing). Those selectors outrank some of the components' own single-class
+ * list resets (e.g. Select's options), so the dropdown shows dots and shifts.
+ * Neutralize the leak inside the demo box only — and only the bullet/indent/gap,
+ * never the components' own item padding (the option click area).
+ */
+.vp-doc .ui-demo :is(ul, ol) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.vp-doc .ui-demo li {
+  margin: 0;
+}
