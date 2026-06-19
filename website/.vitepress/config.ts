@@ -6,10 +6,10 @@ export default defineConfig({
   description:
     'Lightweight, accessible, themeable TypeScript UI components — zero dependencies.',
 
-  // GitLab Pages serves the project under a sub-path:
-  // https://andreypopov.gitlab.io/ui-elements/ — so every asset/link is
-  // prefixed with the repo name. Drop this to '/' for a custom domain / root.
-  base: '/ui-elements/',
+  // GitLab Pages "unique domains" serve the site from the ROOT of a per-project
+  // host (e.g. https://ui-elements-355000.gitlab.io/), so assets live at '/'.
+  // Use '/<repo>/' only for the legacy <namespace>.gitlab.io/<repo>/ scheme.
+  base: '/',
 
   // Running inside Docker: host file edits reach the container via a bind
   // mount, where inotify events often don't propagate — so HMR misses them.
