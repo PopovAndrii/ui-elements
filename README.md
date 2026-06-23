@@ -365,6 +365,9 @@ handling. The visible hint text lives in the inner `<span>`:
 - **Opens on hover and keyboard focus**, and a mouse click keeps it open until
   you click away (`tabindex="0"` is required for the focus/click behavior). The
   bubble grows out of the icon with a small springy morph.
+- **Click-to-open opt-in** — add `.UIql--click` to drop the hover trigger so the
+  bubble opens only on click (clicking focuses the icon, which opens it; clicking
+  away closes it). Pure CSS, no JS option needed.
 - **Stays on screen** — the bubble is capped to the viewport width. Near a
   viewport edge, add `.UIql--right` (opens right, for icons near the left edge),
   `.UIql--left` (opens left, for icons near the right edge), or `.UIql--down`

@@ -28,6 +28,18 @@
       <span class="UIsw-slider__off">off</span>
     </div>
 
+    <!-- Click-to-open hint: `UIql--click` drops the hover trigger, so this one
+         opens only when you click the ? (clicking away closes it). -->
+    <div class="UIsw lg r-0" role="switch" tabindex="0">
+      <div class="UIsw-label">Click hint<span class="UIql UIql--click" tabindex="0" aria-label="Help"><span
+            class="UIql__text" role="tooltip">This hint opens on <strong>click</strong>, not hover. Click
+            elsewhere to close it.</span></span></div>
+      <input type="checkbox" id="clickHintId" name="btn3" hidden>
+      <span class="UIsw-slider"></span>
+      <span class="UIsw-slider__on">on</span>
+      <span class="UIsw-slider__off">off</span>
+    </div>
+
     <div class="UIsw r-0 label-top" role="switch" tabindex="0">
       <label class="UIsw-label" for="ch1" id="label-ch1">Label</label>
       <input type="checkbox" id="ch1" name="btn3" checked hidden>

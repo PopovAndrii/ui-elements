@@ -39,6 +39,19 @@ Just the icon and its bubble — drop the surrounding label text:
 </span>
 ```
 
+## Click to open
+
+By default the bubble opens on hover **or** focus. Add `UIql--click` to drop the
+hover trigger so it opens **only on click** — clicking the icon focuses it (which
+opens the bubble), and clicking away closes it. Pure CSS, no JS option needed;
+edge-flipping, links and animation all behave the same.
+
+```html
+<span class="UIql UIql--click" tabindex="0" aria-label="Help">
+  <span class="UIql__text" role="tooltip">Opens only on click.</span>
+</span>
+```
+
 ## Alignment modifiers
 
 Set the open direction manually with these classes — the JS helper just toggles
@@ -49,3 +62,4 @@ them for you based on available space:
 | `UIql--left`  | open to the left |
 | `UIql--right` | open to the right |
 | `UIql--down`  | open below the icon |
+| `UIql--click` | open on click only (no hover) |

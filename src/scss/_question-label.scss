@@ -227,9 +227,16 @@
     }
   }
 
+  // Click-to-open opt-in. Add `UIql--click` on the icon to drop the hover
+  // trigger so the bubble opens *only* on click — clicking the focusable icon
+  // focuses it (`:focus` below still applies), and clicking away blurs it shut.
+  // Everything else (focus open, edge flips, animation) stays as is.
+  //
+  //   <span class="UIql UIql--click" tabindex="0" aria-label="Help">…</span>
+
   // `:focus` (not `:focus-visible`) so a mouse click keeps the tooltip open
-  // until the user clicks away.
-  &:hover>.UIql__text,
+  // until the user clicks away. Hover-open is gated to non-`--click` icons.
+  &:not(.UIql--click):hover>.UIql__text,
   &:focus>.UIql__text {
     --ql-scale: 1;
     opacity: 1;

@@ -12,6 +12,10 @@
  *
  * The CSS modifiers still work on their own; this just sets them automatically.
  *
+ * Click-to-open: add the `UIql--click` class on an icon to suppress its hover
+ * trigger so its bubble opens only on click (clicking focuses the icon, which
+ * opens it; clicking away closes it). No JS option needed — it's pure CSS.
+ *
  * @param root  Subtree to watch. Defaults to `document`.
  * @returns A teardown function that removes the listeners.
  *
@@ -93,8 +97,9 @@ export function initQuestionTooltips(
     place(icon);
   };
 
-  // The `?` has no click action (the tooltip opens on hover/focus), so a click
-  // on a non-interactive `.UIql` should do nothing. Two things otherwise react
+  // The `?` has no click action of its own (the tooltip opens on hover/focus —
+  // or, with `UIql--click`, on the focus a click gives it), so a click on a
+  // non-interactive `.UIql` should do nothing else. Two things otherwise react
   // to it: a native `<label>` ancestor activates its control (preventDefault
   // cancels that), and a component like Switch toggles from its own click
   // listener on the surrounding container (a JS assignment preventDefault can't
