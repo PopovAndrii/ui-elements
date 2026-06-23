@@ -99,8 +99,14 @@
     z-index: 2;
     overflow: hidden;
     left: 0px;
+    top: 0;
     box-sizing: border-box;
     border: 1px solid var(--sl-500);
+
+    &--up {
+      top: auto;
+      bottom: 0;
+    }
 
     &__search {
       position: sticky;

@@ -7,6 +7,7 @@ interface SelectorMap {
   search: string;
   items: string;
   flash: string;
+  dropUp: string;
   excludedItems: Array<string>;
 }
 
@@ -53,6 +54,7 @@ export class Select {
       search: "UIselect-options__search",
       items: "UIselect-options__items",
       flash: "UIselect--flash",
+      dropUp: "UIselect-options--up",
       excludedItems: ["divider", "test"], // class=""
     };
 
@@ -549,14 +551,38 @@ export class Select {
     if (optionsList.hidden) {
       optionsList.hidden = false;
       e.setAttribute("aria-expanded", "true");
+      this.positionOptions(e, optionsList);
     } else {
       this.close(e, optionsList);
+    }
+  }
+
+  /**
+   * Flip the options list upward when it would overflow the bottom of the
+   * viewport but there is more room above the control. Runs after the list
+   * is made visible so its real height can be measured.
+   */
+  private positionOptions(e: HTMLElement, optionsList: HTMLElement): void {
+    // Reset to the default (downward) state before measuring so a previous
+    // flip doesn't skew the height/position read.
+    optionsList.classList.remove(this.selectors.dropUp);
+
+    const controlRect = e.getBoundingClientRect();
+    const listHeight = optionsList.offsetHeight;
+    const viewportHeight = window.innerHeight;
+
+    const spaceBelow = viewportHeight - controlRect.bottom;
+    const spaceAbove = controlRect.top;
+
+    if (spaceBelow < listHeight && spaceAbove > spaceBelow) {
+      optionsList.classList.add(this.selectors.dropUp);
     }
   }
 
   private close(e: HTMLElement, optionsList: HTMLElement): void {
     optionsList.hidden = true;
     e.setAttribute("aria-expanded", "false");
+    optionsList.classList.remove(this.selectors.dropUp);
   }
 
   static closeAll(map: SelectorMap) {
@@ -566,6 +592,7 @@ export class Select {
       // one bad element break closing for the whole page.
       if (!optionsList) return;
       optionsList.hidden = true;
+      optionsList.classList.remove(map.dropUp);
       e.setAttribute("aria-expanded", "false");
     });
   }
