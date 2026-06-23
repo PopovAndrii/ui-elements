@@ -11,6 +11,17 @@
 
 body {
   padding: 0px;
+  // Default sans-serif stack so components don't fall back to the browser's
+  // serif (Times) — its asymmetric metrics shift control text ~1-2px off-center
+  // at small sizes. Controls pick this up via `font-family: inherit` below.
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
   background-color: $c-g-50;
   color: $c-g-950;
   transition: background 0.4s ease;

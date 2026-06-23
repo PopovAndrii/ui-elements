@@ -31,7 +31,7 @@ The optional third argument `options`:
 #### CSS Styles
 
 - **Color themes:** `danger`, `info`, `primary`, `success`, `warning`
-- **Size:** `sm`, `lg`
+- **Size:** `xsm`, `sm`, `lg`
 - **Gap:** `g-0` (bar style), `g-1` (1rem gap)
 - **Border radius:** `r-0`, `r-round`
 - **Orientation:** `vertical`

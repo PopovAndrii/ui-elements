@@ -49,7 +49,7 @@
     width: 100%;
     overflow: hidden;
 
-    & > span {
+    &>span {
       max-width: 100%;
       overflow: hidden;
       white-space: nowrap;
@@ -58,7 +58,7 @@
     }
 
     &.center {
-      & > span {
+      &>span {
         margin: 0 auto;
         text-align: left;
         max-width: 100%;
@@ -81,7 +81,7 @@
     background-color: var(--sl-100);
     color: var(--sl-700);
 
-    & > svg {
+    &>svg {
       display: flex;
       margin: 0 auto;
     }
@@ -107,7 +107,7 @@
       top: 1px;
       padding: 1px 2px;
 
-      & > input {
+      &>input {
         width: 100%;
         height: inherit;
         border: 1px solid var(--sl-300);
@@ -128,12 +128,12 @@
       max-height: 20rem;
       overflow-y: auto;
 
-      & > ul {
+      &>ul {
         padding: 0;
         margin: 0;
         list-style: none;
 
-        & > li {
+        &>li {
           display: flex;
           align-items: center;
           padding: 0 0.5rem;
@@ -166,54 +166,18 @@
     }
   }
 
-  &.r-0 {
-    border-radius: 0;
-
-    & > .UIselect-selected {
-      border-radius: 0;
-    }
-
-    & > .UIselect-options {
-      border-radius: 0;
-
-      & > li.UIselect-options__search {
-        border-radius: 0;
-
-        & > input {
-          border-radius: 0;
-        }
-      }
-
-      & > li > ul > li {
-        border-radius: 0;
-      }
-    }
-  }
-
-  &.r-round {
-    border-radius: $radius-round;
-
-    & > .UIselect-selected {
-      border-radius: $radius-round;
-    }
-
-    & > .UIselect-arrow {
-      border-radius: $radius-round;
-    }
-  }
-
   &.lg {
     width: 16rem;
     min-width: 12rem;
     height: $h-lg;
     font-size: $font-size-base + 0.1;
 
-    & > .UIselect-selected {
+    &>.UIselect-selected {
       overflow: hidden;
     }
 
     & .UIselect-options {
-      &__search > input {
+      &__search>input {
         height: $h-lg;
         font-size: $font-size-base + 0.7;
       }
@@ -221,12 +185,48 @@
       &__items {
         max-height: 25rem;
 
-        & > ul > li {
+        &>ul>li {
           height: $h-lg;
 
           &.divider {
             height: 1px;
             margin: 0 0.5rem;
+          }
+        }
+      }
+    }
+  }
+
+  &.xsm {
+    width: 8rem;
+    min-width: 6rem;
+    height: $h-xsm;
+    font-size: $font-size-base - 0.4;
+    border-radius: 0.2rem;
+
+    &>.UIselect-selected {
+      border-radius: 0.2rem;
+    }
+
+    &>.UIselect-arrow {
+      border-radius: 0.2rem;
+    }
+
+    & .UIselect-options {
+      &__search>input {
+        height: $h-xsm;
+        font-size: $font-size-base - 0.3;
+      }
+
+      &__items {
+        max-height: 12rem;
+
+        &>ul>li {
+          height: $h-xsm;
+
+          &.divider {
+            height: 1px;
+            margin: 0 0.25rem;
           }
         }
       }
@@ -240,7 +240,7 @@
     font-size: $font-size-base - 0.1;
 
     & .UIselect-options {
-      &__search > input {
+      &__search>input {
         height: $h-sm;
         font-size: $font-size-base;
       }
@@ -248,7 +248,7 @@
       &__items {
         max-height: 15rem;
 
-        & > ul > li {
+        &>ul>li {
           height: $h-sm;
 
           &.divider {
@@ -257,6 +257,42 @@
           }
         }
       }
+    }
+  }
+
+  &.r-0 {
+    border-radius: 0;
+
+    &>.UIselect-selected {
+      border-radius: 0;
+    }
+
+    &>.UIselect-options {
+      border-radius: 0;
+
+      &>li.UIselect-options__search {
+        border-radius: 0;
+
+        &>input {
+          border-radius: 0;
+        }
+      }
+
+      &>li>ul>li {
+        border-radius: 0;
+      }
+    }
+  }
+
+  &.r-round {
+    border-radius: $radius-round;
+
+    &>.UIselect-selected {
+      border-radius: $radius-round;
+    }
+
+    &>.UIselect-arrow {
+      border-radius: $radius-round;
     }
   }
 

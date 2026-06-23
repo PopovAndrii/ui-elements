@@ -21,6 +21,7 @@ const colors = [
   { id: 'sel-c6', mod: 'warning', label: 'warning' },
 ]
 const sizes = [
+  { id: 'sel-s0', mod: 'xsm', label: 'xsm' },
   { id: 'sel-s1', mod: 'sm', label: 'sm' },
   { id: 'sel-s2', mod: '', label: 'default' },
   { id: 'sel-s3', mod: 'lg', label: 'lg' },
@@ -66,7 +67,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <p class="ui-demo__caption">Size — <code>sm</code> · default · <code>lg</code></p>
+    <p class="ui-demo__caption">Size — <code>xsm</code> · <code>sm</code> · default · <code>lg</code></p>
     <div class="ui-demo__row">
       <div v-for="s in sizes" :key="s.id" :class="`UIselect primary ${s.mod}`" :id="s.id" tabindex="0" role="listbox">
         <span class="UIselect-selected">{{ s.label }}</span>

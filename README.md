@@ -163,7 +163,7 @@ Most components share a common set of modifier classes (see each component's doc
 exact list it supports):
 
 - **Color:** `primary`, `danger`, `info`, `success`, `warning`
-- **Size:** `sm`, `lg` (Switch also has `xsm`)
+- **Size:** `xsm`, `sm`, `lg`
 - **Border radius:** `r-0`, `r-1` / `r-round`
 - **Gap:** `g-0`, `g-1`
 - **Layout:** `expand`, `between`, `around`, `vertical`, `border`
