@@ -112,8 +112,14 @@
       position: sticky;
       top: 1px;
       padding: 1px 2px;
+      box-sizing: border-box;
 
+      // Pin the box model so width:100% always includes the input's own
+      // padding+border. Without this the fit depends on the host project's
+      // global reset: content-box overflows and overlaps the frame, while
+      // border-box leaves a gap from the li padding.
       &>input {
+        box-sizing: border-box;
         width: 100%;
         height: inherit;
         border: 1px solid var(--sl-300);
