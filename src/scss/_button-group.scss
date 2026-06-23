@@ -127,6 +127,13 @@
     gap: 1rem;
   }
 
+  &.xsm {
+    &>.UIbg-btn {
+      height: $h-xsm;
+      font-size: $font-size-base - 0.4;
+    }
+  }
+
   &.sm {
     &>.UIbg-btn {
       height: $h-sm;

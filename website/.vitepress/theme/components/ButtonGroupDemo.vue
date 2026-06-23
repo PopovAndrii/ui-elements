@@ -66,8 +66,14 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <p class="ui-demo__caption">Size — <code>sm</code> · default · <code>lg</code></p>
+    <p class="ui-demo__caption">Size — <code>xsm</code> · <code>sm</code> · default · <code>lg</code></p>
     <div class="ui-demo__row">
+      <div class="UIbg xsm primary border" role="radiogroup" aria-label="xsm">
+        <input type="radio" class="UIbg-input" value="a" name="bgs0" id="bgs0-a" checked />
+        <label class="UIbg-btn" for="bgs0-a">xsm</label>
+        <input type="radio" class="UIbg-input" value="b" name="bgs0" id="bgs0-b" />
+        <label class="UIbg-btn" for="bgs0-b">B</label>
+      </div>
       <div class="UIbg sm primary border" role="radiogroup" aria-label="sm">
         <input type="radio" class="UIbg-input" value="a" name="bgs1" id="bgs1-a" checked />
         <label class="UIbg-btn" for="bgs1-a">sm</label>

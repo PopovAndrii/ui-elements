@@ -46,7 +46,7 @@ new Select({
 #### CSS Styles
 
 - **Color themes:** `danger`, `info`, `primary`, `success`, `warning`
-- **Size:** `sm`, `lg`
+- **Size:** `xsm`, `sm`, `lg`
 
 #### Events
 

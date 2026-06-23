@@ -34,7 +34,7 @@ The optional third argument `options`:
 #### CSS Styles
 
 - **Color themes:** `danger`, `info`, `primary`, `success`, `warning`
-- **Size:** `sm`, `lg`
+- **Size:** `xsm`, `sm`, `lg`
 - **Gap:** `g-0`, `g-1`
 - **Border radius:** `r-0`, `r-round`
 - **Layout:** `expand`

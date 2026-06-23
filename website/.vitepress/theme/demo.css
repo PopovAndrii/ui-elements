@@ -4,6 +4,19 @@
  * html[data-theme] redefines (and inverts for dark themes) — so every demo
  * follows the theme picker exactly like a real page would.
  */
+/*
+ * Docs skip base.scss (it ships `html { font-size }` and a body reset that would
+ * fight VitePress), so the library's `button { font-family: inherit }` normalize
+ * is absent here and controls would fall back to the UA serif — whose heavier
+ * descent visibly drops the label off-center. Re-apply just that one reset,
+ * scoped to the demo, so controls use the page's sans font like a real host.
+ */
+.ui-demo button,
+.ui-demo input,
+.ui-demo select {
+  font-family: inherit;
+}
+
 .ui-demo {
   padding: 1.25rem;
   margin: 16px 0;

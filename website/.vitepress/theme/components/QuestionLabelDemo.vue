@@ -17,7 +17,9 @@ onBeforeUnmount(() => teardown?.())
 <template>
   <div class="ui-demo" ref="root">
     <ThemePicker />
-    <p class="ui-demo__caption">Hover or focus the “?” icons:</p>
+    <p class="ui-demo__caption">
+      Hover or focus the “?” icons — the last one opens on click only:
+    </p>
     <div class="ui-demo__row" style="gap: 2.5rem">
       <span>
         Password
@@ -35,6 +37,16 @@ onBeforeUnmount(() => teardown?.())
             You can use <strong>HTML</strong> and a
             <a href="https://example.com">link</a> — the bubble flips to stay on
             screen.
+          </span>
+        </span>
+      </span>
+
+      <span>
+        Click only
+        <span class="UIql UIql--click" tabindex="0" aria-label="Help">
+          <span class="UIql__text" role="tooltip">
+            With <code>UIql--click</code> this opens on click, not hover. Click
+            away to close.
           </span>
         </span>
       </span>

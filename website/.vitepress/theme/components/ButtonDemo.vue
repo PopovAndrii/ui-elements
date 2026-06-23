@@ -37,8 +37,9 @@ onBeforeUnmount(() => {
       <button class="UIb primary" id="b-c7" type="button" disabled>disabled</button>
     </div>
 
-    <p class="ui-demo__caption">Size — <code>sm</code> · default · <code>lg</code></p>
+    <p class="ui-demo__caption">Size — <code>xsm</code> · <code>sm</code> · default · <code>lg</code></p>
     <div class="ui-demo__row">
+      <button class="UIb xsm primary" id="b-s0" data-value="xsm" type="button">xsm</button>
       <button class="UIb sm primary" id="b-s1" data-value="sm" type="button">sm</button>
       <button class="UIb primary" id="b-s2" data-value="default" type="button">default</button>
       <button class="UIb lg primary" id="b-s3" data-value="lg" type="button">lg</button>

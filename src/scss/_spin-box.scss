@@ -140,19 +140,30 @@
     border-radius: 0 $border-radius $border-radius 0;
   }
 
-  &.r-0 {
-    &>.UIsp__btn {
-      border-radius: 0;
-    }
-  }
+  &.xsm {
+    width: 6rem;
 
-  &.r-round {
+    &>.UIsp-label {
+      padding: 0rem 0rem 0rem 0.125rem;
+      font-size: $font-size-base - 0.2;
+    }
+
+    &>.UIsp__input,
+    &>.UIsp__btn {
+      font-size: $font-size-base - 0.3;
+      height: $h-xsm;
+    }
+
+    &>.UIsp__btn {
+      width: $h-xsm;
+    }
+
     &>.UIsp__btn:first-of-type {
-      border-radius: $radius-round 0 0 $radius-round;
+      border-radius: 0.2rem 0 0 0.2rem;
     }
 
     &>.UIsp__btn:last-of-type {
-      border-radius: 0 $radius-round $radius-round 0;
+      border-radius: 0 0.2rem 0.2rem 0;
     }
   }
 
@@ -186,6 +197,22 @@
 
     &>.UIsp__btn {
       width: $h-lg;
+    }
+  }
+
+  &.r-0 {
+    &>.UIsp__btn {
+      border-radius: 0;
+    }
+  }
+
+  &.r-round {
+    &>.UIsp__btn:first-of-type {
+      border-radius: $radius-round 0 0 $radius-round;
+    }
+
+    &>.UIsp__btn:last-of-type {
+      border-radius: 0 $radius-round $radius-round 0;
     }
   }
 
