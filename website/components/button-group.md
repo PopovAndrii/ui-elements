@@ -29,6 +29,26 @@ label). Set `checked` on the default option, `disabled` on any you want inert:
 </div>
 ```
 
+## Caption label
+
+The group has no built-in caption. Add the shared `.UIlabel` class as the
+**first child** to put a title above it — it floats out of flow, so it never
+becomes a grid cell and the group reserves the room above it:
+
+```html
+<div class="UIbg primary border" role="radiogroup" aria-labelledby="view-cap">
+  <span class="UIlabel" id="view-cap">View mode</span>
+  <input type="radio" class="UIbg-input" value="list" name="view" id="v-list" checked />
+  <label class="UIbg-btn" for="v-list">List</label>
+
+  <input type="radio" class="UIbg-input" value="grid" name="view" id="v-grid" />
+  <label class="UIbg-btn" for="v-grid">Grid</label>
+</div>
+```
+
+A nested [`.UIql`](/components/question-label) help icon inherits the group's
+theme. Point the group at the caption with `aria-labelledby` for screen readers.
+
 ## Minimal markup
 
 The smallest working group — no color, no border:

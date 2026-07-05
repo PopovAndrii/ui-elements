@@ -7,6 +7,7 @@ Radio buttons styled as standard buttons. Includes:
 - Flash animation on the selected button when `setValue` is called
 - Keyboard navigation (ARIA radio pattern: arrow keys select & skip disabled, Space / Enter select)
 - Per-item disabled support
+- Optional caption label above the group via the shared `.UIlabel` class
 - Accessible (`ARIA` / `A11Y`)
 - Destroy / reinitialize lifecycle
 
@@ -36,6 +37,26 @@ The optional third argument `options`:
 - **Border radius:** `r-0`, `r-round`
 - **Orientation:** `vertical`
 - **Border:** `border` (adds outline around the group)
+
+#### Caption label (`.UIlabel`)
+
+The group has no built-in caption, so use the shared `.UIlabel` class to put a
+title **above** it. Drop it as the **first child** — it is floated out of flow so
+it never becomes a grid cell, and the group reserves the space above it:
+
+```html
+<div class="UIbg primary border" role="radiogroup" aria-labelledby="view-cap">
+  <span class="UIlabel" id="view-cap">View mode</span>
+  <input type="radio" class="UIbg-input" value="list" name="view" id="v-list" checked>
+  <label class="UIbg-btn" for="v-list">List</label>
+  <input type="radio" class="UIbg-input" value="grid" name="view" id="v-grid">
+  <label class="UIbg-btn" for="v-grid">Grid</label>
+</div>
+```
+
+A nested `.UIql` help icon inherits the group's theme automatically. The caption
+dims together with a disabled group. Give it an `id` and reference it with
+`aria-labelledby` on the `.UIbg` for screen readers.
 
 #### Events
 

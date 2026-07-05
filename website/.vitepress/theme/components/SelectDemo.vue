@@ -127,6 +127,31 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
+    <p class="ui-demo__caption">Caption — shared <code>.UIlabel</code> above the control</p>
+    <div class="ui-demo__row">
+      <div class="UIselect primary" id="sel-cap" tabindex="0" role="listbox" aria-labelledby="sel-cap-label">
+        <span class="UIlabel" id="sel-cap-label">Fruit
+          <span class="UIql" tabindex="0" aria-label="Help">
+            <span class="UIql__text" role="tooltip">Pick your favorite fruit.</span>
+          </span>
+        </span>
+        <span class="UIselect-selected">Pick a fruit</span>
+        <span class="UIselect-arrow">
+          <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16"><path d="M7 12 1.4 5.6c-.7-.8-.1-2 1-2h11.5a1.2 1.2 0 0 1 .9 2L9 12.2q-.9.8-1.8 0" /></svg>
+        </span>
+        <input type="hidden" name="sel-cap" />
+        <ul class="UIselect-options" hidden>
+          <li class="UIselect-options__items" role="presentation">
+            <ul role="group">
+              <li role="option" data-value="apple">Apple</li>
+              <li role="option" data-value="banana">Banana</li>
+              <li role="option" data-value="mango">Mango</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+
     <p class="ui-demo__readout">
       Last <code>ui-select-change</code>: <strong>{{ last }}</strong>
     </p>

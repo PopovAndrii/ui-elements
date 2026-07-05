@@ -10,6 +10,7 @@ Lightweight TypeScript UI component library — **SpinBox**, **Select** (with se
 - SPA-friendly lifecycle: idempotent `scan()`, optional root scoping and `MutationObserver` auto re-scan, teardown-only `destroy()`
 - Custom DOM events + programmatic `setValue`
 - Ripple and flash animations (opt-out per element)
+- Shared caption label (`.UIlabel`) above any control
 - Themed label tooltip (`.UIql`) with optional viewport-aware auto-flip
 - Ships as ES, CJS and UMD bundles with type declarations
 
@@ -341,6 +342,33 @@ Opt out per element or for any ancestor container:
 <!-- disable globally -->
 <body class="ui-no-ripple ui-no-flash">
 ```
+
+## Caption label (`.UIlabel`)
+
+A title placed **above** a control. SpinBox and Switch build their caption in
+(`.UIsp-label`, and `.UIsw-label` with the `label-top` modifier); Select and
+ButtonGroup have no built-in caption, so they use the shared `.UIlabel` class.
+Drop it as the **first child** of the control:
+
+```html
+<div class="UIselect primary" tabindex="0" role="listbox" aria-labelledby="fruit-cap">
+  <span class="UIlabel" id="fruit-cap">Fruit</span>
+  <!-- selected / options … -->
+</div>
+
+<div class="UIbg primary border" role="radiogroup" aria-labelledby="view-cap">
+  <span class="UIlabel" id="view-cap">View mode</span>
+  <!-- radio inputs + labels … -->
+</div>
+```
+
+- **Layout-safe** — the caption is floated out of flow above the control, so it
+  never becomes a flex/grid cell; the host reserves the space with a top margin.
+- **Themed help icon** — a nested `.UIql` question icon inherits the host
+  component's color automatically (see below).
+- **Dims with the control** — a disabled Select/ButtonGroup fades its caption too.
+- **A11y** — give the caption an `id` and point the control at it with
+  `aria-labelledby` so screen readers announce it.
 
 ## Label tooltip (`.UIql`)
 
