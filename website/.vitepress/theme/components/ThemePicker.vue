@@ -2,7 +2,7 @@
 import { onMounted, onBeforeUnmount, ref } from 'vue'
 
 // The library reads its palette from `html[data-theme="…"]`. VitePress's header
-// toggle only flips its own `.dark`, so this drives the four library themes for
+// toggle only flips its own `.dark`, so this drives the six library themes for
 // the demo. Sets the attribute on mount, clears it on unmount so it doesn't
 // leak to other pages.
 const themes = [
@@ -10,6 +10,8 @@ const themes = [
   { id: 'dark', label: 'Dark' },
   { id: 'light-neon', label: 'Light Neon' },
   { id: 'dark-neon', label: 'Dark Neon' },
+  { id: 'light-solarized', label: 'Light Solarized' },
+  { id: 'dark-solarized', label: 'Dark Solarized' },
 ] as const
 const theme = ref<(typeof themes)[number]['id']>('dark')
 
