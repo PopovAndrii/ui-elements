@@ -12,6 +12,11 @@
   align-items: center;
   gap: 1.5rem;
   flex-shrink: 0; // a control must not be squeezed below its size in a flex row
+  // Don't stretch in a flex row (align-items: stretch). Stretching makes the
+  // box taller than the slider, and the `.label-top` caption — anchored at
+  // `bottom: 100%` of this box — then drifts by a size-dependent amount above
+  // the centered slider. Matches SpinBox/Select so controls bottom-align too.
+  align-self: end;
 
   &-label {
     cursor: pointer;
