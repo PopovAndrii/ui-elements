@@ -6,6 +6,7 @@ A custom dropdown with optional search. Includes:
 - Flash animation on `setValue`
 - Search filtering
 - Keyboard navigation (arrow keys, Enter, Escape)
+- Optional caption label above the control via the shared `.UIlabel` class
 - Accessible (`ARIA` / `A11Y`)
 - Destroy / reinitialize lifecycle
 
@@ -47,6 +48,25 @@ new Select({
 
 - **Color themes:** `danger`, `info`, `primary`, `success`, `warning`
 - **Size:** `xsm`, `sm`, `lg`
+
+#### Caption label (`.UIlabel`)
+
+Select has no built-in caption, so use the shared `.UIlabel` class to put a title
+**above** the control. Drop it as the **first child** — it is floated out of flow
+so it never disturbs the layout, and the box reserves the space above it:
+
+```html
+<div class="UIselect" id="fruit" tabindex="0" role="listbox" aria-labelledby="fruit-cap">
+  <span class="UIlabel" id="fruit-cap">Fruit</span>
+  <span class="UIselect-selected">Pick a fruit</span>
+  <input type="hidden" name="fruit">
+  <ul class="UIselect-options" hidden>...</ul>
+</div>
+```
+
+A nested `.UIql` help icon inherits the select's theme automatically. The caption
+dims together with a disabled select. Give it an `id` and reference it with
+`aria-labelledby` on the `.UIselect` for screen readers.
 
 #### Events
 

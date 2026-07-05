@@ -27,6 +27,13 @@
   white-space: nowrap;
   min-width: 10rem;
 
+  // Reserve room above for a `.UIlabel` caption when one is present. The label
+  // is floated out of flow (see _label.scss) so it doesn't count in this flex
+  // box; the top margin makes space for it. Host is already `position: relative`.
+  &:has(> .UIlabel) {
+    margin-top: 1.5rem;
+  }
+
   &:hover {
     background-color: var(--sl-700);
   }

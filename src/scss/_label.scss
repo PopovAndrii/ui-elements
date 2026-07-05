@@ -1,0 +1,29 @@
+@use "./var" as *;
+
+// Shared caption label — a title placed above a control. One unified class for
+// every component that doesn't build its label into its own layout (currently
+// Select and ButtonGroup); SpinBox and Switch keep their built-in labels.
+//
+// It is taken out of flow and floated above the host, so it never disturbs the
+// host's own flex/grid layout — the host reserves the vertical space with a
+// `:has(> .UIlabel)` top margin (see _select.scss / _button-group.scss). This
+// mirrors the Switch `.label-top` mechanism, distilled into one reusable class.
+//
+// Markup — drop it as the FIRST child of the control:
+//
+//   <div class="UIselect"> <span class="UIlabel">Caption</span> … </div>
+//
+// Palette: the caption inherits the page text color (like the SpinBox/Switch
+// labels) and dims with the host on disabled via the host's own `opacity`. A
+// `?` help icon nested inside still picks up the host component's palette
+// automatically through the question-label fallback chain — no extra wiring.
+.UIlabel {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 0.125rem); // gap matches the SpinBox/Switch captions
+
+  font-size: $font-size-base;
+  line-height: 1.35;
+  white-space: nowrap; // keep the caption (and its ? icon) on one line
+  user-select: none;
+}

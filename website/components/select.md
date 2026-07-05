@@ -43,6 +43,32 @@ a hidden `<input>` (receives the value), and a `.UIselect-options` list. Add a
 A `<li class="divider">` draws a separator; omit the search `<li>` for a plain
 dropdown.
 
+## Caption label
+
+Select has no built-in caption. Add the shared `.UIlabel` class as the **first
+child** to put a title above the control — it floats out of flow, so the layout
+is untouched and the box reserves the room above it:
+
+```html
+<div class="UIselect primary" id="fruit" tabindex="0" role="listbox" aria-labelledby="fruit-cap">
+  <span class="UIlabel" id="fruit-cap">Fruit</span>
+  <span class="UIselect-selected">Pick a fruit</span>
+  <input type="hidden" name="fruit" />
+  <ul class="UIselect-options" hidden>
+    <li class="UIselect-options__items" role="presentation">
+      <ul role="group">
+        <li role="option" data-value="apple">Apple</li>
+        <li role="option" data-value="banana">Banana</li>
+      </ul>
+    </li>
+  </ul>
+</div>
+```
+
+A nested [`.UIql`](/components/question-label) help icon inherits the select's
+theme. Point the control at the caption with `aria-labelledby` for screen
+readers.
+
 ## Minimal markup
 
 The smallest working Select — no search box, no arrow, no color:

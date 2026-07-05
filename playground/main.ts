@@ -2,6 +2,8 @@ import "../src/scss/theme-light.scss";
 import "../src/scss/theme-dark.scss";
 import "../src/scss/theme-dark-neon.scss";
 import "../src/scss/theme-light-neon.scss";
+import "../src/scss/theme-light-solarized.scss";
+import "../src/scss/theme-dark-solarized.scss";
 import "../src/scss/style.scss";
 import "../src/scss/base.scss"; // opt-in page normalize (this demo is the host page)
 
@@ -56,6 +58,8 @@ document.addEventListener("click", (e) => {
       2: "dark",
       3: "light-neon",
       4: "dark-neon",
+      5: "light-solarized",
+      6: "dark-solarized",
     };
 
     const currentKey =

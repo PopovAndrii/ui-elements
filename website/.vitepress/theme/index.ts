@@ -5,13 +5,15 @@ import type { Theme } from 'vitepress'
 // runs on Vite + sass, the docs always reflect the current code — no build step.
 import '../../../src/scss/style.scss'
 
-// All four themes, so the demo's picker can set `html[data-theme="…"]` and the
+// All six themes, so the demo's picker can set `html[data-theme="…"]` and the
 // matching palette is already on the page. style.scss above is the :root
 // default; these only add the `html[data-theme]` overrides.
 import '../../../src/scss/theme-light.scss'
 import '../../../src/scss/theme-dark.scss'
 import '../../../src/scss/theme-light-neon.scss'
 import '../../../src/scss/theme-dark-neon.scss'
+import '../../../src/scss/theme-light-solarized.scss'
+import '../../../src/scss/theme-dark-solarized.scss'
 
 // Shared styling for the live demo boxes.
 import './demo.css'

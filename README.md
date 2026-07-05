@@ -10,6 +10,7 @@ Lightweight TypeScript UI component library — **SpinBox**, **Select** (with se
 - SPA-friendly lifecycle: idempotent `scan()`, optional root scoping and `MutationObserver` auto re-scan, teardown-only `destroy()`
 - Custom DOM events + programmatic `setValue`
 - Ripple and flash animations (opt-out per element)
+- Shared caption label (`.UIlabel`) above any control
 - Themed label tooltip (`.UIql`) with optional viewport-aware auto-flip
 - Ships as ES, CJS and UMD bundles with type declarations
 
@@ -128,6 +129,8 @@ import "@popovandrii/ui-elements/style.css"; // required base (also = light defa
 // import "@popovandrii/ui-elements/theme-dark.css";
 // import "@popovandrii/ui-elements/theme-light-neon.css";
 // import "@popovandrii/ui-elements/theme-dark-neon.css";
+// import "@popovandrii/ui-elements/theme-light-solarized.css";
+// import "@popovandrii/ui-elements/theme-dark-solarized.css";
 // import "@popovandrii/ui-elements/theme-light.css"; // only to switch *back* to light
 ```
 
@@ -143,7 +146,8 @@ parent — usually `<html>`:
 Because themes are `html[data-theme="..."]` (higher specificity than `:root`), the explicit
 theme always wins over the default; remove the attribute to fall back to `light`.
 
-The `data-theme` values are: `light`, `dark`, `light-neon`, `dark-neon`.
+The `data-theme` values are: `light`, `dark`, `light-neon`, `dark-neon`, `light-solarized`,
+`dark-solarized`. The `*-solarized` pair is a deliberately low-contrast, Solarized-inspired theme.
 
 ### Switching themes at runtime
 
@@ -151,7 +155,7 @@ Because each theme is scoped by its selector, you can import several and switch 
 by changing a single attribute:
 
 ```js
-document.documentElement.dataset.theme = "dark"; // light | dark | light-neon | dark-neon
+document.documentElement.dataset.theme = "dark"; // light | dark | light-neon | dark-neon | light-solarized | dark-solarized
 ```
 
 Themes are driven by CSS custom properties, so you can also override individual variables
@@ -342,6 +346,33 @@ Opt out per element or for any ancestor container:
 <body class="ui-no-ripple ui-no-flash">
 ```
 
+## Caption label (`.UIlabel`)
+
+A title placed **above** a control. SpinBox and Switch build their caption in
+(`.UIsp-label`, and `.UIsw-label` with the `label-top` modifier); Select and
+ButtonGroup have no built-in caption, so they use the shared `.UIlabel` class.
+Drop it as the **first child** of the control:
+
+```html
+<div class="UIselect primary" tabindex="0" role="listbox" aria-labelledby="fruit-cap">
+  <span class="UIlabel" id="fruit-cap">Fruit</span>
+  <!-- selected / options … -->
+</div>
+
+<div class="UIbg primary border" role="radiogroup" aria-labelledby="view-cap">
+  <span class="UIlabel" id="view-cap">View mode</span>
+  <!-- radio inputs + labels … -->
+</div>
+```
+
+- **Layout-safe** — the caption is floated out of flow above the control, so it
+  never becomes a flex/grid cell; the host reserves the space with a top margin.
+- **Themed help icon** — a nested `.UIql` question icon inherits the host
+  component's color automatically (see below).
+- **Dims with the control** — a disabled Select/ButtonGroup fades its caption too.
+- **A11y** — give the caption an `id` and point the control at it with
+  `aria-labelledby` so screen readers announce it.
+
 ## Label tooltip (`.UIql`)
 
 A small question-mark icon with a hover/focus tooltip you can drop into any
@@ -435,6 +466,8 @@ app.use(
   <!-- <link rel="stylesheet" href="/ui-elements/js/theme-light.css" /> -->
   <!-- <link rel="stylesheet" href="/ui-elements/js/theme-light-neon.css" /> -->
   <!-- <link rel="stylesheet" href="/ui-elements/js/theme-dark-neon.css" /> -->
+  <!-- <link rel="stylesheet" href="/ui-elements/js/theme-light-solarized.css" /> -->
+  <!-- <link rel="stylesheet" href="/ui-elements/js/theme-dark-solarized.css" /> -->
   <script src="/ui-elements/js/index.umd.js"></script>
 </head>
 

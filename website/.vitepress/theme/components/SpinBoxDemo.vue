@@ -17,6 +17,8 @@ const themes = [
   { id: 'dark', label: 'Dark' },
   { id: 'light-neon', label: 'Light Neon' },
   { id: 'dark-neon', label: 'Dark Neon' },
+  { id: 'light-solarized', label: 'Light Solarized' },
+  { id: 'dark-solarized', label: 'Dark Solarized' },
 ] as const
 const theme = ref<(typeof themes)[number]['id']>('dark')
 
@@ -110,6 +112,29 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
+    <hr class="sb-sep" />
+
+    <p class="sb-caption">Decimals — <code>data-decimals</code> sets the displayed precision and the step (1/10ⁿ):</p>
+    <div class="sb-row">
+      <div class="UIsp primary" data-decimals="4" data-min="0" data-max="2" role="spinbutton" tabindex="0" aria-label="four decimals">
+        <button class="UIsp__btn" type="button" aria-label="Decrease"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg></button>
+        <input class="UIsp__input" id="sp-d1" type="text" value="1.0005" aria-label="Current value" inputmode="decimal" />
+        <button class="UIsp__btn" type="button" aria-label="Increase"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg></button>
+      </div>
+      <div class="UIsp primary" data-decimals="2" data-min="0" data-max="1" role="spinbutton" tabindex="0" aria-label="two decimals">
+        <button class="UIsp__btn" type="button" aria-label="Decrease"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg></button>
+        <input class="UIsp__input" id="sp-d2" type="text" value="0.05" aria-label="Current value" inputmode="decimal" />
+        <button class="UIsp__btn" type="button" aria-label="Increase"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg></button>
+      </div>
+      <div class="UIsp primary" data-decimals="2" data-min="0" data-max="200" role="spinbutton" tabindex="0" aria-label="hundred with two decimals">
+        <button class="UIsp__btn" type="button" aria-label="Decrease"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg></button>
+        <input class="UIsp__input" id="sp-d3" type="text" value="100.00" aria-label="Current value" inputmode="decimal" />
+        <button class="UIsp__btn" type="button" aria-label="Increase"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg></button>
+      </div>
+    </div>
+
+    <hr class="sb-sep" />
+
     <p class="sb-caption">Size — <code>xsm</code> · <code>sm</code> · default · <code>lg</code></p>
     <div class="sb-row">
       <div class="UIsp xsm primary" data-min="0" data-max="20" role="spinbutton" tabindex="0" aria-label="xsm">
@@ -149,27 +174,6 @@ onBeforeUnmount(() => {
       <div class="UIsp r-round" data-min="0" data-max="20" role="spinbutton" tabindex="0" aria-label="r-round">
         <button class="UIsp__btn" type="button" aria-label="Decrease"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg></button>
         <input class="UIsp__input" id="sp-h3" type="text" value="3" aria-label="Current value" inputmode="decimal" />
-        <button class="UIsp__btn" type="button" aria-label="Increase"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg></button>
-      </div>
-    </div>
-
-    <hr class="sb-sep" />
-
-    <p class="sb-caption">Decimals — <code>data-decimals</code> sets the displayed precision and the step (1/10ⁿ):</p>
-    <div class="sb-row">
-      <div class="UIsp primary" data-decimals="4" data-min="0" data-max="2" role="spinbutton" tabindex="0" aria-label="four decimals">
-        <button class="UIsp__btn" type="button" aria-label="Decrease"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg></button>
-        <input class="UIsp__input" id="sp-d1" type="text" value="1.0005" aria-label="Current value" inputmode="decimal" />
-        <button class="UIsp__btn" type="button" aria-label="Increase"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg></button>
-      </div>
-      <div class="UIsp primary" data-decimals="2" data-min="0" data-max="1" role="spinbutton" tabindex="0" aria-label="two decimals">
-        <button class="UIsp__btn" type="button" aria-label="Decrease"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg></button>
-        <input class="UIsp__input" id="sp-d2" type="text" value="0.05" aria-label="Current value" inputmode="decimal" />
-        <button class="UIsp__btn" type="button" aria-label="Increase"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg></button>
-      </div>
-      <div class="UIsp primary" data-decimals="2" data-min="0" data-max="200" role="spinbutton" tabindex="0" aria-label="hundred with two decimals">
-        <button class="UIsp__btn" type="button" aria-label="Decrease"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg></button>
-        <input class="UIsp__input" id="sp-d3" type="text" value="100.00" aria-label="Current value" inputmode="decimal" />
         <button class="UIsp__btn" type="button" aria-label="Increase"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg></button>
       </div>
     </div>

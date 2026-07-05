@@ -136,6 +136,23 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
+    <p class="ui-demo__caption">Caption — shared <code>.UIlabel</code> above the group</p>
+    <div class="ui-demo__row">
+      <div class="UIbg primary border" role="radiogroup" aria-labelledby="bgcap-label">
+        <span class="UIlabel" id="bgcap-label">View mode
+          <span class="UIql" tabindex="0" aria-label="Help">
+            <span class="UIql__text" role="tooltip">Switch how items are laid out.</span>
+          </span>
+        </span>
+        <input type="radio" class="UIbg-input" value="list" name="bgcap" id="bgcap-1" checked />
+        <label class="UIbg-btn" for="bgcap-1">List</label>
+        <input type="radio" class="UIbg-input" value="grid" name="bgcap" id="bgcap-2" />
+        <label class="UIbg-btn" for="bgcap-2">Grid</label>
+        <input type="radio" class="UIbg-input" value="table" name="bgcap" id="bgcap-3" />
+        <label class="UIbg-btn" for="bgcap-3">Table</label>
+      </div>
+    </div>
+
     <p class="ui-demo__readout">
       Last <code>ui-button-group-change</code>: <strong>{{ last }}</strong>
     </p>

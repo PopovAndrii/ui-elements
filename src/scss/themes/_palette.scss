@@ -23,6 +23,21 @@ $palettes: (
     // this asymmetry is intentional or a latent typo (would normalise to 80%).
     overrides: (g: (50: 90%)),
   ),
+  // Solarized (Ethan Schoonover) — a deliberately low-contrast family. Two
+  // moves make it "less contrasting" than `standard`:
+  //   1. Gray is not neutral: a desaturated teal (hue 193, 12%) gives the
+  //      signature Solarized base tint instead of a flat gray.
+  //   2. The lightness ramp is pulled in at both ends (90%…15% vs 95%…5%), so
+  //      backgrounds and text never reach pure white/black.
+  // Accents borrow Solarized's hues (red, blue, violet, olive-green, yellow);
+  // the shared per-stop ramp forces one lightness per stop, so these are
+  // Solarized-*inspired* rather than exact hex matches. The single-hue-per-slot
+  // model also can't swap the base tint warm↔cool between light/dark the way
+  // real Solarized does — both stay teal-tinted, which reads consistently here.
+  solarized: (
+    hues: (g: (193, 12%), d: (1, 65%), i: (205, 60%), p: (237, 45%), s: (68, 60%), w: (44, 68%)),
+    lightness: (50: 90%, 100: 84%, 300: 66%, 500: 50%, 700: 38%, 900: 22%, 950: 15%),
+  ),
 );
 
 // theme name → palette family + whether the semantic --c-* layer is inverted
@@ -32,6 +47,8 @@ $themes: (
   dark:       (palette: standard, invert: true),
   light-neon: (palette: neon,     invert: false),
   dark-neon:  (palette: neon,     invert: true),
+  light-solarized: (palette: solarized, invert: false),
+  dark-solarized:  (palette: solarized, invert: true),
 );
 
 // Shared stop list — intentionally no 200/400/600/800.

@@ -20,6 +20,14 @@
     grid-auto-rows: min-content;
   }
 
+  // Reserve room above for a `.UIlabel` caption when one is present. The label
+  // is floated out of flow (see _label.scss) so it never becomes a grid cell;
+  // the group turns `position: relative` so the absolute label anchors to it.
+  &:has(> .UIlabel) {
+    position: relative;
+    margin-top: 1.5rem;
+  }
+
   &-input {
     position: absolute;
     opacity: 0;
