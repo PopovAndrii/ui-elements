@@ -42,7 +42,9 @@
     "./theme-light.css": "./dist/theme-light.css",
     "./theme-dark.css": "./dist/theme-dark.css",
     "./theme-light-neon.css": "./dist/theme-light-neon.css",
-    "./theme-dark-neon.css": "./dist/theme-dark-neon.css"
+    "./theme-dark-neon.css": "./dist/theme-dark-neon.css",
+    "./theme-light-solarized.css": "./dist/theme-light-solarized.css",
+    "./theme-dark-solarized.css": "./dist/theme-dark-solarized.css"
   },
   "files": [
     "dist",

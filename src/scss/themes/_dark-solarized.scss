@@ -1,0 +1,5 @@
+@use "palette";
+
+html[data-theme="dark-solarized"] {
+  @include palette.vars("dark-solarized");
+}

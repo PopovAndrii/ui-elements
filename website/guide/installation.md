@@ -20,7 +20,7 @@ import '@popovandrii/ui-elements/style.css'
 // import '@popovandrii/ui-elements/theme-light-neon.css'
 ```
 
-See [Theming](/guide/theming) for the four built-in themes, the OS-dark default,
+See [Theming](/guide/theming) for the six built-in themes, the OS-dark default,
 and runtime switching.
 
 ## Import and initialize a component

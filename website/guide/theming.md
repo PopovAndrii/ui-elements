@@ -11,7 +11,7 @@ components look like:
   default whenever the matching `data-theme` is set — **regardless of import
   order**.
 
-There are four built-in themes:
+There are six built-in themes:
 
 | `data-theme` | Stylesheet | |
 | ------------ | ---------- | - |
@@ -19,6 +19,8 @@ There are four built-in themes:
 | `dark`       | `theme-dark.css`       | |
 | `light-neon` | `theme-light-neon.css` | |
 | `dark-neon`  | `theme-dark-neon.css`  | |
+| `light-solarized` | `theme-light-solarized.css` | low-contrast, Solarized-inspired |
+| `dark-solarized`  | `theme-dark-solarized.css`  | low-contrast, Solarized-inspired |
 
 ## Zero-config (just light)
 
@@ -59,11 +61,13 @@ import '@popovandrii/ui-elements/style.css' // required (also = light default)
 import '@popovandrii/ui-elements/theme-dark.css'
 import '@popovandrii/ui-elements/theme-light-neon.css'
 import '@popovandrii/ui-elements/theme-dark-neon.css'
+import '@popovandrii/ui-elements/theme-light-solarized.css'
+import '@popovandrii/ui-elements/theme-dark-solarized.css'
 // theme-light.css only needed to switch *back* to light explicitly
 ```
 
 ```ts
-// light | dark | light-neon | dark-neon
+// light | dark | light-neon | dark-neon | light-solarized | dark-solarized
 document.documentElement.dataset.theme = 'dark'
 ```
 
@@ -78,7 +82,7 @@ This is exactly what the live demos on this site do:
 <script setup lang="ts">
 import { ref } from 'vue'
 
-const themes = ['light', 'dark', 'light-neon', 'dark-neon'] as const
+const themes = ['light', 'dark', 'light-neon', 'dark-neon', 'light-solarized', 'dark-solarized'] as const
 const theme = ref<(typeof themes)[number]>('light')
 
 function setTheme(t: (typeof themes)[number]) {

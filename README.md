@@ -129,6 +129,8 @@ import "@popovandrii/ui-elements/style.css"; // required base (also = light defa
 // import "@popovandrii/ui-elements/theme-dark.css";
 // import "@popovandrii/ui-elements/theme-light-neon.css";
 // import "@popovandrii/ui-elements/theme-dark-neon.css";
+// import "@popovandrii/ui-elements/theme-light-solarized.css";
+// import "@popovandrii/ui-elements/theme-dark-solarized.css";
 // import "@popovandrii/ui-elements/theme-light.css"; // only to switch *back* to light
 ```
 
@@ -144,7 +146,8 @@ parent — usually `<html>`:
 Because themes are `html[data-theme="..."]` (higher specificity than `:root`), the explicit
 theme always wins over the default; remove the attribute to fall back to `light`.
 
-The `data-theme` values are: `light`, `dark`, `light-neon`, `dark-neon`.
+The `data-theme` values are: `light`, `dark`, `light-neon`, `dark-neon`, `light-solarized`,
+`dark-solarized`. The `*-solarized` pair is a deliberately low-contrast, Solarized-inspired theme.
 
 ### Switching themes at runtime
 
@@ -152,7 +155,7 @@ Because each theme is scoped by its selector, you can import several and switch 
 by changing a single attribute:
 
 ```js
-document.documentElement.dataset.theme = "dark"; // light | dark | light-neon | dark-neon
+document.documentElement.dataset.theme = "dark"; // light | dark | light-neon | dark-neon | light-solarized | dark-solarized
 ```
 
 Themes are driven by CSS custom properties, so you can also override individual variables
@@ -463,6 +466,8 @@ app.use(
   <!-- <link rel="stylesheet" href="/ui-elements/js/theme-light.css" /> -->
   <!-- <link rel="stylesheet" href="/ui-elements/js/theme-light-neon.css" /> -->
   <!-- <link rel="stylesheet" href="/ui-elements/js/theme-dark-neon.css" /> -->
+  <!-- <link rel="stylesheet" href="/ui-elements/js/theme-light-solarized.css" /> -->
+  <!-- <link rel="stylesheet" href="/ui-elements/js/theme-dark-solarized.css" /> -->
   <script src="/ui-elements/js/index.umd.js"></script>
 </head>
 
