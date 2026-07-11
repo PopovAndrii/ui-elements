@@ -260,4 +260,16 @@
     --sp-700: #{$c-w-700};
     --sp-950: #{$c-w-950};
   }
+
+  // Drop the fixed track and follow the parent instead. The + / − buttons keep
+  // their square size (they sit in the `min-content` grid columns), so all the
+  // extra width lands on the `1fr` input in the middle.
+  //
+  // MUST stay last in this block. It shares its specificity (0,2,0) with the
+  // size modifiers, which also set `width`, so only source order makes `100%`
+  // win over `.xsm`'s 6rem / `.sm`'s 10rem / `.lg`'s 16rem.
+  &.expand {
+    width: 100%;
+    flex-shrink: 1; // the base rule pins 0 to defend the fixed width; there is none to defend now
+  }
 }
