@@ -15,7 +15,7 @@ dist-ssr
 # VitePress build output + cache, and the GitLab Pages artifact dir
 website/.vitepress/dist
 website/.vitepress/cache
-public
+/public
 
 # npm pack output
 *.tgz
