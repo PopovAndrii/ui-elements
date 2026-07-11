@@ -12,6 +12,30 @@ interface InitOptions {
   observe?: boolean;
 }
 
+/**
+ * Numeric input with − / + buttons (hold to repeat, Shift for 3× speed).
+ *
+ * ⚠️ DOM-driven: this class renders nothing — it scans for `.UIsp` markup you
+ * wrote and binds it. The class names are the binding hooks, so TypeScript
+ * cannot validate them: a wrong class, a missing input or fewer than two
+ * buttons binds nothing, silently. **Child order is load-bearing** — the first
+ * `.UIsp__btn` is decrement, the second is increment.
+ *
+ * ```html
+ * <div class="UIsp primary" data-min="0" data-max="100" data-decimals="2"
+ *      role="spinbutton" tabindex="0" aria-label="Quantity">
+ *   <button class="UIsp__btn" type="button" aria-label="Decrease">−</button>
+ *   <input class="UIsp__input" id="qty" type="text" value="0" inputmode="decimal">
+ *   <button class="UIsp__btn" type="button" aria-label="Increase">+</button>
+ * </div>
+ * ```
+ *
+ * Attributes: `data-min` `data-max` `data-decimals` `data-negative`
+ * `data-disabled` `data-unit`. Emits `ui-spinbox-change` → `{ id, value }`.
+ *
+ * Full contract (every attribute, modifier and event): `llms.txt` at the
+ * package root.
+ */
 export class SpinBox {
   private selectors: SelectorMap;
   private spinBoxes: NodeListOf<HTMLElement> | null = null;

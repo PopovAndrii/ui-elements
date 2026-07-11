@@ -83,6 +83,16 @@ const TYPE_CLASS: Record<ToastType, string> = {
  *
  * Each toast bubbles `ui-toast-show` / `ui-toast-dismiss` CustomEvents
  * (`detail: { id }`) so consumers can react without polling.
+ *
+ * ```js
+ * const toast = new Toast({ position: "bottom-right", duration: 5000 });
+ * const id = toast.show("Upload finished", { type: "success" });
+ * toast.show("Upload verified", { id }); // same id → updates in place
+ * toast.danger("Save failed", { duration: false }); // sticky
+ * ```
+ *
+ * Full contract (every option, the toast's own markup): `llms.txt` at the
+ * package root.
  */
 export class Toast {
   private position: ToastPosition;

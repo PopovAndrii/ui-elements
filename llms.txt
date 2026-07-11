@@ -1,0 +1,349 @@
+# @popovandrii/ui-elements — markup contract
+
+Zero-dependency, framework-agnostic UI kit. **DOM-driven**: each class scans the DOM
+for its own markup and wires it up. The class names below are not styling sugar —
+they are the JS hooks the scanner queries. Wrong class or wrong child order = the
+component silently does not bind (`scan()` bails out; no error is thrown).
+
+Read this file before writing markup for this library. TypeScript will NOT catch a
+malformed skeleton.
+
+## Import
+
+```js
+import { Button, ButtonGroup, Nav, Select, SpinBox, Switch, Toast } from "@popovandrii/ui-elements";
+import "@popovandrii/ui-elements/style.css";        // all components + default (light) palette
+import "@popovandrii/ui-elements/theme-dark.css";   // optional: html[data-theme="dark"] overrides
+```
+
+Single bundle (`dist/index.es.js`) — there is no per-class JS file. Named imports are
+tree-shaken by the consumer's bundler.
+
+CSS entry points: `style.css` (everything), `base.css` (reset + animations only),
+`theme-{light,dark,light-neon,dark-neon,light-solarized,dark-solarized}.css`
+(activated by `html[data-theme="…"]`).
+
+## Universal conventions
+
+Every scanning component (all but Toast) shares the same shape:
+
+```js
+new X(selectors?, debug?, options?)
+//    ^ Partial<SelectorMap> — rename the class hooks
+//                 ^ boolean — log malformed markup to console
+//                            ^ { root?: Document|HTMLElement, observe?: boolean }
+```
+
+- `root` — scan only this subtree (default `document`).
+- `observe` — debounced `MutationObserver` on the root; re-`scan()`s automatically when nodes are added.
+- `scan()` — idempotent; bound elements carry a `data-ui*-bound` marker and are skipped. Call after an SPA render.
+- `destroy()` — teardown only (aborts listeners, clears markers). Does NOT disable anything. Instance stays reusable — `scan()` again after it.
+- `dispose()` — Select and Nav only: `destroy()` + their lifetime-scoped listeners (Select's outside-click, Nav's Escape/Tab trap).
+- `setValue(el, value, { silent?, flash? })` — same signature everywhere. `silent: true` skips the change event; `flash: false` skips the glow. (Button also takes `label`; Button emits no event, so `silent` is a no-op there.)
+- Events are `CustomEvent`s, bubble, and carry `detail: { id, value }` where `id` is the element's `id`.
+- Singleton factories: `getButtonManager()`, `getButtonGroupManager()`, `getSelectManager()`, `getSpinBoxManager()`, `getSwitchManager()`, `getToastManager()`, `getNavManager()` — first call configures, later calls return the same instance. `resetManagers()` tears them all down.
+
+Shared modifier classes (on the component root, unless noted):
+
+| Group | Classes |
+|---|---|
+| Color | `primary` `danger` `info` `success` `warning` (no class = neutral) |
+| Size | `xsm` `sm` `lg` (no class = default, 2.5rem tall) |
+| Radius | `r-0` `r-round` (Switch: `r-0` `r-1`) |
+| Animation opt-out | `ui-no-ripple` `ui-no-flash` — works on the element **or any ancestor** (e.g. `<body class="ui-no-ripple">`) |
+| Mobile | `ui-mobile-hide` on any child — `display: none` below 480px |
+| Caption | `.UIlabel` as **first child** of Select / ButtonGroup — floated title above the control |
+
+---
+
+## SpinBox — `.UIsp`
+
+Numeric input with − / + buttons. Hold to repeat; hold + Shift = 3× speed.
+
+```html
+<div class="UIsp primary" id="qty-box"
+     data-min="0" data-max="100" data-decimals="2"
+     role="spinbutton" tabindex="0" aria-label="Quantity">
+  <div class="UIsp-label">Quantity</div>              <!-- optional caption -->
+  <button class="UIsp__btn" type="button" aria-label="Decrease">−</button>
+  <input class="UIsp__input" id="qty" type="text" value="0" aria-label="Current value" inputmode="decimal">
+  <button class="UIsp__btn" type="button" aria-label="Increase">+</button>
+</div>
+```
+
+**Child order is load-bearing**: the first `.UIsp__btn` is decrement, the second is
+increment (`btns[0]` / `btns[1]`). Exactly one `.UIsp__input` between them. Missing
+input or fewer than two buttons → the element is skipped entirely.
+
+| Attribute | Meaning |
+|---|---|
+| `data-min` / `data-max` | clamp bounds. `max="0"` means "no maximum". |
+| `data-decimals="2"` | displayed precision **and** the step (1/10ⁿ → `0.01`). Range 0–100. Legacy alias: `data-step`. |
+| `data-negative` | opt-in for negative values. Without it the component is positive-only (values forced through `Math.abs`, `-` key blocked). Pair with a negative `data-min`. |
+| `data-disabled` | disabled in markup; read at bind time only — to toggle it reactively, re-init via `destroy()` → `scan()`. |
+| `data-unit="items"` | appended to `aria-valuetext` ("5 items"). |
+
+Modifiers: color, size, `g-0` `g-1`, `r-0` `r-round`, `expand` (drops the fixed 13rem
+track and fills the parent; buttons stay square, the input takes the slack).
+
+Event: `ui-spinbox-change` → `{ id, value }` (`value` is a **string**, already
+formatted with `toFixed(decimals)`; `id` is the **input's** id).
+
+Extra method: `refresh(el)` — re-sync the − / + disabled state to the input's current
+value without emitting anything (use after writing `input.value` directly).
+
+---
+
+## Button — `.UIb`
+
+Works on `<button>` and `<a>`.
+
+```html
+<button class="UIb primary collapse" id="save" data-value="save" type="button">
+  <span class="UIb__icon">💾</span><span class="UIb__label">Save changes</span>
+</button>
+
+<a class="UIb" id="go" href="/page/1" data-value="/page/1" role="button" tabindex="0">Link button</a>
+```
+
+The value comes from `data-value`. The `.UIb__icon` / `.UIb__label` slots are optional
+but required for graceful narrowing: only `.UIb__label` may shrink/ellipsize, and
+`collapse` hides it below 480px (the button squares up around the icon). `scan()`
+mirrors `.UIb__label` into `aria-label`; a hand-written `aria-label` always wins.
+
+Modifiers: color, size, `g-0` `g-1`, `r-0` `r-round`, `expand` `between` `around`, `collapse`.
+
+Event: `ui-button-change` → `{ id, value }` on click. For `<a>` with a real `href` the
+event fires and navigation proceeds; `href="#"` or empty stays an in-page button.
+
+Disabled: native `disabled` on `<button>`; `aria-disabled="true" tabindex="-1"` on `<a>`.
+Programmatic: `setDisabled(el, true|false)`.
+
+`setValue(el, value, { label?, flash? })` — updates `data-value` (and `href` on `<a>`).
+`label` writes into `.UIb__label` if present, **otherwise it replaces the button's whole
+content and wipes the icons** — always give an icon button a `.UIb__label`.
+
+---
+
+## ButtonGroup (radio) — `.UIbg`
+
+Native radios styled as a button bar. Keyboard: arrows move+select (skipping disabled), Space/Enter select.
+
+```html
+<div class="UIbg primary border" id="view" role="radiogroup" aria-labelledby="view-cap">
+  <span class="UIlabel" id="view-cap">View mode</span>          <!-- optional, first child -->
+  <input type="radio" class="UIbg-input" name="view" id="v-list" value="list" checked>
+  <label class="UIbg-btn" for="v-list">List</label>
+  <input type="radio" class="UIbg-input" name="view" id="v-grid" value="grid">
+  <label class="UIbg-btn" for="v-grid">Grid</label>
+  <input type="radio" class="UIbg-input" name="view" id="v-map" value="map" disabled>
+  <label class="UIbg-btn" for="v-map">Map</label>
+</div>
+```
+
+Each `.UIbg-input` must be immediately followed by its `.UIbg-btn` label bound via
+`for` / `id`. Note the single-underscore naming here (`UIbg-input`, not `UIbg__input`).
+
+Modifiers: color, size, `g-0` (bar style) `g-1`, `r-0` `r-round`, `vertical`, `border`.
+
+Event: `ui-button-group-change` → `{ id, value }` where `value` is the checked input's
+`value`. An input with `checked` in markup fires the event on init.
+
+Disabled: `disabled` on the individual `<input>`.
+
+`setValue(el, value)` — `value` must match an input's `value` attribute.
+
+---
+
+## Switch — `.UIsw`
+
+```html
+<div class="UIsw sm primary" role="switch" tabindex="0">
+  <label class="UIsw-label" for="notify">Notifications</label>   <!-- optional -->
+  <input type="checkbox" id="notify" name="notify" checked hidden>
+  <span class="UIsw-slider"></span>
+  <span class="UIsw-slider__on">on</span>                        <!-- optional -->
+  <span class="UIsw-slider__off">off</span>                      <!-- optional -->
+</div>
+```
+
+Minimum viable body: the `<input type="checkbox" hidden>` + `<span class="UIsw-slider">`.
+Keyboard: Space/Enter toggle, left/right arrows.
+
+Modifiers: color, size, `r-0` `r-1` (round), `label-top` (caption above instead of left).
+
+Event: `ui-switch-change` → `{ id, value }` where `value` is the string `"true"` / `"false"`.
+
+Disabled: `disabled` on the inner `<input>`.
+
+`setValue(el, boolean)`.
+
+---
+
+## Select — `.UIselect`
+
+Custom dropdown with optional search. Keyboard: arrows, Enter, Escape.
+
+```html
+<div class="UIselect" id="fruit" tabindex="0" role="listbox" aria-haspopup="listbox">
+  <span class="UIlabel" id="fruit-cap">Fruit</span>              <!-- optional, first child -->
+  <span class="UIselect-selected">Pick a fruit</span>
+  <span class="UIselect-arrow">&#9662;</span>
+  <input type="hidden" name="fruit">
+  <ul class="UIselect-options" hidden>
+    <li class="UIselect-options__search" role="search">          <!-- optional -->
+      <input type="text" aria-label="Search options">
+    </li>
+    <li class="UIselect-options__items" role="presentation">
+      <ul role="group">
+        <li role="option" data-value="1">Apple</li>
+        <li role="option" data-value="2">Pear</li>
+        <li role="presentation" class="divider" aria-hidden="true"></li>
+        <li role="option" data-value="3">Plum</li>
+      </ul>
+    </li>
+  </ul>
+</div>
+```
+
+The option's payload is its `data-value`; `.divider` items are excluded from selection
+(configurable via `excludedItems`). Drop `.UIselect-options__search` for a select
+without a filter. The `<input type="hidden">` carries the value into a plain form POST.
+
+Full selector map (all overridable): `idPrefix: "UI-option-"`, `main: "UIselect"`,
+`selected: "UIselect-selected"`, `arrow: "UIselect-arrow"`, `optionsList: "UIselect-options"`,
+`search: "UIselect-options__search"`, `items: "UIselect-options__items"`,
+`flash: "UIselect--flash"`, `excludedItems: ["divider"]`.
+
+Modifiers: color, size.
+
+Event: `ui-select-change` → `{ id, value }` (the chosen option's `data-value`).
+
+Disabled: `data-disabled` on the `.UIselect`.
+
+Note: the control ships `align-self: end` so it bottom-aligns with a `.UIlabel` caption
+in a form row. Outside a form row (e.g. a flex bar) set `align-self: center` yourself.
+Nav already does this for you.
+
+---
+
+## Toast — imperative, no markup
+
+The only component with nothing to scan: no `scan()`, no `observe()`, no `setValue()`.
+
+```js
+const toast = new Toast({ position: "bottom-right", maxVisible: 5, duration: 5000 });
+
+const id = toast.show("Upload finished", { type: "success", duration: 6000 });
+toast.show("Upload verified", { id });     // same id → updates in place, restarts the timer
+
+toast.success("Saved");                    // sugar: success | danger | info | warning | primary
+toast.show("Stays until closed", { duration: false });   // sticky
+toast.dismiss(id);
+toast.clear();
+```
+
+`ToastManagerConfig`: `position` (`top-right` default, plus `top-left`, `bottom-right`,
+`bottom-left`, `top-center`, `bottom-center`), `maxVisible` (`0` = unlimited), `duration`
+(`4000`, or `false` for sticky by default), `root` (`document.body`).
+
+`ToastOptions`: `type`, `duration`, `html` (default `false` → `textContent`, XSS-safe;
+`true` parses HTML — trusted content only), `closable` (default `true`), `timestamp`
+(default `true` for sticky), `id`.
+
+One manager owns one container in one position — create a second `Toast` for a second position.
+Auto-dismiss pauses on hover/focus. Events: `ui-toast-show` / `ui-toast-dismiss` → `{ id }`.
+
+---
+
+## Nav — `.UInav`
+
+Flex bar above 576px; below it, `.UInav__panel` becomes a modal drawer (page inert,
+body scroll locked, Escape closes, Tab trapped across the whole bar).
+
+```html
+<nav class="UInav UInav--sticky UInav--auto-hide" aria-label="Main">
+  <a class="UInav__logo" href="/">◈ Acme</a>
+
+  <div class="UInav__panel">                      <!-- the row that BECOMES the drawer -->
+    <ul class="UInav__start">
+      <li><a class="UInav__link" href="/docs" aria-current="page">Docs</a></li>
+    </ul>
+    <div class="UInav__end">
+      <button class="UIb primary" type="button" data-value="signup">Sign up</button>
+    </div>
+  </div>
+
+  <div class="UInav__pinned">                     <!-- stays on the bar, drawer open or not -->
+    <div class="UIsw xsm" role="switch">…</div>
+  </div>
+
+  <button class="UInav__toggle" type="button"><span class="UInav__burger"></span></button>
+</nav>
+```
+
+**The one rule**: `.UInav__panel` *is* the drawer — it is not cloned or moved, it just
+becomes `position: fixed`. CSS cannot lift a child out of a fixed container, so anything
+that must stay reachable while the drawer is open has to live **outside** the panel, in
+`.UInav__pinned`. "Pinned" is a place in the DOM, not a class you add to an element.
+
+Slots: `__logo` (bar, always) · `__start` (left → drawer top) · `__end` (right → drawer
+bottom) · `__pinned` (bar, always) · `__toggle` (burger; hidden above the breakpoint).
+
+Manager-owned classes — never write them by hand: `UInav--open`, `UInav--hidden`.
+Author classes: `UInav--sticky`, `UInav--auto-hide` (requires `--sticky`; slides the bar
+away scrolling down, back scrolling up, 6px threshold).
+
+The backdrop element, the toggle's `aria-expanded` / `aria-controls` / `aria-label` and
+the panel's `id` are all generated — don't hand-write them.
+
+Options: `root`, `observe`, `closeOnNavigate` (default `true` — closes the drawer when a
+link inside the panel is clicked; without it a hash/SPA navigation leaves the drawer
+covering the view it just navigated to).
+
+Methods: `open(nav)` / `close(nav)` / `toggle(nav)` / `isOpen(nav)` / `scan()` /
+`destroy()` / `dispose()`. Only one drawer open at a time.
+
+Events: `ui-nav-open` / `ui-nav-close` → `{ id }`.
+
+Custom properties on `.UInav`: `--n-drawer-w` (`90%`), `--n-backdrop`, `--n-h` (`3.5rem`),
+`--n-z` (`900`), `--n-speed` (`0.25s`), `--n-gap`, `--n-pad`, `--n-50`…`--n-950`.
+The 576px breakpoint is **compile-time** (`$bp-nav`) — retuning it needs the SCSS source,
+not a custom property. Components in the slots keep their own palette; they do not
+inherit `--n-*`.
+
+---
+
+## Question tooltip — `.UIql`
+
+A CSS-only help icon that inherits the theme of whatever component it sits in. Usable
+inside any label (`.UIsp-label`, `.UIsw-label`, `.UIlabel`, a `<label>`, plain text).
+
+```html
+<span class="UIql" tabindex="0" aria-label="Help">
+  <span class="UIql__text" role="tooltip">Your hint goes here.</span>
+</span>
+```
+
+Edge modifiers: `.UIql--right` (icon near the left edge → bubble opens right),
+`.UIql--left` (icon near the right edge → opens left).
+
+Optional auto-flip helper — measures the bubble before it opens and sets the right
+modifier itself, covering `.UIql`s added later:
+
+```js
+import { initQuestionTooltips } from "@popovandrii/ui-elements";
+const teardown = initQuestionTooltips();      // or initQuestionTooltips(myDialog)
+teardown();                                    // removes the listeners
+```
+
+Retheme via `--ql-bg`, `--ql-fg`, `--ql-border`, `--ql-tip-bg`, `--ql-tip-fg`.
+
+---
+
+## Theming
+
+Six palettes, activated by `html[data-theme="light|dark|light-neon|dark-neon|light-solarized|dark-solarized"]`
+after importing the matching CSS file. Every component reads a shade ladder of custom
+properties (`--sp-*`, `--sw-*`, `--n-*`, …) derived from the global `--c-g-*` (grey) and
+`--c-p-*` (primary) scales — override those to retheme without touching the components.

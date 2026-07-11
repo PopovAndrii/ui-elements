@@ -45,6 +45,30 @@ const AUTO_HIDE_DELTA = 6;
  * trapped. The trap covers the whole `.UInav` rather than just the panel —
  * the close button and the pinned controls live on the bar, *outside* the
  * panel, and trapping them out of reach would strand the user in the drawer.
+ *
+ * ⚠️ DOM-driven: this class renders nothing — it scans for `.UInav` markup you
+ * wrote and binds it. The class names are the binding hooks, so TypeScript
+ * cannot validate them.
+ *
+ * ```html
+ * <nav class="UInav UInav--sticky" aria-label="Main">
+ *   <a class="UInav__logo" href="/">◈ Acme</a>
+ *   <div class="UInav__panel">          <!-- this element BECOMES the drawer -->
+ *     <ul class="UInav__start">
+ *       <li><a class="UInav__link" href="/docs">Docs</a></li>
+ *     </ul>
+ *     <div class="UInav__end">…</div>
+ *   </div>
+ *   <div class="UInav__pinned">…</div>  <!-- stays on the bar, drawer open or not -->
+ *   <button class="UInav__toggle" type="button"><span class="UInav__burger"></span></button>
+ * </nav>
+ * ```
+ *
+ * "Pinned" is a *place in the DOM* (outside the panel), not a class you add.
+ * `UInav--open` / `UInav--hidden` are written by the manager — never by hand.
+ * The backdrop, the toggle's aria wiring and the panel's `id` are generated.
+ *
+ * Full contract: `llms.txt` at the package root.
  */
 export class Nav {
   private selectors: SelectorMap;

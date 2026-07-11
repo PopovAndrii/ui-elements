@@ -9,6 +9,26 @@ interface InitOptions {
   observe?: boolean;
 }
 
+/**
+ * Styled button with event dispatch. Works on `<button>` and `<a>`.
+ *
+ * ⚠️ DOM-driven: this class renders nothing — it scans for `.UIb` markup you
+ * wrote and binds it. The class names are the binding hooks, so TypeScript
+ * cannot validate them. The value comes from `data-value`.
+ *
+ * ```html
+ * <button class="UIb primary collapse" id="save" data-value="save" type="button">
+ *   <span class="UIb__icon">💾</span><span class="UIb__label">Save changes</span>
+ * </button>
+ * ```
+ *
+ * The `.UIb__label` slot is optional but **required if the button has icons** —
+ * without it, `setValue(el, v, { label })` replaces the button's whole content
+ * and wipes them. Emits `ui-button-change` → `{ id, value }`.
+ *
+ * Full contract (every modifier, the narrow-screen collapse ladder, `<a>`
+ * behavior): `llms.txt` at the package root.
+ */
 export class Button {
   private selectors: SelectorMap;
   private buttons: NodeListOf<HTMLElement> | null = null;

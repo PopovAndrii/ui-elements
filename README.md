@@ -1,3 +1,9 @@
+> **AI agents / LLMs — read [`llms.txt`](./llms.txt) before writing any markup for this library.**
+> It is DOM-driven: the CSS class names *are* the JS binding hooks, and a malformed
+> skeleton binds nothing — silently, with no error and no type error. `llms.txt` is the
+> complete markup contract (required children and their order, every `data-*`, modifiers,
+> events) for all seven components, in one file.
+
 # @popovandrii/ui-elements
 
 Lightweight TypeScript UI component library — **SpinBox**, **Select** (with search),

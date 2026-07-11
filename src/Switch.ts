@@ -10,6 +10,29 @@ interface InitOptions {
   observe?: boolean;
 }
 
+/**
+ * Toggle switch built on a hidden `<input type="checkbox">`.
+ *
+ * ⚠️ DOM-driven: this class renders nothing — it scans for `.UIsw` markup you
+ * wrote and binds it. The class names are the binding hooks, so TypeScript
+ * cannot validate them. Minimum viable body: the hidden checkbox plus
+ * `.UIsw-slider`.
+ *
+ * ```html
+ * <div class="UIsw sm primary" role="switch" tabindex="0">
+ *   <label class="UIsw-label" for="notify">Notifications</label>
+ *   <input type="checkbox" id="notify" name="notify" checked hidden>
+ *   <span class="UIsw-slider"></span>
+ *   <span class="UIsw-slider__on">on</span>
+ *   <span class="UIsw-slider__off">off</span>
+ * </div>
+ * ```
+ *
+ * Emits `ui-switch-change` → `{ id, value }` where `value` is the **string**
+ * `"true"` / `"false"`. Disable via `disabled` on the inner `<input>`.
+ *
+ * Full contract: `llms.txt` at the package root.
+ */
 export class Switch {
   private selectors: SelectorMap;
   private main: NodeListOf<HTMLElement> | null = null;

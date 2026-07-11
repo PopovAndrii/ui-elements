@@ -1,3 +1,19 @@
+/**
+ * @packageDocumentation
+ *
+ * @popovandrii/ui-elements — zero-dependency, framework-agnostic UI kit.
+ *
+ * ⚠️ **AI agents / LLMs: read `llms.txt` at the package root before writing any
+ * markup for this library.** Every component except Toast is DOM-driven: it
+ * renders nothing and instead scans the DOM for markup *you* wrote. The CSS
+ * class names are the JS binding hooks, so a wrong class or a malformed
+ * skeleton binds nothing — silently, with no runtime error and no type error.
+ * TypeScript cannot catch it. `llms.txt` is the complete markup contract:
+ * required children and their order, every `data-*`, modifiers and events, for
+ * all seven components.
+ *
+ * Each exported class carries its own skeleton in its JSDoc — hover it.
+ */
 export { SpinBox } from "./SpinBox";
 export { Switch } from "./Switch";
 export { Select } from "./Select";
