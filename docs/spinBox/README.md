@@ -39,6 +39,27 @@ The optional third argument `options`:
 - **Border radius:** `r-0`, `r-round`
 - **Layout:** `expand`
 
+#### Expand — fluid width
+
+By default a spin box has a fixed track (`13rem`, or `6` / `10` / `16rem` for
+`xsm` / `sm` / `lg`) and never shrinks in a flex row. Add `expand` and it drops
+the fixed width and follows its parent instead. The **+ / − buttons keep their
+square size**, so all the extra width goes to the input in the middle:
+
+```html
+<!-- fills the parent, whatever its width -->
+<div class="UIsp primary expand" data-min="0" data-max="100"
+     role="spinbutton" tabindex="0" aria-label="Amount">
+  <button class="UIsp__btn" type="button" aria-label="Decrease value">−</button>
+  <input class="UIsp__input" id="amount" type="text" value="0" inputmode="decimal">
+  <button class="UIsp__btn" type="button" aria-label="Increase value">+</button>
+</div>
+```
+
+It combines with the size modifiers — `lg expand` keeps the large height and
+button size, only the width becomes fluid. Inside a flex row, pair it with
+`flex: 1` on the element so it takes the leftover space rather than the full row.
+
 #### HTML Attributes
 
 | Attribute | Description |

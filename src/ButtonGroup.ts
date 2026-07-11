@@ -11,6 +11,31 @@ interface InitOptions {
   observe?: boolean;
 }
 
+/**
+ * Native radio inputs styled as a button bar (ARIA radio pattern, arrow-key
+ * navigation).
+ *
+ * ⚠️ DOM-driven: this class renders nothing — it scans for `.UIbg` markup you
+ * wrote and binds it. The class names are the binding hooks, so TypeScript
+ * cannot validate them. Note the **single** underscore here (`UIbg-input`,
+ * `UIbg-btn`) — unlike SpinBox's `UIsp__input`. Each input must be followed by
+ * its label, paired via `for` / `id`.
+ *
+ * ```html
+ * <div class="UIbg primary border" id="view" role="radiogroup">
+ *   <span class="UIlabel">View mode</span>
+ *   <input type="radio" class="UIbg-input" name="view" id="v-list" value="list" checked>
+ *   <label class="UIbg-btn" for="v-list">List</label>
+ *   <input type="radio" class="UIbg-input" name="view" id="v-grid" value="grid">
+ *   <label class="UIbg-btn" for="v-grid">Grid</label>
+ * </div>
+ * ```
+ *
+ * Emits `ui-button-group-change` → `{ id, value }` (the checked input's
+ * `value`; a `checked` item fires it on init).
+ *
+ * Full contract: `llms.txt` at the package root.
+ */
 export class ButtonGroup {
   private selectors: SelectorMap;
   private main: NodeListOf<HTMLElement> | null = null;

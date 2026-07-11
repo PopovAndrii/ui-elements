@@ -14,6 +14,7 @@ import { Switch } from "../src/Switch.ts";
 import { Select } from "../src/Select.ts";
 import { Toast } from "../src/Toast.ts";
 import type { ToastPosition } from "../src/Toast.ts";
+import { Nav } from "../src/Nav.ts";
 
 import { initQuestionTooltips } from "../src/questionLabel.ts";
 
@@ -310,6 +311,82 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 });
 
+// Nav owns markup that is already in index.html (it is the page's own header),
+// so it needs no include() — just a scan.
 document.addEventListener("DOMContentLoaded", () => {
+  const nav = new Nav();
+  const bar = document.querySelector<HTMLElement>("#site-nav");
+  const log = document.querySelector<HTMLElement>("#nav-log");
+  if (!bar || !log) return;
+
+  const write = (line: string) => {
+    log.textContent = `${line}\n${log.textContent}`;
+  };
+
+  // The Switch and the Select that live on the bar get their own instances,
+  // scoped with `root` to the nav: the demos further down the page destroy and
+  // re-init theirs on a button, and a document-wide scan would take these with
+  // them.
+  new Switch({}, false, { root: bar });
+  new Select({}, false, { root: bar });
+  new SpinBox({}, false, { root: bar });
+  new ButtonGroup({}, false, { root: bar });
+
+  bar.addEventListener("ui-spinbox-change", (e) => {
+    write(`qty: ${(e as CustomEvent<{ value: string }>).detail.value}`);
+  });
+  bar.addEventListener("ui-button-group-change", (e) => {
+    write(`view: ${(e as CustomEvent<{ value: string }>).detail.value}`);
+  });
+
+  // The theme toggle is pinned outside the panel precisely so it keeps working
+  // while the drawer is open — this is that promise being kept.
+  bar.querySelector("#nav-theme")?.addEventListener("ui-switch-change", (e) => {
+    const on = (e as CustomEvent<{ value: string }>).detail.value === "true";
+    const theme = on ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+    allH1.forEach((h) => (h.innerHTML = theme));
+    write(`theme: ${theme}`);
+  });
+
+  bar.querySelector("#nav-lang")?.addEventListener("ui-select-change", (e) => {
+    write(`lang: ${(e as CustomEvent<{ value: string }>).detail.value}`);
+  });
+
+  bar.addEventListener("ui-nav-open", () => write("ui-nav-open"));
+  bar.addEventListener("ui-nav-close", () => write("ui-nav-close"));
+
+  document.querySelector("#nav-open")?.addEventListener("click", () => {
+    nav.open(bar);
+  });
+  document.querySelector("#nav-close")?.addEventListener("click", () => {
+    nav.close(bar);
+  });
+  document.querySelector("#nav-sticky")?.addEventListener("click", () => {
+    const sticky = bar.classList.toggle("UInav--sticky");
+    write(`sticky: ${sticky}`);
+  });
+  document.querySelector("#nav-autohide")?.addEventListener("click", () => {
+    // Auto-hide is a sticky bar getting out of the way — on a bar that scrolls
+    // off anyway it would hide nothing, so turn sticky back on with it.
+    const auto = bar.classList.toggle("UInav--auto-hide");
+    if (auto) bar.classList.add("UInav--sticky");
+    write(`auto-hide: ${auto}`);
+  });
+
+  // Both knobs are plain custom properties on the bar — no API, no re-init.
+  document.querySelector("#nav-width")?.addEventListener("change", (e) => {
+    bar.style.setProperty(
+      "--n-drawer-w",
+      (e.target as HTMLSelectElement).value,
+    );
+  });
+  document.querySelector("#nav-backdrop")?.addEventListener("change", (e) => {
+    bar.style.setProperty(
+      "--n-backdrop",
+      (e.target as HTMLSelectElement).value,
+    );
+  });
+
   initRescanDemo();
 });

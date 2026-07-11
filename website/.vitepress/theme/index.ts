@@ -26,6 +26,13 @@ import SelectDemo from './components/SelectDemo.vue'
 import ToastDemo from './components/ToastDemo.vue'
 import QuestionLabelDemo from './components/QuestionLabelDemo.vue'
 
+// Nav comes in two halves: `NavFrame` is the bar itself and is rendered on its own
+// route (`/demos/nav`), `NavDemo` embeds that route in an iframe on the docs page.
+// The drawer is modal and `position: fixed` — an iframe is what gives it a viewport
+// of its own instead of letting it seize the docs page.
+import NavDemo from './components/NavDemo.vue'
+import NavFrame from './components/NavFrame.vue'
+
 export default {
   extends: DefaultTheme,
   enhanceApp({ app }) {
@@ -37,5 +44,7 @@ export default {
     app.component('SelectDemo', SelectDemo)
     app.component('ToastDemo', ToastDemo)
     app.component('QuestionLabelDemo', QuestionLabelDemo)
+    app.component('NavDemo', NavDemo)
+    app.component('NavFrame', NavFrame)
   },
 } satisfies Theme

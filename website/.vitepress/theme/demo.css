@@ -72,3 +72,37 @@
 .vp-doc .ui-demo li {
   margin: 0;
 }
+
+/*
+ * Hero screenshot. The default theme expects a logo: a 320px square box with the
+ * image absolutely centred inside it (top/left 50% + translate(-50%,-50%)) and a
+ * blurred blob behind. A wide screenshot needs the opposite — so take the image
+ * out of absolute flow and let it size the box itself. Leaving it absolute while
+ * dropping the box's fixed height collapses the box to zero, and the image
+ * centres on nothing: it rides up over the nav bar.
+ */
+.VPHero .image-container {
+  position: relative;
+  width: 100%;
+  height: auto;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 0;
+  transform: none; /* the theme nudges the square by -32px on desktop */
+}
+.VPHero .VPImage.image-src {
+  position: static; /* the fix: back in flow, so it gives the box its height */
+  transform: none;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  max-height: none;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgb(0 0 0 / 25%);
+}
+.VPHero .image {
+  margin: 0; /* the theme's negative margins are sized for the 320px square */
+}
+.VPHero .image-bg {
+  display: none; /* the blurred blob behind a logo — noise behind a screenshot */
+}

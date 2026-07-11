@@ -12,3 +12,18 @@
     @content;
   }
 }
+
+// Escape hatch for the compact state: styles that apply *only below* a
+// breakpoint and add nothing above it.
+//
+// This is deliberately not written mobile-first. A collapse rule ("drop the
+// label, go square") is an exception below a threshold, not a base that gets
+// enhanced — expressing it as base + `up()` override would mean re-stating the
+// normal padding/height above the breakpoint, and that re-statement would then
+// fight the `xsm`/`sm`/`lg` modifiers it happens to outrank. Emitting nothing
+// above the breakpoint keeps every existing modifier working untouched.
+@mixin down($bp) {
+  @media (max-width: #{$bp - 0.02px}) {
+    @content;
+  }
+}

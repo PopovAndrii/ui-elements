@@ -1,0 +1,364 @@
+@use "./var" as *;
+@use "./breakpoints" as *;
+
+// UInav — a navigation bar that turns into a burger-driven drawer below
+// `$bp-nav`.
+//
+// The panel is never duplicated: `.UInav__panel` *is* the drawer. Below the
+// breakpoint it is a fixed off-canvas column; above it, an ordinary flex row
+// inside the bar. Nothing is cloned and no node is ever moved, so listeners,
+// focus and the state of any component living in the bar survive a resize.
+//
+// The consequence is structural: CSS cannot lift a child out of a fixed
+// container, so anything that must stay on the bar at every width has to live
+// *outside* the panel — that is what `.UInav__pinned` is. "Pinned" is a place
+// in the DOM, not a class you sprinkle on.
+//
+//   <nav class="UInav UInav--sticky">
+//     <a class="UInav__logo" href="/">…</a>
+//     <div class="UInav__panel">          <!-- row on desktop, drawer on mobile -->
+//       <ul class="UInav__start">…</ul>   <!-- left of the bar / top of the drawer -->
+//       <div class="UInav__end">…</div>   <!-- right of the bar / bottom of the drawer -->
+//     </div>
+//     <div class="UInav__pinned">…</div>  <!-- always on the bar -->
+//     <button class="UInav__toggle"><span class="UInav__burger"></span></button>
+//   </nav>
+//
+// The bar stays visible and interactive while the drawer is open — that is the
+// whole point of `__pinned` — so the drawer hangs below the bar and the
+// backdrop starts there too. `--n-top` is written by `Nav.ts` at open time from
+// the bar's real viewport position, which is what makes this correct for a
+// sticky bar and a static one alike.
+
+.UInav {
+  --n-50: #{$c-g-50};
+  --n-100: #{$c-g-100};
+  --n-300: #{$c-g-300};
+  --n-500: #{$c-g-500};
+  --n-700: #{$c-g-700};
+  --n-950: #{$c-g-950};
+
+  // Read by Nav.ts (getComputedStyle) so the JS breakpoint and the media
+  // queries below can never drift apart.
+  --n-bp: #{$bp-nav};
+
+  --n-h: 3.5rem; // bar height — also the drawer's default top edge
+  --n-z: 900; // above the page, below Toast's 9999
+  --n-drawer-w: 90%;
+  --n-backdrop: rgb(0 0 0 / 45%);
+  --n-gap: 0.5rem;
+  --n-pad: 0.75rem;
+  --n-speed: 0.25s;
+
+  position: relative;
+  z-index: var(--n-z);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--n-gap);
+  min-height: var(--n-h);
+  padding-inline: var(--n-pad);
+  background-color: var(--n-100);
+  border-bottom: 1px solid var(--n-500);
+  color: var(--n-950);
+
+  &--sticky {
+    position: sticky;
+    top: 0;
+  }
+
+  // `--auto-hide` layers on top of `--sticky`: the bar is still stuck to the top
+  // and still in flow, it just slides its own height out of view while the
+  // reader is going down the page. `Nav.ts` owns the `--hidden` class; the bar
+  // pays nothing for the promise until it is actually moving.
+  &--auto-hide {
+    transition: transform var(--n-speed) ease;
+  }
+
+  &--hidden {
+    transform: translateY(-100%);
+  }
+
+  &__logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    color: inherit;
+    text-decoration: none;
+    font-size: $font-size-base + 0.1;
+    font-weight: 600;
+
+    img,
+    svg {
+      display: block;
+      width: auto;
+      max-height: calc(var(--n-h) - 1.5rem);
+    }
+  }
+
+  // The drawer, and the row it becomes above the breakpoint. `visibility` (not
+  // just `transform`) is what takes the closed drawer out of the tab order and
+  // the accessibility tree; it is transitioned so the slide-out still plays.
+  &__panel {
+    position: fixed;
+    inset-block-start: var(--n-top, var(--n-h));
+    inset-inline-start: 0;
+    z-index: 1; // over the backdrop, which sits at 0
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--n-gap);
+    width: var(--n-drawer-w);
+    max-width: 100%;
+
+    // Height, not `inset-block-end: 0`: a fixed box is laid out against the
+    // *large* viewport, the one that assumes the mobile URL bar is gone. Pinned
+    // to that bottom, the drawer's last row ends up underneath the bar that is
+    // actually on screen — the clipped-button bug. `dvh` is the viewport as it
+    // is right now, so the drawer ends where the user can still see it.
+    height: calc(100dvh - var(--n-top, var(--n-h)));
+
+    padding: var(--n-pad);
+    // The home indicator / gesture bar eats the last few pixels on notched
+    // phones; `max()` keeps the normal padding everywhere else.
+    padding-block-end: max(var(--n-pad), env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain; // a scroll to the drawer's end must not chain to the page
+    background-color: var(--n-100);
+    border-inline-end: 1px solid var(--n-500);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform var(--n-speed) ease,
+      visibility var(--n-speed);
+  }
+
+  [dir="rtl"] &__panel {
+    transform: translateX(100%);
+  }
+
+  &--open &__panel {
+    transform: none;
+    visibility: visible;
+  }
+
+  // Covers everything below the bar — the ~10% strip left over next to the
+  // drawer is the part you actually see, and clicking it closes. It stops at
+  // the bar on purpose: the bar keeps working while the drawer is open.
+  &__backdrop {
+    position: fixed;
+    inset-block-start: var(--n-top, var(--n-h));
+    inset-block-end: 0;
+    inset-inline: 0;
+    z-index: 0;
+    background-color: var(--n-backdrop);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--n-speed) ease,
+      visibility var(--n-speed);
+  }
+
+  &--open &__backdrop {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  // Slots. Column in the drawer, row on the bar; `__end` is pushed to the far
+  // side either way — bottom of the drawer, right of the bar.
+  &__start,
+  &__end {
+    display: flex;
+    flex-direction: column;
+    gap: var(--n-gap);
+    align-items: stretch;
+    margin: 0;
+    padding: 0;
+    list-style: none; // the slots are usually <ul>
+  }
+
+  &__end {
+    margin-block-start: auto;
+  }
+
+  // Select and SpinBox ship `align-self: end`: that is what bottom-aligns them
+  // with a `.UIlabel` caption in a form row. A nav slot is not a form row, so
+  // they go back on the centreline the bar aligns everything else to.
+  &__panel .UIselect,
+  &__panel .UIsp {
+    align-self: center;
+  }
+
+  &__pinned {
+    display: flex;
+    align-items: center;
+    gap: var(--n-gap);
+    flex-shrink: 0;
+    margin-inline-start: auto; // hug the toggle on the bar
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: $h-base;
+    padding-inline: 0.75rem;
+    border-radius: $border-radius;
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--n-300);
+    }
+
+    // `aria-current` is the accessible way to say "you are here", so the styling
+    // hangs off it rather than a hand-maintained `.active` class.
+    &[aria-current] {
+      background-color: var(--n-300);
+      font-weight: 600;
+    }
+  }
+
+  &__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: $h-base;
+    height: $h-base;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: $border-radius;
+    background-color: transparent;
+    color: inherit;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--n-300);
+      border-color: var(--n-500);
+    }
+  }
+
+  // Burger → cross, drawn from one span so the markup stays a single element.
+  &__burger {
+    position: relative;
+
+    &,
+    &::before,
+    &::after {
+      display: block;
+      width: 1.25rem;
+      height: 2px;
+      border-radius: 2px;
+      background-color: currentcolor;
+      transition:
+        transform var(--n-speed) ease,
+        background-color var(--n-speed) ease;
+    }
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+    }
+
+    &::before {
+      top: -0.375rem;
+    }
+
+    &::after {
+      top: 0.375rem;
+    }
+  }
+
+  &--open &__burger {
+    background-color: transparent; // the middle bar vanishes; the other two cross
+
+    &::before {
+      transform: translateY(0.375rem) rotate(45deg);
+    }
+
+    &::after {
+      transform: translateY(-0.375rem) rotate(-45deg);
+    }
+  }
+}
+
+// Only in the drawer: a row there is the full width of the panel, while Select
+// and SpinBox carry a stand-alone 12–13rem. This is a `down()` for the same
+// reason `.UIb.collapse` is one — above the breakpoint the control's own width
+// is right, and re-stating it there would mean hard-coding a number that belongs
+// to the component (and outranking its own `sm`/`lg` modifiers while doing it).
+@include down($bp-nav) {
+  .UInav__panel {
+    .UIselect,
+    .UIsp {
+      width: 100%;
+    }
+  }
+}
+
+// Above the breakpoint the drawer un-becomes a drawer: no burger, no backdrop,
+// no scrim — just a row. Everything the mobile base set is undone explicitly,
+// because the base *is* the drawer here (see `_breakpoints.scss` on why this
+// library writes mobile-first).
+@include up($bp-nav) {
+  .UInav {
+    &__toggle,
+    &__backdrop {
+      display: none;
+    }
+
+    &__panel {
+      position: static;
+      z-index: auto;
+      flex: 1 1 auto;
+      flex-direction: row;
+      align-items: center;
+      width: auto;
+      max-width: none;
+      height: auto;
+      padding: 0;
+      overflow: visible;
+      background: none;
+      border: 0;
+      transform: none;
+      visibility: visible;
+      transition: none;
+    }
+
+    &__start,
+    &__end {
+      flex-direction: row;
+      align-items: center;
+    }
+
+
+    &__end {
+      margin-block-start: 0;
+      margin-inline-start: auto;
+    }
+
+    &__pinned {
+      margin-inline-start: 0; // the panel's `__end` already ate the free space
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .UInav--auto-hide,
+  .UInav__panel,
+  .UInav__backdrop,
+  .UInav__burger,
+  .UInav__burger::before,
+  .UInav__burger::after,
+  .UInav__link {
+    transition: none;
+  }
+}

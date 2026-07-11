@@ -18,6 +18,41 @@ interface InitOptions {
   observe?: boolean;
 }
 
+/**
+ * Custom dropdown with optional search filtering and keyboard navigation.
+ *
+ * ⚠️ DOM-driven: this class renders nothing — it scans for `.UIselect` markup
+ * you wrote and binds it. The class names are the binding hooks, so TypeScript
+ * cannot validate them. An option's payload is its `data-value`; the hidden
+ * `<input>` carries the selection into a plain form POST.
+ *
+ * ```html
+ * <div class="UIselect" id="fruit" tabindex="0" role="listbox" aria-haspopup="listbox">
+ *   <span class="UIselect-selected">Pick a fruit</span>
+ *   <span class="UIselect-arrow">&#9662;</span>
+ *   <input type="hidden" name="fruit">
+ *   <ul class="UIselect-options" hidden>
+ *     <li class="UIselect-options__search" role="search">
+ *       <input type="text" aria-label="Search options">
+ *     </li>
+ *     <li class="UIselect-options__items" role="presentation">
+ *       <ul role="group">
+ *         <li role="option" data-value="1">Apple</li>
+ *         <li role="option" data-value="2">Pear</li>
+ *       </ul>
+ *     </li>
+ *   </ul>
+ * </div>
+ * ```
+ *
+ * Drop `.UIselect-options__search` for a select without a filter. Emits
+ * `ui-select-change` → `{ id, value }`. Disable via `data-disabled`.
+ *
+ * The control ships `align-self: end` so it bottom-aligns under a `.UIlabel`
+ * caption in a form row; outside a form row, centre it yourself.
+ *
+ * Full contract (full selector map, modifiers): `llms.txt` at the package root.
+ */
 export class Select {
   private selectors: SelectorMap;
   private main: NodeListOf<HTMLElement> | null = null;

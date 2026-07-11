@@ -180,6 +180,29 @@ onBeforeUnmount(() => {
 
     <hr class="sb-sep" />
 
+    <p class="sb-caption">
+      Width — <code>expand</code> drops the fixed track and fills the parent. The + / − buttons keep
+      their square size, so the input in the middle takes all the extra width:
+    </p>
+    <div class="sb-expand-box" style="max-width: 18rem">
+      <div class="UIsp primary expand" data-min="0" data-max="20" role="spinbutton" tabindex="0" aria-label="expand in a narrow parent">
+        <div class="UIsp-label">parent 18rem</div>
+        <button class="UIsp__btn" type="button" aria-label="Decrease"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg></button>
+        <input class="UIsp__input" id="sp-e1" type="text" value="3" aria-label="Current value" inputmode="decimal" />
+        <button class="UIsp__btn" type="button" aria-label="Increase"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg></button>
+      </div>
+    </div>
+    <div class="sb-expand-box">
+      <div class="UIsp lg success expand" data-decimals="2" data-min="0" data-max="100" role="spinbutton" tabindex="0" aria-label="lg expand">
+        <div class="UIsp-label">full-width parent — <code>lg expand</code> keeps the large height</div>
+        <button class="UIsp__btn" type="button" aria-label="Decrease"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 7h14v2H1" /></svg></button>
+        <input class="UIsp__input" id="sp-e2" type="text" value="12.50" aria-label="Current value" inputmode="decimal" />
+        <button class="UIsp__btn" type="button" aria-label="Increase"><svg width="0.8em" height="0.8em" fill="currentColor" viewBox="0 0 16 16"><path d="M9 1v6h6v2H9v6H7V9H1V7h6V1" /></svg></button>
+      </div>
+    </div>
+
+    <hr class="sb-sep" />
+
     <p class="sb-caption">Disabled — <code>data-disabled</code> in markup, rendered inert:</p>
     <div class="sb-row">
       <!-- Static disabled -->
@@ -252,6 +275,15 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   gap: 1.5rem;
   align-items: center;
+}
+/* Dashed parent so it is visible that the spin box is tracking the box, not a width of its own. */
+.sb-expand-box {
+  padding: 0.75rem;
+  border: 1px dashed var(--c-g-300);
+  border-radius: 8px;
+}
+.sb-expand-box + .sb-expand-box {
+  margin-top: 1rem;
 }
 .sb-readout {
   margin: 1rem 0 0;

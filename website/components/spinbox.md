@@ -43,6 +43,44 @@ The smallest working SpinBox — no color, no bounds, no label:
 </div>
 ```
 
+## Width — `expand`
+
+A SpinBox has a fixed track by default: `13rem`, or `6rem` / `10rem` / `16rem`
+for `xsm` / `sm` / `lg`. It also refuses to shrink inside a flex row, so the
+input never collapses.
+
+Add `expand` and it gives that up: the control fills its parent instead. The
+**+ / − buttons keep their square size** — they sit in `min-content` grid
+columns — so every extra pixel goes to the input in the middle.
+
+```html
+<!-- as wide as the parent, whatever that is -->
+<div class="UIsp primary expand" data-min="0" data-max="100"
+     role="spinbutton" tabindex="0" aria-label="Amount">
+  <button class="UIsp__btn" type="button" aria-label="Decrease">−</button>
+  <input class="UIsp__input" id="amount" type="text" value="0"
+         aria-label="Current value" inputmode="decimal" />
+  <button class="UIsp__btn" type="button" aria-label="Increase">+</button>
+</div>
+```
+
+It stacks with the size modifiers — `lg expand` keeps the large height and
+buttons, only the width becomes fluid:
+
+```html
+<div class="UIsp lg expand" …>…</div>
+```
+
+Inside a flex row, add `flex: 1` to the element so it takes the leftover space
+rather than the full width of the row:
+
+```html
+<div style="display: flex; gap: 1rem">
+  <div class="UIsp expand" style="flex: 1" …>…</div>
+  <div class="UIsp" …>…</div> <!-- stays at its fixed 13rem -->
+</div>
+```
+
 ## Options (`data-*`)
 
 | Attribute        | Meaning                                                       |
