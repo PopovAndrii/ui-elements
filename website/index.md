@@ -6,6 +6,9 @@ hero:
   name: '@popovandrii/ui-elements'
   text: 'Lightweight TypeScript UI components'
   tagline: Zero dependencies · accessible (ARIA) · themeable via CSS custom properties
+  image:
+    src: /ui-preview.png
+    alt: SpinBox, Switch and Select in six themes
   actions:
     - theme: brand
       text: Get Started
@@ -45,7 +48,3 @@ new SpinBox() // scans the page and wires every .UIsp up
 - 📦 **npm:** [@popovandrii/ui-elements](https://www.npmjs.com/package/@popovandrii/ui-elements)
 - 🦊 **Source:** [gitlab.com/AndreyPopov/ui-elements](https://gitlab.com/AndreyPopov/ui-elements)
 - 📄 **License:** MIT
-
-## Preview
-
-<img :src="'/ui-preview.png'" alt="@popovandrii/ui-elements components" style="border-radius: 12px; max-width: 100%;" />
