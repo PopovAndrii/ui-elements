@@ -100,7 +100,13 @@
     padding: 0;
     border-radius: $border-radius;
     position: absolute;
-    width: inherit;
+
+    // The host is the containing block (it is `position: relative`), so 100% is
+    // its width whatever gave it that width. `inherit` used to stand in here,
+    // but it copies the *computed* value — it only ever matched while the host
+    // carried an explicit length, and silently shrank the list to its content
+    // the moment a layout sized the host with `auto` (a nav bar, a flex row).
+    width: 100%;
     background-color: var(--sl-100);
     color: var(--sl-950);
     z-index: 2;
