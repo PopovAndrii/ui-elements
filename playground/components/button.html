@@ -78,4 +78,50 @@
     <a class="UIb g-1 danger" href="#" data-value="" role="button" tabindex="0" aria-disabled="true">Link disabled</a>
 
   </div>
+
+  <br>
+  <hr>
+  <h3>Compactness — narrow the window below 480px</h3>
+  <p style="max-width:40rem;">
+    Row 1 is a plain long button: it shrinks and the label ellipsizes, but the icons keep their
+    size — they never scale to make room for text. Row 2 opts into the last step of the ladder.
+  </p>
+
+  <!-- Deliberately narrow, so the ladder is visible without resizing the window. -->
+  <div style="display:flex; gap:1rem; width:min(100%, 22rem); border:1px dashed #999; padding:.5rem;">
+
+    <button id="b1" class="UIb primary" type="button" data-value="save">
+      <span class="UIb__icon">💾</span><span class="UIb__label">Save all changes to disk</span>
+    </button>
+    <button id="b1" class="UIb" type="button" data-value="cancel">
+      <span class="UIb__label">Cancel</span>
+    </button>
+
+  </div>
+
+  <br>
+
+  <div style="display:flex; gap:1rem;">
+
+    <!-- Step 4 sugar: one icon + label → square icon button under 480px. -->
+    <button id="b1" class="UIb success collapse" type="button" data-value="save">
+      <span class="UIb__icon">💾</span><span class="UIb__label">Save changes</span>
+    </button>
+
+    <!-- Two icons: `collapse` cannot guess which one carries the meaning, so the
+         markup says so. The label and the trailing chevron go; the leading icon stays. -->
+    <button id="b1" class="UIb info g-1" type="button" data-value="export">
+      <span class="UIb__icon">⬆</span>
+      <span class="UIb__label ui-mobile-hide">Export report</span>
+      <span class="UIb__icon ui-mobile-hide">▾</span>
+    </button>
+
+    <!-- Edge icons with `between`: the label goes, both icons stay. -->
+    <button id="b1" class="UIb warning between" type="button" data-value="next" style="width:14rem;">
+      <span class="UIb__icon">←</span>
+      <span class="UIb__label ui-mobile-hide">Next step</span>
+      <span class="UIb__icon">→</span>
+    </button>
+
+  </div>
 </div>

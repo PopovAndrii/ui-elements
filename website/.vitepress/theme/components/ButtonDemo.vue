@@ -52,6 +52,38 @@ onBeforeUnmount(() => {
       <button class="UIb r-round" id="b-h3" data-value="r-round" type="button">r-round</button>
     </div>
 
+    <p class="ui-demo__caption">
+      Compactness — the label ellipsizes, the icon never scales
+    </p>
+    <!-- Deliberately narrow: steps 1–3 of the ladder are plain flex behavior, so
+         they are visible here at any window width. -->
+    <div class="ui-demo__row" style="max-width: 20rem; border: 1px dashed var(--vp-c-divider); padding: 0.5rem;">
+      <button class="UIb primary" id="b-k1" data-value="save" type="button">
+        <span class="UIb__icon">💾</span><span class="UIb__label">Save all changes to disk</span>
+      </button>
+      <button class="UIb" id="b-k2" data-value="cancel" type="button">
+        <span class="UIb__label">Cancel</span>
+      </button>
+    </div>
+
+    <p class="ui-demo__caption">
+      Step 4 — <strong>narrow the browser window below 480px</strong> to see these collapse
+      (it keys off the viewport, so a narrow container will not trigger it)
+    </p>
+    <div class="ui-demo__row">
+      <!-- One icon + label: `collapse` squares the button for you. -->
+      <button class="UIb success collapse" id="b-k3" data-value="save" type="button">
+        <span class="UIb__icon">💾</span><span class="UIb__label">Save changes</span>
+      </button>
+
+      <!-- Two icons: the markup says what survives. -->
+      <button class="UIb info g-1" id="b-k4" data-value="export" type="button">
+        <span class="UIb__icon">⬆</span>
+        <span class="UIb__label ui-mobile-hide">Export report</span>
+        <span class="UIb__icon ui-mobile-hide">▾</span>
+      </button>
+    </div>
+
     <p class="ui-demo__readout">
       Last <code>ui-button-change</code>: <strong>{{ last }}</strong>
     </p>

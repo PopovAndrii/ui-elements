@@ -85,6 +85,42 @@ Without it, mobile browsers render at a ~980px layout width and scale the page d
 everything looks tiny — most noticeably in portrait. The most common "still looks wrong on
 mobile after updating" cause is a missing viewport tag.
 
+### Compactness on narrow screens
+
+Controls have a fixed height, so content that wraps to a second line is clipped. Instead of
+leaving that to chance, Button defines **what gives way, in order**, when it runs out of
+room — a long label with an icon beside it stops being a special case you patch per element:
+
+1. **Icons never give way** — they keep their box instead of scaling down to fit the text.
+2. **Padding and gap** shrink first.
+3. **The label ellipsizes** — it is the only part allowed to shrink, and it never wraps.
+4. **The label disappears** — opt-in, below `480px`.
+
+Steps 1–3 are automatic. Step 4 needs the text in its own element (a bare text node cannot
+be hidden by CSS), and a choice about what survives:
+
+```html
+<!-- one icon + label → `collapse` squares the button below 480px -->
+<button class="UIb primary collapse" data-value="save" type="button">
+  <span class="UIb__icon">💾</span><span class="UIb__label">Save all changes</span>
+</button>
+
+<!-- two icons → the library can't guess which one carries the meaning, so the markup says -->
+<button class="UIb info g-1" data-value="export" type="button">
+  <span class="UIb__icon">⬆</span>
+  <span class="UIb__label ui-mobile-hide">Export report</span>
+  <span class="UIb__icon ui-mobile-hide">▾</span>
+</button>
+```
+
+`ui-mobile-hide` is a global utility (like `ui-no-ripple`): it hides any element below
+`480px` and works outside a button too. Hiding a label removes it from the accessibility
+tree, so `Button.scan()` mirrors `.UIb__label` into `aria-label` — a hand-written
+`aria-label` always wins. Full rules: [Button](docs/button/README.md).
+
+There is a single breakpoint on purpose. Splitting HD from 4K buys nothing; the problems
+all live around `400px`.
+
 ### Debug mode
 
 Pass `true` as the second constructor argument to log selector/value warnings:
@@ -171,6 +207,7 @@ exact list it supports):
 - **Border radius:** `r-0`, `r-1` / `r-round`
 - **Gap:** `g-0`, `g-1`
 - **Layout:** `expand`, `between`, `around`, `vertical`, `border`
+- **Compactness:** `collapse`, `ui-mobile-hide` (see [above](#compactness-on-narrow-screens))
 
 ## Custom class names
 
@@ -245,7 +282,9 @@ document.addEventListener("ui-select-change", (e) => {
 Every component shares one signature: `setValue(el, value, options?)`, where `el`
 is the component's root element and `options` is `{ silent?, flash? }` — `silent: true`
 suppresses the change event, `flash: false` skips the flash animation (both default off /
-on respectively). Button additionally accepts `{ label }`.
+on respectively). Button additionally accepts `{ label }`, which is written into the
+`.UIb__label` slot when the markup has one — so icons around it survive. Without that slot
+it replaces the button's whole content, so **a button with icons needs a `.UIb__label`**.
 
 ```js
 const sp = new SpinBox();

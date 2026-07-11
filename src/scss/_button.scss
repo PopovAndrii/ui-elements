@@ -1,4 +1,5 @@
 @use "./var" as *;
+@use "./breakpoints" as *;
 
 .UIb {
   --b-50: #{$c-g-50};
@@ -8,15 +9,31 @@
   --b-700: #{$c-g-700};
   --b-950: #{$c-g-950};
 
+  // Single source for the button box: its height, and the floor it may shrink
+  // to. The size modifiers below re-point it, and `.collapse` reuses it as the
+  // width of the square icon-only form.
+  --b-h: #{$h-base};
+
   gap: 0.5rem;
 
   position: relative;
   overflow: hidden;
   cursor: pointer;
-  height: $h-base;
+  height: var(--b-h);
   padding: 0.125rem 0.75rem;
   display: flex;
-  flex-shrink: 0; // a control must not be squeezed below its size in a flex row
+
+  // The compactness ladder — what gives way, in order, when the button runs out
+  // of room. The button may shrink, but never past a square: an icon always
+  // fits. (Replaces `flex-shrink: 0`, which kept the same promise by refusing
+  // to shrink at all — and so had nothing to give but overflow.)
+  min-width: var(--b-h);
+
+  // Content never reflows into a second line: the box has a fixed height, so a
+  // wrapped line would simply be clipped. A `.UIb__label` degrades to an
+  // ellipsis instead; bare text is merely clipped.
+  white-space: nowrap;
+
   justify-content: center;
   align-items: center;
   border-radius: $border-radius;
@@ -27,6 +44,29 @@
   transition:
     background-color 0.4s ease,
     color 0.1s ease;
+
+  // Nothing inside the button is squeezed by default — an icon keeps its box
+  // and never scales to make room for text. The label opts back into shrinking
+  // below. This holds for plain `<span>` slots too, so existing markup gets the
+  // fix without touching a class.
+  > * {
+    flex-shrink: 0;
+  }
+
+  // The two named slots. Both are optional: a button that is just text still
+  // works, it only loses the ellipsis (it clips) and cannot be collapsed.
+  &__icon {
+    display: flex; // center an svg/glyph in its own box
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__label {
+    flex-shrink: 1;
+    min-width: 0; // without this a flex item refuses to shrink below its text
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 
   &::after {
     content: "";
@@ -88,19 +128,19 @@
   }
 
   &.xsm {
-    height: $h-xsm;
+    --b-h: #{$h-xsm};
     font-size: $font-size-base - 0.4;
     padding: 0rem 0.25rem 0.125rem 0.25rem;
     border-radius: 0.2rem;
   }
 
   &.sm {
-    height: $h-sm;
+    --b-h: #{$h-sm};
     font-size: $font-size-base - 0.1;
   }
 
   &.lg {
-    height: $h-lg;
+    --b-h: #{$h-lg};
     font-size: $font-size-base + 0.1;
   }
 
@@ -155,5 +195,30 @@
     --b-500: #{$c-w-500};
     --b-700: #{$c-w-700};
     --b-950: #{$c-w-950};
+  }
+
+  // Ladder step 4, opt-in: below the compact breakpoint the label goes and the
+  // button becomes a square icon. Sugar for the common "one icon + text" case —
+  // it hides `.UIb__label` for you and re-centers the remaining icon, because
+  // `.between` / `.around` would otherwise strand it against an edge.
+  //
+  // For anything richer (two icons, a trailing chevron), don't use this: mark
+  // the children that should go with `.ui-mobile-hide` instead, and keep the
+  // choice of what survives where it belongs — in the markup.
+  //
+  // MUST stay last in this block. It shares its specificity (0,2,0) with every
+  // other `.UIb.x` modifier and a media query adds none, so only source order
+  // decides: declared any earlier, `.xsm`'s padding would beat the `padding: 0`
+  // below and `.expand`'s width would beat the square.
+  &.collapse {
+    @include down($bp-sm) {
+      width: var(--b-h);
+      padding: 0;
+      justify-content: center;
+
+      .UIb__label {
+        display: none;
+      }
+    }
   }
 }

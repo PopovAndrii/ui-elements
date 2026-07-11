@@ -37,6 +37,38 @@ export class Button {
     if (options.observe) this.observe();
   }
 
+  /** The element carrying the button's text, when the markup uses the label slot. */
+  private labelEl(el: HTMLElement): HTMLElement | null {
+    return el.querySelector<HTMLElement>(".UIb__label");
+  }
+
+  /**
+   * Mirror the label slot's text into `aria-label`.
+   *
+   * A label hidden by `.collapse` or `.ui-mobile-hide` is `display: none`, which
+   * drops it out of the accessibility tree and leaves the button with no
+   * accessible name at exactly the width where it has no visible text either.
+   * Deriving the name from the label keeps it regardless — the author cannot
+   * forget it.
+   *
+   * An author-supplied `aria-label` always wins. The `data-uib-auto-label`
+   * marker records that this value is ours, so `setValue()` can keep it in sync
+   * later without ever clobbering a hand-written one.
+   */
+  private syncAriaLabel(el: HTMLElement): void {
+    const label = this.labelEl(el);
+    if (!label) return;
+
+    const owned = el.dataset.uibAutoLabel === "1";
+    if (el.hasAttribute("aria-label") && !owned) return;
+
+    const text = label.textContent?.trim();
+    if (!text) return;
+
+    el.setAttribute("aria-label", text);
+    el.dataset.uibAutoLabel = "1";
+  }
+
   /** Watch the root for added/removed nodes and re-scan (debounced). */
   private observe(): void {
     const target = this.root === document ? document.body : this.root;
@@ -59,7 +91,10 @@ export class Button {
    * @param el The `.UIb` element to update.
    * @param value New `data-value` (and `href` when `el` is an `<a>`).
    * @param flash When `false`, the flash animation is skipped (default `true`).
-   * @param label Optional new text content for the button.
+   * @param label Optional new text content for the button. Written into the
+   * `.UIb__label` slot when the markup has one — so icons around it survive.
+   * Without that slot it replaces the button's entire content, which is the
+   * long-standing behavior and is only safe on a text-only button.
    */
   public setValue(
     el: HTMLElement,
@@ -71,7 +106,13 @@ export class Button {
   ): void {
     el.dataset.value = value;
     if (el.tagName === "A") (el as HTMLAnchorElement).href = value;
-    if (label !== undefined) el.textContent = label;
+
+    if (label !== undefined) {
+      const slot = this.labelEl(el);
+      if (slot) slot.textContent = label;
+      else el.textContent = label;
+      this.syncAriaLabel(el);
+    }
 
     if (!flash || el.closest(".ui-no-flash")) return;
     el.classList.remove("UIb--flash");
@@ -137,6 +178,11 @@ export class Button {
     const signal = this.abortController.signal;
 
     this.buttons.forEach((btn) => {
+      // Ahead of the bind check: the label text may have changed under us (SPA
+      // re-render) on a button that is already bound, and its accessible name
+      // has to follow.
+      this.syncAriaLabel(btn);
+
       if (btn.dataset.uibBound) return; // already bound → skip (no double-bind)
       btn.dataset.uibBound = "1";
 

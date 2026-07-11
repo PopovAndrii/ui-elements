@@ -8,6 +8,7 @@
 @use "toast";
 @use "label";
 @use "question-label";
+@use "utils";
 
 // Zero-config default theme: light palette at :root so the components render
 // correctly with only style.css loaded and no data-theme set. Explicit themes

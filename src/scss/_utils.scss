@@ -1,0 +1,26 @@
+@use "var" as *;
+@use "breakpoints" as *;
+
+// Global opt-in utilities. Like `.ui-no-ripple` / `.ui-no-flash`, these only
+// affect elements that ask for them by name, so shipping them in style.css
+// never restyles a consumer's page.
+
+// Hide below the compact breakpoint. The building block of the compactness
+// standard: put it on whichever children lose their meaning on a narrow screen
+// (a label, a trailing chevron), and the author — not the library — decides
+// what survives.
+//
+//   <button class="UIb">
+//     <svg class="UIb__icon">…</svg>
+//     <span class="UIb__label ui-mobile-hide">Save changes</span>
+//     <svg class="UIb__icon ui-mobile-hide">▾</svg>
+//   </button>
+//
+// Hiding a label removes it from the accessibility tree, so a control that
+// collapses to an icon needs an `aria-label`. Button fills that in for you (see
+// `Button.scan()`); anywhere else it is on the author.
+@include down($bp-sm) {
+  .ui-mobile-hide {
+    display: none;
+  }
+}
