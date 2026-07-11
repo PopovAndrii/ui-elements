@@ -84,6 +84,12 @@ toast.show("Stays until closed", { duration: false });                    // sti
 toast.show("Manual close only", { duration: false, timestamp: false });   // sticky, no timestamp
 ```
 
+> **`duration: false` + `closable: false`** leaves a toast with neither a timer nor a close
+> button — nothing the user can do will remove it, only `dismiss(id)` / `clear()` from your code.
+> That's occasionally what you want (a blocking notice the app retires itself), so it's allowed,
+> but `show()` warns on the console when it sees the pair. Note that a `timestamp` doesn't help
+> here: it's inert text, not a way out.
+
 ##### Safe vs HTML content
 
 ```javascript
@@ -128,6 +134,34 @@ document.addEventListener("ui-toast-dismiss", (e) => {
 - **Base class:** `UItoast` (container: `UItoast-container`, with `--<position>` modifier)
 - **Color variants:** `danger`, `info`, `primary`, `success`, `warning` (no class = neutral default)
 - **Border radius:** inherits the shared `$border-radius` token
+
+##### Structure
+
+A toast is **two rows**. Row one — `UItoast__header` — is the chrome: the timestamp on the left,
+the **×** close button on the right. Row two — `UItoast__content` — is the message, which gets
+the toast's full width to wrap into rather than the space left over beside the chrome. `Toast`
+builds this for you; the classes are here so you can restyle it.
+
+```html
+<div class="UItoast success UItoast--show" role="status">
+  <div class="UItoast__header">
+    <time class="UItoast__time" datetime="2026-07-11T13:22:04.000Z">13:22:04</time>
+    <button type="button" class="UItoast__close" aria-label="Close">×</button>
+  </div>
+  <div class="UItoast__content">Profile updated</div>
+</div>
+```
+
+The header is emitted only when it would hold something: with `closable: false` **and** no
+timestamp the toast collapses back to a single message row. When only one of the two is present
+the close button still sits at the right edge.
+
+##### Narrow screens
+
+Below `480px` the stack spans the viewport: the container drops its `24rem` cap and anchors to
+both edges, so every toast is full-width regardless of the position modifier (the `-center`
+variants stop being centred because there is nothing left to centre). A 24rem column pinned to a
+corner would waste half a phone screen, and the message row wants every pixel it can get.
 
 Toasts respect `prefers-reduced-motion`: the slide/scale is dropped in favour of a plain fade.
 

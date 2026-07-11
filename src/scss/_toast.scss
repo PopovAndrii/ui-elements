@@ -1,4 +1,5 @@
 @use "./var" as *;
+@use "./breakpoints" as *;
 
 // Lazily-created stacking container. `position: fixed` pins it to a viewport
 // corner/edge; it never intercepts pointer events itself — only the toasts do.
@@ -9,8 +10,8 @@
   z-index: 9999;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 1rem;
+  gap: 0.5rem;
+  padding: 0.5rem;
   max-width: min(100%, 24rem);
   pointer-events: none;
 
@@ -71,11 +72,15 @@
 
   pointer-events: auto;
   box-sizing: border-box;
+  // Two rows: `__header` (time + close) above, `__content` (the message) below.
+  // Stacking them gives the message the toast's full width to wrap into instead
+  // of the leftovers next to the chrome.
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
   width: 100%;
-  padding: 0.5rem 0.75rem;
+  padding: 0.25rem 0.5rem;
   border-radius: $border-radius;
   background-color: var(--t-100);
   border: 1px solid var(--t-500);
@@ -100,8 +105,18 @@
     transform: translateY(var(--t-from)) scale(0.98);
   }
 
+  // Row 1. Rendered only when it carries a timestamp, a close button, or both.
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 1.5rem;
+  }
+
+  // Row 2 — the message. `min-width: 0` lets a long unbroken word shrink the
+  // box instead of blowing past the toast's width.
   &__content {
-    flex: 1 1 auto;
+    min-width: 0;
     overflow-wrap: anywhere;
   }
 
@@ -114,6 +129,9 @@
 
   &__close {
     flex: 0 0 auto;
+    // Pins the close button to the right edge whether or not a timestamp
+    // precedes it.
+    margin-left: auto;
     cursor: pointer;
     border: none;
     background: transparent;
@@ -180,6 +198,23 @@
     --t-500: #{$c-w-500};
     --t-700: #{$c-w-700};
     --t-950: #{$c-w-950};
+  }
+}
+
+// Below the compact breakpoint the stack spans the viewport: a 24rem column
+// pinned to one corner wastes half a phone screen, and the message row needs
+// every pixel it can get. Anchoring both `left` and `right` stretches the fixed
+// container edge-to-edge, which also neutralises the `translateX(-50%)` the
+// `--*-center` variants use to center a narrow box. Same specificity as the
+// position modifiers above, so source order (this comes last) decides.
+@include down($bp-sm) {
+  .UItoast-container {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
+    transform: none;
+    align-items: stretch;
   }
 }
 

@@ -55,6 +55,7 @@ const CLASS = {
   toast: "UItoast",
   show: "UItoast--show",
   hide: "UItoast--hide",
+  header: "UItoast__header",
   content: "UItoast__content",
   time: "UItoast__time",
   close: "UItoast__close",
@@ -131,6 +132,16 @@ export class Toast {
     // Sticky toasts carry a timestamp by default; timed ones don't. Either way
     // an explicit `timestamp` wins.
     const showTime = timestamp ?? duration === false;
+
+    // No timer and no close button = a toast the user cannot get rid of. It's a
+    // legitimate thing to want (a blocking notice the app retires itself via
+    // `dismiss(id)`), so this warns rather than overrides — but it's a mistake
+    // often enough to be worth saying out loud.
+    if (duration === false && !closable) {
+      console.warn(
+        "UIToast: { duration: false, closable: false } — no timer and no close button, so this toast can only be removed with dismiss(id) or clear().",
+      );
+    }
 
     const toastId = id ?? `toast-${++this.counter}`;
 
@@ -273,32 +284,42 @@ export class Toast {
     }
     el.innerHTML = "";
 
+    // Row 1 — the chrome: timestamp on the left, close button on the right. It
+    // exists only if it would hold something, so a bare toast stays a single row.
+    if (timestamp || closable) {
+      const header = document.createElement("div");
+      header.className = CLASS.header;
+
+      if (timestamp) {
+        const now = new Date();
+        const time = document.createElement("time");
+        time.className = CLASS.time;
+        time.dateTime = now.toISOString();
+        time.textContent = now.toLocaleTimeString();
+        header.appendChild(time);
+      }
+
+      if (closable) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = CLASS.close;
+        btn.setAttribute("aria-label", "Close");
+        btn.innerHTML = "&times;";
+        btn.addEventListener("click", () => this.dismiss(el.dataset.toastId!), {
+          signal: this.abortController.signal,
+        });
+        header.appendChild(btn);
+      }
+
+      el.appendChild(header);
+    }
+
+    // Row 2 — the message, on its own line with the full width to wrap into.
     const content = document.createElement("div");
     content.className = CLASS.content;
     if (html) content.innerHTML = message;
     else content.textContent = message;
     el.appendChild(content);
-
-    if (timestamp) {
-      const now = new Date();
-      const time = document.createElement("time");
-      time.className = CLASS.time;
-      time.dateTime = now.toISOString();
-      time.textContent = now.toLocaleTimeString();
-      el.appendChild(time);
-    }
-
-    if (closable) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = CLASS.close;
-      btn.setAttribute("aria-label", "Close");
-      btn.innerHTML = "&times;";
-      btn.addEventListener("click", () => this.dismiss(el.dataset.toastId!), {
-        signal: this.abortController.signal,
-      });
-      el.appendChild(btn);
-    }
   }
 
   /** (Re)start a toast's auto-dismiss timer from its stored `duration`;
