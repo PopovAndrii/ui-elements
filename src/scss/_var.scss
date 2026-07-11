@@ -17,8 +17,19 @@ $h-lg: 3rem;
 // `_breakpoints.scss`: styles outside a query target small screens, queries add
 // on top for larger ones.
 $bp-sm: 480px; // large phone
+$bp-nav: 576px; // UInav: bar ⇄ drawer — see below
 $bp-md: 768px; // tablet
 $bp-lg: 1024px; // desktop
+
+// UInav gets its own breakpoint rather than reusing $bp-md: by 768px a bar has
+// room to spare and a burger there is pure friction, while $bp-sm (480px) is
+// already too tight for a logo plus pinned controls plus a nav row. 576px is
+// where the bar actually runs out of room.
+//
+// A media query cannot read a CSS custom property, so this is compile-time: a
+// consumer on the prebuilt `dist/style.css` cannot retune it without building
+// the SCSS. `.UInav` re-publishes the value as `--n-bp` so `Nav.ts` matches the
+// stylesheet instead of hard-coding a second copy of the number.
 
 /* color Danger */
 $c-d-50: var(--c-d-50);

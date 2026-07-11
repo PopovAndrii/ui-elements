@@ -24,6 +24,7 @@ Lightweight TypeScript UI component library — **SpinBox**, **Select** (with se
 | ButtonGroup | `UIbg` | `ui-button-group-change` | [ButtonGroup (radio)](docs/button-group-radio/README.md) |
 | Button | `UIb` | `ui-button-change` | [Button](docs/button/README.md) |
 | Toast | `UItoast` | `ui-toast-show` / `ui-toast-dismiss` | [Toast](docs/toast/README.md) |
+| Nav | `UInav` | `ui-nav-open` / `ui-nav-close` | [Nav](docs/nav/README.md) |
 
 ## Installation
 
@@ -260,12 +261,13 @@ el.addEventListener("ui-spinbox-change", (e) => {
 | ButtonGroup | `ui-button-group-change` | selected `input[value]` |
 | Button | `ui-button-change` | element's `data-value` |
 
-Toast is imperative and dispatches `ui-toast-show` / `ui-toast-dismiss` instead, whose
-`detail` is `{ id }` (no `value`). See the [Toast docs](docs/toast/README.md).
+Toast and Nav report state rather than a value, so their `detail` is `{ id }` alone.
+See the [Toast docs](docs/toast/README.md) and the [Nav docs](docs/nav/README.md).
 
 | Component | Event name | `detail` |
 |---|---|---|
 | Toast | `ui-toast-show` / `ui-toast-dismiss` | `{ id }` |
+| Nav | `ui-nav-open` / `ui-nav-close` | `{ id }` |
 
 ### TypeScript typing
 
@@ -528,6 +530,8 @@ examples:
 - [Switch](docs/switch/README.md) — toggle based on `<input type="checkbox">`
 - [ButtonGroup (radio)](docs/button-group-radio/README.md) — radio group styled as buttons
 - [Button](docs/button/README.md) — styled button / link with event dispatch
+- [Toast](docs/toast/README.md) — transient notifications, no markup to write
+- [Nav](docs/nav/README.md) — navigation bar that becomes a modal burger drawer below 576px
 
 The shared [label tooltip (`.UIql`)](#label-tooltip-uiql) works with any of them.
 

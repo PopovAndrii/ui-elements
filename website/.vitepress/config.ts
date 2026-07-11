@@ -103,6 +103,14 @@ export default defineConfig({
             ],
           },
           {
+            text: 'Nav',
+            collapsed: false,
+            items: [
+              { text: 'HTML & CSS', link: '/components/nav' },
+              { text: 'JavaScript', link: '/components/nav-js' },
+            ],
+          },
+          {
             text: 'QuestionLabel',
             collapsed: false,
             items: [

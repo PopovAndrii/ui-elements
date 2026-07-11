@@ -4,6 +4,7 @@ export { Select } from "./Select";
 export { ButtonGroup } from "./ButtonGroup";
 export { Button } from "./Button";
 export { Toast } from "./Toast";
+export { Nav } from "./Nav";
 export type {
   ToastType,
   ToastPosition,
@@ -18,6 +19,7 @@ import { Select } from "./Select";
 import { Button } from "./Button";
 import { ButtonGroup } from "./ButtonGroup";
 import { Toast } from "./Toast";
+import { Nav } from "./Nav";
 
 /**
  * Lazy per-type singleton factories.
@@ -34,6 +36,7 @@ let _spinBox: SpinBox | null = null;
 let _switch: Switch | null = null;
 let _buttonGroup: ButtonGroup | null = null;
 let _toast: Toast | null = null;
+let _nav: Nav | null = null;
 
 export function getButtonManager(
   ...args: ConstructorParameters<typeof Button>
@@ -71,12 +74,17 @@ export function getToastManager(
   return (_toast ??= new Toast(...args));
 }
 
+export function getNavManager(...args: ConstructorParameters<typeof Nav>): Nav {
+  return (_nav ??= new Nav(...args));
+}
+
 /**
  * Tear down the cached singletons and drop them so the next getXManager()
  * builds a fresh one. Each teardown is idempotent, so this is safe even if the
- * consumer already called destroy() on a manager. Select gets the full
- * dispose() (its lifetime-scoped outside-click listener too); the rest only
- * own scan-scoped listeners, which destroy() releases.
+ * consumer already called destroy() on a manager. Select and Nav get the full
+ * dispose() (their lifetime-scoped listeners too — Select's outside-click, Nav's
+ * Escape/Tab trap); the rest only own scan-scoped listeners, which destroy()
+ * releases.
  */
 export function resetManagers(): void {
   _button?.destroy();
@@ -85,10 +93,12 @@ export function resetManagers(): void {
   _spinBox?.destroy();
   _switch?.destroy();
   _toast?.destroy();
+  _nav?.dispose();
   _button = null;
   _select = null;
   _spinBox = null;
   _switch = null;
   _buttonGroup = null;
   _toast = null;
+  _nav = null;
 }
