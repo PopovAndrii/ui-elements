@@ -1,5 +1,5 @@
 @use "var" as *;
-@use "themes/palette";
+@use "defaults";
 @use "button-group";
 @use "button";
 @use "spin-box";
@@ -11,49 +11,15 @@
 @use "question-label";
 @use "utils";
 
-// Zero-config default theme: light palette at :root so the components render
-// correctly with only style.css loaded and no data-theme set. Explicit themes
-// (html[data-theme="..."]) have higher specificity and always override this.
-:root {
-  @include palette.vars("light");
-}
+// Every component in one file. For a single component without the rest, use
+// its own entry instead (`question-label.css`, `switch.css`… — see
+// `components/`); both work with the same `theme-*.css` files.
 
-// OS-driven default: when the page hasn't picked an explicit theme, follow the
-// system dark preference. Guarded by :not([data-theme]) so any explicit
-// html[data-theme="…"] still wins.
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    @include palette.vars("dark");
-  }
-}
+@include defaults.palette;
 
 // NOTE: the global page normalize/reset (body, headings, links, form controls,
 // tables…) lives in the opt-in `base.css` entry, not here — importing the
 // component styles must never restyle a consumer's page.
 
-@keyframes ui-ripple {
-  0% {
-    transform: scale(0);
-    opacity: 1;
-  }
-
-  100% {
-    transform: scale(5);
-    opacity: 0;
-  }
-}
-
-@keyframes ui-flash {
-  0% {
-    box-shadow: 0 0 0 0 var(--flash-start);
-  }
-
-  50% {
-    box-shadow: 0 0 5px 1px var(--flash-mid);
-  }
-
-  100% {
-    box-shadow: 0 0 0 0 var(--flash-end);
-  }
-}
-
+@include defaults.ripple;
+@include defaults.flash;

@@ -20,6 +20,17 @@ import '@popovandrii/ui-elements/style.css'
 // import '@popovandrii/ui-elements/theme-light-neon.css'
 ```
 
+Using only one or two components? Each has its own stylesheet —
+`button.css`, `button-group.css`, `label.css`, `nav.css`, `question-label.css`,
+`select.css`, `spin-box.css`, `switch.css`, `toast.css` — to import instead of
+`style.css`. Each one is self-contained (default palette included) and works
+with the same `theme-*.css` files:
+
+```ts
+import '@popovandrii/ui-elements/switch.css'
+import '@popovandrii/ui-elements/question-label.css'
+```
+
 See [Theming](/guide/theming) for the six built-in themes, the OS-dark default,
 and runtime switching.
 

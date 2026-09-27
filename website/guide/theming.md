@@ -6,6 +6,8 @@ components look like:
 - **`style.css`** — **required**. Ships the component structure *and* the default
   `light` palette on `:root`, so components render correctly with nothing else
   imported and no `data-theme` set.
+  Per-component files (`question-label.css`, `switch.css`, …) can replace it
+  when you need only some components; they ship the same default palette.
 - **`theme-*.css`** — **optional**. Each file defines one palette scoped under the
   higher-specificity `html[data-theme="…"]` selector, so it overrides the `:root`
   default whenever the matching `data-theme` is set — **regardless of import

@@ -52,6 +52,17 @@ edge-flipping, links and animation all behave the same.
 </span>
 ```
 
+## Standalone stylesheet
+
+Need only the tooltip? Import `question-label.css` instead of the full
+`style.css` — it carries the default palette, so it works on its own and with
+any `theme-*.css`:
+
+```ts
+import '@popovandrii/ui-elements/question-label.css'
+import '@popovandrii/ui-elements/theme-dark.css' // optional, with <html data-theme="dark">
+```
+
 ## Alignment modifiers
 
 Set the open direction manually with these classes — the JS helper just toggles

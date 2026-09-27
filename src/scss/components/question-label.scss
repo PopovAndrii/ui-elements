@@ -1,0 +1,5 @@
+// Standalone stylesheet: QuestionLabel (.UIql) only.
+@use "../question-label";
+@use "../defaults";
+
+@include defaults.palette;

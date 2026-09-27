@@ -1,0 +1,7 @@
+// Standalone stylesheet: SpinBox (.UIsp) only.
+@use "../spin-box";
+@use "../defaults";
+
+@include defaults.palette;
+@include defaults.flash;
+@include defaults.ripple;
