@@ -1,10 +1,5 @@
 export type ToastType =
-  | "default"
-  | "danger"
-  | "info"
-  | "success"
-  | "primary"
-  | "warning";
+  "default" | "danger" | "info" | "success" | "primary" | "warning";
 
 export type ToastPosition =
   | "top-right"
