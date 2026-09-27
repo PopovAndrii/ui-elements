@@ -21,7 +21,11 @@ tree-shaken by the consumer's bundler.
 
 CSS entry points: `style.css` (everything), `base.css` (reset + animations only),
 `theme-{light,dark,light-neon,dark-neon,light-solarized,dark-solarized}.css`
-(activated by `html[data-theme="…"]`).
+(activated by `html[data-theme="…"]`). Per-component alternatives to `style.css`, each
+self-contained (default palette + needed keyframes) and theme-compatible: `button.css`,
+`button-group.css`, `label.css`, `nav.css`, `question-label.css`, `select.css`,
+`spin-box.css`, `switch.css`, `toast.css` (`select`/`button-group` include `.UIlabel`;
+`button` includes `.ui-mobile-hide`; a nested `.UIql` needs `question-label.css` too).
 
 ## Universal conventions
 

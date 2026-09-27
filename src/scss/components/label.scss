@@ -1,0 +1,5 @@
+// Standalone stylesheet: shared caption label (.UIlabel) only.
+@use "../label";
+@use "../defaults";
+
+@include defaults.palette;

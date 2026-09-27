@@ -1,0 +1,5 @@
+// Standalone stylesheet: Toast (.UItoast) only.
+@use "../toast";
+@use "../defaults";
+
+@include defaults.palette;

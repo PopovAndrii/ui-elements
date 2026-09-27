@@ -1,0 +1,7 @@
+// Standalone stylesheet: Select (.UIselect) + the .UIlabel caption it hosts.
+@use "../select";
+@use "../label";
+@use "../defaults";
+
+@include defaults.palette;
+@include defaults.flash;

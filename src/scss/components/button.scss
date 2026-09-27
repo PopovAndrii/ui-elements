@@ -1,0 +1,8 @@
+// Standalone stylesheet: Button (.UIb) + the .ui-mobile-hide utility its compactness ladder uses.
+@use "../button";
+@use "../utils";
+@use "../defaults";
+
+@include defaults.palette;
+@include defaults.flash;
+@include defaults.ripple;

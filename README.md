@@ -78,6 +78,29 @@ toast.show("Stays until closed", { duration: false }); // sticky / manual close
 
 See the [Toast docs](docs/toast/README.md) for positions, sticky/pause-on-hover, HTML opt-in and events.
 
+### Per-component stylesheets
+
+`style.css` holds every component. To ship only what you use, import the
+per-component files instead — each is self-contained (default palette and its
+animations included) and works with the same `theme-*.css` files:
+
+| File | Contains |
+|---|---|
+| `button.css` | Button + `.ui-mobile-hide` |
+| `button-group.css` | ButtonGroup + `.UIlabel` |
+| `label.css` | `.UIlabel` |
+| `nav.css` | Nav |
+| `question-label.css` | `.UIql` tooltip |
+| `select.css` | Select + `.UIlabel` |
+| `spin-box.css` | SpinBox |
+| `switch.css` | Switch |
+| `toast.css` | Toast |
+
+```js
+import "@popovandrii/ui-elements/switch.css";
+import "@popovandrii/ui-elements/question-label.css"; // for a `?` inside the switch label
+```
+
 ### Mobile / viewport
 
 For the components to size correctly on phones, your host page must declare a viewport — this
@@ -465,6 +488,16 @@ handling. The visible hint text lives in the inner `<span>`:
   following one opens in a new tab instead of unloading the host page. Neither
   the icon nor an in-hint link toggles the surrounding control.
 - **Selectable** — the hint text can be selected and copied.
+
+### Standalone stylesheet
+
+Only need the tooltip? Import `question-label.css` instead of `style.css`. It
+works on its own and with any `theme-*.css`:
+
+```js
+import "@popovandrii/ui-elements/question-label.css";
+import "@popovandrii/ui-elements/theme-dark.css"; // optional, with <html data-theme="dark">
+```
 
 ### Auto-flip the tooltip (optional)
 

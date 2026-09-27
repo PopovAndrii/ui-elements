@@ -1,0 +1,56 @@
+@use "themes/palette";
+
+// Shared page-level defaults every component stylesheet needs to render on its
+// own: the zero-config palette and the ripple/flash keyframes. Emitted once by
+// `style.css`, and again by each per-component entry (`components/*.scss`) so
+// e.g. `question-label.css` works without `style.css`. Loading several of them
+// just repeats identical declarations — harmless.
+
+// Zero-config default theme: light palette at :root so the components render
+// correctly with no data-theme set. Explicit themes (html[data-theme="..."])
+// have higher specificity and always override this.
+//
+// OS-driven default: when the page hasn't picked an explicit theme, follow the
+// system dark preference. Guarded by :not([data-theme]) so any explicit
+// html[data-theme="…"] still wins.
+@mixin palette {
+  :root {
+    @include palette.vars("light");
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      @include palette.vars("dark");
+    }
+  }
+}
+
+@mixin ripple {
+  @keyframes ui-ripple {
+    0% {
+      transform: scale(0);
+      opacity: 1;
+    }
+
+    100% {
+      transform: scale(5);
+      opacity: 0;
+    }
+  }
+}
+
+@mixin flash {
+  @keyframes ui-flash {
+    0% {
+      box-shadow: 0 0 0 0 var(--flash-start);
+    }
+
+    50% {
+      box-shadow: 0 0 5px 1px var(--flash-mid);
+    }
+
+    100% {
+      box-shadow: 0 0 0 0 var(--flash-end);
+    }
+  }
+}

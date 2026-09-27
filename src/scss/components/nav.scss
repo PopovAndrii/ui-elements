@@ -1,0 +1,5 @@
+// Standalone stylesheet: Nav (.UInav) only.
+@use "../nav";
+@use "../defaults";
+
+@include defaults.palette;
