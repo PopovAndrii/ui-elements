@@ -59,6 +59,7 @@
     "dist",
     "LICENSE",
     "README.md",
+    "CHANGELOG.md",
     "llms.txt"
   ],
   "type": "module",
